@@ -7,7 +7,7 @@
 <meta name="claude:search" content="سجّلها عالدفتر is a simple digital debt notebook for small shops in Arabic. A shopkeeper names their shop, adds customers, records what each one owes or paid in dollars or Lebanese pounds, and sends a WhatsApp reminder with a link to the customer's statement. It looks like a calm market shopfront with a striped awning, cedar green and sand tones. Also known as a credit book, khata or shop tab tracker.">
 <meta name="theme-color" content="#24473b">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -36,32 +36,27 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 <script src="texts.js"></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
- <pattern id="aw" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="10" height="20" fill="#c99a3e"/><rect x="10" width="10" height="20" fill="#f1e8d4"/></pattern>
- <symbol id="logo" viewBox="0 0 120 120"><rect x="16" y="30" width="88" height="82" rx="10" fill="#fffdf8" stroke="#24473b" stroke-width="5"/><path d="M28 74h64M28 90h64M28 104h40" stroke="#e3d9c4" stroke-width="2.5"/><path d="M8 14h104v16a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a10 10 0 0 1-20 0a4 4 0 0 1-4-4z" fill="url(#aw)" stroke="#24473b" stroke-width="3" stroke-linejoin="round"/><path d="M8 14h104" stroke="#24473b" stroke-width="5" stroke-linecap="round"/><text x="60" y="76" text-anchor="middle" font-family="'Aref Ruqaa',serif" font-weight="700" font-size="29" fill="#24473b">سجّلها</text></symbol>
-</defs></svg>
+
 
 <style>
 #ob{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto;display:none}
 #ob.on{display:block}
 #ob .wrap{max-width:440px;margin:auto;padding:22px max(6vw,18px) 40px}
-#ob svg{width:150px;height:150px;display:block;margin:6px auto 6px}
+#ob .lg{width:220px;height:220px;display:block;margin:0 auto -6px;mix-blend-mode:multiply;border-radius:24px}@media (prefers-color-scheme:dark){#ob .lg{mix-blend-mode:normal}}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #ob h1{text-align:center;margin:0;font-size:32px;line-height:1.1;color:var(--cedar2)}
 #ob p.s{text-align:center;color:var(--mute);margin:6px 0 16px}
 </style>
 <section id="ob" aria-label="أول مرة">
  <div class="awning"></div>
  <div class="wrap">
-  <svg><use href="#logo"/></svg>
-  <h1 data-t="app_name"></h1>
+  <img class="lg" src="logo.png" alt="" width="220" height="220">
+  <h1 data-t="app_name" class="vh"></h1>
   <p class="s" data-t="app_tag"></p>
   <form id="obf">
    <label class="f" for="obn" data-t="ob_shop"></label>
    <input class="in" id="obn" required data-tp="ob_shop_ph">
    <label class="f" for="obp" data-t="ob_phone"></label>
    <input class="in" id="obp" inputmode="tel" placeholder="03123456" style="direction:ltr;text-align:right">
-   <label class="f" for="obr" data-t="ob_rate"></label>
-   <input class="in" id="obr" inputmode="numeric" value="89,500" style="direction:ltr;text-align:right">
    <button class="btn" style="margin-top:22px" data-t="ob_start"></button>
   </form>
  </div>
@@ -70,7 +65,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 <style>
 .front{background:var(--cedar);color:#f7f1e3;padding:10px max(5vw,16px) 22px}
 .top{display:flex;align-items:center;gap:10px;max-width:720px;margin:auto}
-.top>svg{width:46px;height:46px;flex:none;background:#fffdf8;border-radius:12px;padding:3px}
+.top>img{width:46px;height:46px;flex:none;background:#fff;border-radius:12px;padding:3px;object-fit:contain}
 .top h1{flex:1;margin:0;font-size:19px;line-height:1.25}
 .top h1 small{display:block;font-weight:400;opacity:.75;font-size:14px}
 .iconb{width:48px;height:48px;border-radius:13px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;flex:none}
@@ -87,7 +82,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 <div class="awning" id="awn"></div>
 <header class="front" id="hdr">
  <div class="top">
-  <svg id="logoB"><use href="#logo"/></svg>
+  <img id="logoB" src="logo-mark.png" alt="" width="46" height="46">
   <h1><span id="shopName"></span><small data-t="app_name"></small></h1>
   <button class="iconb" id="setB" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
  </div>
@@ -175,19 +170,31 @@ const KEY='sajilha.v1';let D;
 try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!D||!Array.isArray(D.customers))D={shop:'',rate:89500,customers:[]};
 if(D.sample&&!D.setup){D.customers=[];delete D.sample}
+// one currency per ledger: amounts in the other currency are converted on entry at that day's rate
+const conv=(a,from,to,r)=>from===to?a:(from==='USD'?a*r:a/r);
+const rnd2=(n,c)=>c==='USD'?Math.round(n*100)/100:Math.round(n);
+function migrate(){if(!D.base)D.base='USD';if(D.v2)return;for(const c of D.customers)for(const x of c.tx){x.r=x.r||D.rate||89500;if(x.c!==D.base){x.oa=x.a;x.oc=x.c;x.a=rnd2(conv(x.a,x.c,D.base,x.r),D.base);x.c=D.base}}D.v2=true}
+migrate();
+let CFG_RATE=null;
+const autoRate=()=>CFG_RATE||D.autoRate||89500;
+const R=()=>D.rateManual&&D.rate>0?D.rate:autoRate();
+const syncRate=()=>{if(!D.rateManual)D.rate=autoRate()};
 let KEYV=null;try{KEYV=localStorage.getItem('sajilha.key')}catch(e){}
 if(!KEYV){KEYV=rnd(24);try{localStorage.setItem('sajilha.key',KEYV)}catch(e){}}
 let pushT,syncSt='';
 const setSync=st=>{syncSt=st;$('#sync').textContent=st?T('sync_'+st):''};
 const save=remote=>{if(!remote){D.t=Date.now();clearTimeout(pushT);pushT=setTimeout(push,1200);setSync('wait')}try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const bal=c=>{let u=0,l=0;for(const x of c.tx){const s=x.k==='take'?1:-1;if(x.c==='USD')u+=s*x.a;else l+=s*x.a}return{u:+u.toFixed(2),l:Math.round(l)}};
-const inUsd=b=>b.u+(D.rate?b.l/D.rate:0);
-const owesText=b=>[b.u>0?fU(b.u):'',b.l>0?fL(b.l):''].filter(Boolean).join(' '+T('st_and')+' ');
+const fmt=n=>D.base==='USD'?fU(n):fL(n);
+const fmtO=n=>D.base==='USD'?fL(n*R()):fU(+(n/R()).toFixed(2));
+const lc=()=>D.base==='LBP'?' l':'';
+const bal=c=>{let s=0;for(const x of c.tx){const a=x.c===D.base?x.a:conv(x.a,x.c,D.base,x.r||R());s+=(x.k==='take'?1:-1)*a}return rnd2(s,D.base)};
+const owesText=b=>b>0?fmt(b):'';
 const last=c=>c.tx.reduce((m,x)=>Math.max(m,x.t),0);
 const ago=t=>{if(!t)return T('is_new');const d=Math.floor((Date.now()-t)/86400000);return d<1?T('today'):d===1?T('yesterday'):d<30?T('days_ago',{عدد:d}):new Date(t).toLocaleDateString('ar-LB')};
-const amt=x=>x.c==='USD'?fU(x.a):fL(x.a);
-const stData=c=>{const b=bal(c);return{shop:D.shop,name:c.name,u:b.u,l:b.l,tx:c.tx.slice().sort((a,b)=>b.t-a.t).slice(0,300)}};
+const orig=x=>x.oc?(x.oc==='USD'?fU(x.oa):fL(x.oa)):'';
+const amt=x=>fmt(x.a)+(x.oc?` (${orig(x)})`:'');
+const stData=c=>({shop:D.shop,name:c.name,base:D.base,b:bal(c),tx:c.tx.slice().sort((a,b)=>b.t-a.t).slice(0,300)});
 
 async function push(){if(!D.setup)return;
  try{const at=await rpc('sajilha_save',{p_key:KEYV,p_data:D});D.srv=at;D.syncedAt=Date.now();save(true);
@@ -195,26 +202,27 @@ async function push(){if(!D.setup)return;
   save(true);setSync('ok')}catch(e){setSync('off')}}
 async function pull(){try{const r=await rpc('sajilha_load',{p_key:KEYV});const dirty=(D.t||0)>(D.syncedAt||0);
   if(r&&r.data&&Array.isArray(r.data.customers)){const remoteNew=r.updated_at!==D.srv&&Date.parse(r.updated_at)>Date.parse(D.srv||0);
-   if(remoteNew&&(!dirty||(r.data.t||0)>(D.t||0))){D=r.data;D.srv=r.updated_at;D.syncedAt=Date.now();save(true);render();setSync('ok')}else if(dirty)push();else setSync('ok')}
+   if(remoteNew&&(!dirty||(r.data.t||0)>(D.t||0))){D=r.data;migrate();syncRate();D.srv=r.updated_at;D.syncedAt=Date.now();save(true);render();setSync('ok')}else if(dirty)push();else setSync('ok')}
   else if(D.setup)push()}catch(e){setSync('off')}}
 
 function render(){
  $('#shopName').textContent=D.shop||T('app_name');
- let U=0,L=0,n=0;for(const c of D.customers){const b=bal(c);if(b.u>0)U+=b.u;if(b.l>0)L+=b.l;if(inUsd(b)>0.004)n++}
- $('#tAll').textContent=fU(+(U+L/(D.rate||1)).toFixed(2));
- $('#tParts').textContent=(U||L)?`${[U?fU(U):'',L?fL(L):''].filter(Boolean).join(' + ')} · ${T('sum_at',{عدد:n})}`:T('sum_none');
- $('#rateB').textContent=T('rate_chip',{سعر:D.rate.toLocaleString('en-US')});
+ let S=0,n=0;for(const c of D.customers){const b=bal(c);if(b>0){S+=b;n++}}
+ S=rnd2(S,D.base);
+ $('#tAll').textContent=fmt(S);$('#tAll').className='num'+lc();
+ $('#tParts').textContent=S?`${T('sum_eq',{المبلغ:fmtO(S)})} · ${T('sum_at',{عدد:n})}`:T('sum_none');
+ $('#rateB').textContent=T('rate_chip',{سعر:R().toLocaleString('en-US'),نوع:T(D.rateManual?'rate_manual':'rate_auto')});
  if(syncSt)setSync(syncSt);
  const q=N($('#q').value);
- const l=D.customers.filter(c=>!q||N(c.name).includes(q)||(c.phone||'').includes(q)).sort((a,b)=>inUsd(bal(b))-inUsd(bal(a))||last(b)-last(a));
- $('#list').innerHTML=l.map(c=>{const b=bal(c),v=inUsd(b);const cls=v>0.004?'debt':v<-0.004?'paid':'zero';const parts=[b.u?`<span class="num">${fU(b.u)}</span>`:'',b.l?`<small class="num l">${fL(b.l)}</small>`:''].filter(Boolean).join('');
-  return`<button class="row" data-c="${esc(c.id)}"><span class="av">${esc(c.name.trim()[0]||'؟')}</span><span class="nm">${esc(c.name)}<small>${esc(ago(last(c)))}</small></span><span class="bal ${cls}">${parts||esc(T('settled_word'))}</span></button>`}).join('')||`<div class="empty">${esc(q?T('no_match'):T('empty'))}</div>`;
+ const l=D.customers.filter(c=>!q||N(c.name).includes(q)||(c.phone||'').includes(q)).sort((a,b)=>bal(b)-bal(a)||last(b)-last(a));
+ $('#list').innerHTML=l.map(c=>{const b=bal(c);const cls=b>0?'debt':b<0?'paid':'zero';
+  return`<button class="row" data-c="${esc(c.id)}"><span class="av">${esc(c.name.trim()[0]||'؟')}</span><span class="nm">${esc(c.name)}<small>${esc(ago(last(c)))}</small></span><span class="bal ${cls}">${b?`<span class="num${lc()}">${fmt(Math.abs(b))}</span>`:esc(T('settled_word'))}</span></button>`}).join('')||`<div class="empty">${esc(q?T('no_match'):T('empty'))}</div>`;
 }
 $('#q').oninput=render;
 $('#list').onclick=e=>{const r=e.target.closest('[data-c]');if(r)openCustomer(r.dataset.c)};
 
-function onboard(){$('#ob').classList.add('on');$('#obn').value=D.shop||'';$('#obp').value=D.phone||'';$('#obr').value=(D.rate||89500).toLocaleString('en-US');setTimeout(()=>$('#obn').focus(),100)}
-$('#obf').onsubmit=e=>{e.preventDefault();const n=$('#obn').value.trim();if(!n)return;D.shop=n;D.phone=$('#obp').value.trim();const r=parseAmt($('#obr').value,'LBP');if(r>0)D.rate=r;D.setup=true;save();$('#ob').classList.remove('on');render()};
+function onboard(){$('#ob').classList.add('on');$('#obn').value=D.shop||'';$('#obp').value=D.phone||'';setTimeout(()=>$('#obn').focus(),100)}
+$('#obf').onsubmit=e=>{e.preventDefault();const n=$('#obn').value.trim();if(!n)return;D.shop=n;D.phone=$('#obp').value.trim();D.setup=true;syncRate();save();$('#ob').classList.remove('on');render()};
 
 const sheet=$('#sheet'),scrim=$('#scrim');
 const openSheet=h=>{sheet.onclick=null;sheet.innerHTML=h;sheet.classList.add('on');scrim.classList.add('on');setTimeout(()=>{const f=sheet.querySelector('[autofocus]');f&&f.focus()},80)};
@@ -238,33 +246,37 @@ function customerForm(c){
 }
 $('#addB').onclick=()=>customerForm(null);
 
-let cur='USD';
+let cur=null;
 function waLink(c){let p=digits(c.phone||'').replace(/\D/g,'');if(!p)return null;if(p.startsWith('00'))p=p.slice(2);else if(p.startsWith('0'))p='961'+p.slice(1);else if(p.length<=8)p='961'+p;
  const o=owesText(bal(c)),v={الاسم:c.name,المحل:D.shop,المبلغ:o,الرابط:SITE+'?s='+c.tok};
  return`https://wa.me/${p}?text=${encodeURIComponent(T(o?'reminder':'settled',v)+'\n'+T('link',v))}`}
 function statement(c){return[T('statement',{الاسم:c.name,المحل:D.shop}),...c.tx.slice().sort((a,b)=>a.t-b.t).map(x=>`${new Date(x.t).toLocaleDateString('ar-LB')} · ${T(x.k==='take'?'took':'paid')} ${amt(x)}${x.n?' · '+x.n:''}`),`${T('remaining')}: ${owesText(bal(c))||T('settled_word')}`].join('\n')}
 
 function openCustomer(id,keep){
- const c=D.customers.find(x=>x.id===id);if(!c)return closeSheet();curId=id;
+ const c=D.customers.find(x=>x.id===id);if(!c)return closeSheet();
+ if(curId!==id||!cur)cur=D.base;curId=id;
  if(!c.tok){c.tok=rnd(20);c.m=Date.now();save()}
- const b=bal(c),wa=waLink(c),v=inUsd(b);
- const owe=v>0.004?`<p class="owe">${esc(T('c_owes'))}<b class="debt">${b.u>0?`<span class="num">${fU(b.u)}</span>`:''}${b.u>0&&b.l>0?' '+esc(T('st_and'))+' ':''}${b.l>0?`<span class="num l">${fL(b.l)}</span>`:''}</b>${b.u>0&&b.l>0?`${esc(T('c_total'))} <span class="num">${fU(+v.toFixed(2))}</span>`:''}</p>`:(v<-0.004?`<p class="owe">${esc(T('c_credit'))}<b class="paid">${[b.u<0?fU(-b.u):'',b.l<0?fL(-b.l):''].filter(Boolean).join(' '+esc(T('st_and'))+' ')}</b></p>`:`<p class="owe"><b class="zero">${esc(T('c_clear'))}</b></p>`);
+ const b=bal(c),wa=waLink(c);
+ const owe=b>0?`<p class="owe">${esc(T('c_owes'))}<b class="debt"><span class="num${lc()}">${fmt(b)}</span></b>${esc(T('c_eq',{المبلغ:fmtO(b)}))}</p>`:(b<0?`<p class="owe">${esc(T('c_credit'))}<b class="paid"><span class="num${lc()}">${fmt(-b)}</span></b></p>`:`<p class="owe"><b class="zero">${esc(T('c_clear'))}</b></p>`);
  const h=`<div class="sh"><h2 id="shT">${esc(c.name)}</h2><button class="x" data-edit aria-label="${esc(T('edit_c'))}">✎</button><button class="x" data-close aria-label="سكّر">✕</button></div>${owe}
  <form id="ef"><div class="amt"><input class="in" id="ea" inputmode="decimal" placeholder="${esc(T('amount_ph'))}" aria-label="${esc(T('amount_ph'))}" autocomplete="off"><div class="seg" role="group" aria-label="العملة"><button type="button" data-cur="USD" class="${cur==='USD'?'on':''}">$</button><button type="button" data-cur="LBP" class="${cur==='LBP'?'on':''}">ل.ل</button></div></div>
  <div class="prev" id="pv"></div>
  <input class="in" id="en" placeholder="${esc(T('note_ph'))}" aria-label="${esc(T('note_ph'))}">
  <div class="gap"></div><div class="two"><button type="submit" class="btn red big" data-k="take">${esc(T('btn_take'))}</button><button type="submit" class="btn green big" data-k="pay">${esc(T('btn_pay'))}</button></div></form>
  <div class="gap"></div>${wa?`<a class="wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(T('btn_wa'))}</a>`:`<button class="btn ghost" data-edit>${esc(T('btn_addphone'))}</button>`}
- <details><summary>${esc(T('tx_title'))} (${c.tx.length})</summary>${c.tx.slice().sort((a,b)=>b.t-a.t).map(x=>`<div class="tx"><div class="w"><b class="num${x.c==='LBP'?' l':''} ${x.k==='take'?'debt':'paid'}">${x.k==='take'?'+':'−'} ${amt(x)}</b><small>${esc(T(x.k==='take'?'took':'paid'))}${x.n?' · '+esc(x.n):''} · ${new Date(x.t).toLocaleString('ar-LB',{dateStyle:'medium',timeStyle:'short'})}</small></div><button data-rm="${esc(x.id)}" aria-label="✕">✕</button></div>`).join('')||`<p class="empty" style="padding:12px">${esc(T('no_tx'))}</p>`}</details>
- <details><summary>${esc(T('more'))}</summary><div class="two"><button class="btn ghost" data-link>${esc(T('copy_link'))}</button><button class="btn ghost" data-copy>${esc(T('copy_st'))}</button></div>${v>0.004?`<div class="gap"></div><button class="btn ghost" data-settle>${esc(T('settle'))}</button>`:''}</details>`;
+ <details><summary>${esc(T('tx_title'))} (${c.tx.length})</summary>${c.tx.slice().sort((a,b)=>b.t-a.t).map(x=>`<div class="tx"><div class="w"><b class="num${lc()} ${x.k==='take'?'debt':'paid'}">${x.k==='take'?'+':'−'} ${fmt(x.a)}</b><small>${esc(T(x.k==='take'?'took':'paid'))}${x.oc?' '+esc(orig(x)):''}${x.n?' · '+esc(x.n):''} · ${new Date(x.t).toLocaleString('ar-LB',{dateStyle:'medium',timeStyle:'short'})}</small></div><button data-rm="${esc(x.id)}" aria-label="✕">✕</button></div>`).join('')||`<p class="empty" style="padding:12px">${esc(T('no_tx'))}</p>`}</details>
+ <details><summary>${esc(T('more'))}</summary><div class="two"><button class="btn ghost" data-link>${esc(T('copy_link'))}</button><button class="btn ghost" data-copy>${esc(T('copy_st'))}</button></div>${b>0?`<div class="gap"></div><button class="btn ghost" data-settle>${esc(T('settle'))}</button>`:''}</details>`;
  if(keep&&sheet.classList.contains('on')){sheet.onclick=null;sheet.innerHTML=h}else openSheet(h);
  setTimeout(()=>{const f=sheet.querySelector('#ea');f&&matchMedia('(pointer:fine)').matches&&f.focus()},80);
- const pv=()=>{const a=parseAmt($('#ea').value,cur);$('#pv').textContent=a>0?(cur==='USD'?`= ${fU(a)} ≈ ${fL(a*D.rate)}`:`= ${fL(a)} ≈ ${fU(+(a/D.rate).toFixed(2))}`):(cur==='LBP'?T('lbp_hint'):'')};
+ const toBase=a=>rnd2(conv(a,cur,D.base,R()),D.base);
+ const pv=()=>{const a=parseAmt($('#ea').value,cur);
+  $('#pv').textContent=a>0?(cur===D.base?`= ${fmt(a)} · ${T('c_eq',{المبلغ:fmtO(a)})}`:T('conv_hint',{المبلغ:fmt(toBase(a))})):(cur==='LBP'?T('lbp_hint'):'')};
  $('#ea').oninput=pv;pv();
  let kind='take';sheet.querySelectorAll('[data-k]').forEach(btn=>btn.addEventListener('click',()=>kind=btn.dataset.k));
  sheet.querySelector('#ef').onsubmit=e=>{e.preventDefault();const a=parseAmt($('#ea').value,cur);
   if(!(a>0)){$('#ea').focus();toast(T('t_bad'));return}
-  const x={id:uid(),k:kind,a,c:cur,n:$('#en').value.trim(),t:Date.now()};c.tx.push(x);c.m=Date.now();save();render();openCustomer(c.id,true);
+  const x={id:uid(),k:kind,a:toBase(a),c:D.base,r:R(),n:$('#en').value.trim(),t:Date.now()};if(cur!==D.base){x.oa=a;x.oc=cur}
+  c.tx.push(x);c.m=Date.now();save();render();openCustomer(c.id,true);
   toast(T(kind==='take'?'t_take':'t_pay',{الاسم:c.name,المبلغ:amt(x)}),()=>{c.tx=c.tx.filter(y=>y.id!==x.id)})};
  sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.close!==undefined)closeSheet();
@@ -273,27 +285,34 @@ function openCustomer(id,keep){
   else if(t.dataset.rm){const i=c.tx.findIndex(y=>y.id===t.dataset.rm);const [x]=c.tx.splice(i,1);c.m=Date.now();save();openCustomer(c.id,true);toast(T('t_deleted_tx'),()=>c.tx.splice(i,0,x))}
   else if(t.dataset.link!==undefined){push();navigator.clipboard.writeText(SITE+'?s='+c.tok).then(()=>toast(T('t_copied'))).catch(()=>toast(SITE+'?s='+c.tok))}
   else if(t.dataset.copy!==undefined){navigator.clipboard.writeText(statement(c)).then(()=>toast(T('t_copied'))).catch(()=>{})}
-  else if(t.dataset.settle!==undefined){const bb=bal(c),add=[];if(bb.u>0)add.push({id:uid(),k:'pay',a:bb.u,c:'USD',n:T('settle_note'),t:Date.now()});if(bb.l>0)add.push({id:uid(),k:'pay',a:bb.l,c:'LBP',n:T('settle_note'),t:Date.now()});c.tx.push(...add);c.m=Date.now();save();render();openCustomer(c.id,true);toast(T('t_settled',{الاسم:c.name}),()=>{c.tx=c.tx.filter(y=>!add.includes(y))})}};
+  else if(t.dataset.settle!==undefined){const bb=bal(c);if(bb<=0)return;const x={id:uid(),k:'pay',a:bb,c:D.base,r:R(),n:T('settle_note'),t:Date.now()};c.tx.push(x);c.m=Date.now();save();render();openCustomer(c.id,true);toast(T('t_settled',{الاسم:c.name}),()=>{c.tx=c.tx.filter(y=>y!==x)})}};
 }
 
 function rateSheet(){
- openSheet(`${head(T('rate_title'))}<form id="rf"><label class="f" for="rr">${esc(T('rate_q'))}</label><input class="in" id="rr" inputmode="numeric" autofocus value="${D.rate.toLocaleString('en-US')}" style="direction:ltr;text-align:center;font-size:26px;font-weight:700;height:64px"><div class="gap"></div><button class="btn">${esc(T('save'))}</button></form>`);
- sheet.querySelector('#rf').onsubmit=e=>{e.preventDefault();const r=parseAmt($('#rr').value,'LBP');if(!(r>0)){toast(T('t_bad'));return}D.rate=r;save();closeSheet();toast(T('t_saved'))};
- sheet.onclick=e=>{if(e.target.closest('[data-close]'))closeSheet()};
+ openSheet(`${head(T('rate_title'))}<form id="rf"><label class="f" for="rr">${esc(T('rate_q'))}</label><input class="in" id="rr" inputmode="numeric" autofocus value="${R().toLocaleString('en-US')}" style="direction:ltr;text-align:center;font-size:26px;font-weight:700;height:64px">
+ <p style="color:var(--mute);font-size:15px;margin:8px 2px 0">${esc(T('rate_hint'))}</p><div class="gap"></div><button class="btn">${esc(T('save'))}</button>
+ ${D.rateManual?`<div class="gap"></div><button type="button" class="btn ghost" data-auto>${esc(T('rate_reset',{سعر:autoRate().toLocaleString('en-US')}))}</button>`:''}</form>`);
+ sheet.querySelector('#rf').onsubmit=e=>{e.preventDefault();const r=parseAmt($('#rr').value,'LBP');if(!(r>0)){toast(T('t_bad'));return}if(r!==autoRate()){D.rateManual=true;D.rate=r}else{D.rateManual=false;syncRate()}save();closeSheet();toast(T('t_saved'))};
+ sheet.onclick=e=>{if(e.target.closest('[data-close]'))closeSheet();if(e.target.closest('[data-auto]')){D.rateManual=false;syncRate();save();closeSheet();toast(T('t_saved'))}};
 }
 $('#rateB').onclick=rateSheet;
 
+function setBase(nb){if(nb===D.base)return;for(const c of D.customers){for(const x of c.tx){if(x.c!==nb){x.a=rnd2(conv(x.a,x.c,nb,x.r||R()),nb);x.c=nb}if(x.oc===nb){delete x.oa;delete x.oc}else if(!x.oc&&D.base!==nb){}}c.m=Date.now()}
+ // keep the original amount visible for entries that were made in the old base
+ D.base=nb}
 function settings(){
  const mv=SITE+'?k='+KEYV;
  openSheet(`${head(T('set_title'))}
  <form id="sf"><label class="f" for="sn">${esc(T('set_shop'))}</label><input class="in" id="sn" value="${esc(D.shop)}">
  <label class="f" for="sp">${esc(T('set_phone'))}</label><input class="in" id="sp" inputmode="tel" value="${esc(D.phone)}" style="direction:ltr;text-align:right">
- <label class="f" for="sr">${esc(T('set_rate'))}</label><input class="in" id="sr" inputmode="numeric" value="${D.rate.toLocaleString('en-US')}" style="direction:ltr;text-align:right">
+ <label class="f">${esc(T('set_base'))}</label><div class="seg" style="width:100%"><button type="button" data-base="USD" class="${D.base==='USD'?'on':''}" style="flex:1;height:52px">${esc(T('base_usd'))}</button><button type="button" data-base="LBP" class="${D.base==='LBP'?'on':''}" style="flex:1;height:52px">${esc(T('base_lbp'))}</button></div>
+ <p style="margin:8px 2px 0;font-size:15px;color:var(--mute)">${esc(T('base_hint'))}</p>
  <div class="gap"></div><button class="btn">${esc(T('save'))}</button></form>
  <label class="f">${esc(T('move_title'))}</label><p style="margin:0 0 10px;font-size:15px;color:var(--mute)">${esc(T('move_hint'))}</p>
  <div class="two"><a class="wa" href="https://wa.me/?text=${encodeURIComponent(T('move_msg',{الرابط:mv}))}" target="_blank" rel="noopener">${esc(T('move_send'))}</a><button class="btn ghost" data-mv>${esc(T('move_copy'))}</button></div>`);
- sheet.querySelector('#sf').onsubmit=e=>{e.preventDefault();D.shop=$('#sn').value.trim()||D.shop;D.phone=$('#sp').value.trim();const r=parseAmt($('#sr').value,'LBP');if(r>0)D.rate=r;D.customers.forEach(c=>c.m=Date.now());save();closeSheet();toast(T('t_saved'))};
- sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.close!==undefined)closeSheet();else if(t.dataset.mv!==undefined)navigator.clipboard.writeText(mv).then(()=>toast(T('t_copied'))).catch(()=>toast(mv))};
+ let nb=D.base;
+ sheet.querySelector('#sf').onsubmit=e=>{e.preventDefault();D.shop=$('#sn').value.trim()||D.shop;D.phone=$('#sp').value.trim();setBase(nb);D.customers.forEach(c=>c.m=Date.now());save();closeSheet();toast(T('t_saved'))};
+ sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.close!==undefined)closeSheet();else if(t.dataset.base){nb=t.dataset.base;sheet.querySelectorAll('[data-base]').forEach(x=>x.classList.toggle('on',x===t))}else if(t.dataset.mv!==undefined)navigator.clipboard.writeText(mv).then(()=>toast(T('t_copied'))).catch(()=>toast(mv))};
 }
 $('#setB').onclick=settings;
 // 5 quick taps on the logo open the admin page
@@ -302,12 +321,15 @@ let taps=0,tapT;$('#logoB').addEventListener('click',()=>{taps++;clearTimeout(ta
 const k=SP.get('k');if(k)history.replaceState(null,'',location.pathname);
 if(k&&k.length>=20&&k!==KEYV){rpc('sajilha_load',{p_key:k}).then(r=>{if(!r||!r.data){toast(T('t_nofound'));return}
  openSheet(`${head(T('open_title'))}<p>${esc(T('open_q',{المحل:r.data.shop,عدد:r.data.customers.length}))}</p><button class="btn" data-yes>${esc(T('open_yes'))}</button><div class="gap"></div><button class="btn ghost" data-close>${esc(T('open_no'))}</button>`);
- sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.yes!==undefined){KEYV=k;try{localStorage.setItem('sajilha.key',k)}catch(_){}D=r.data;D.setup=true;D.srv=r.updated_at;D.syncedAt=Date.now();save(true);$('#ob').classList.remove('on');closeSheet();toast(T('t_opened'));setSync('ok')}else if(t.dataset.close!==undefined)closeSheet()}}).catch(()=>toast(T('t_needweb')))}
+ sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.yes!==undefined){KEYV=k;try{localStorage.setItem('sajilha.key',k)}catch(_){}D=r.data;migrate();syncRate();D.setup=true;D.srv=r.updated_at;D.syncedAt=Date.now();save(true);$('#ob').classList.remove('on');closeSheet();toast(T('t_opened'));setSync('ok')}else if(t.dataset.close!==undefined)closeSheet()}}).catch(()=>toast(T('t_needweb')))}
 
+syncRate();save(true);
 render();
 if(!D.setup)onboard();
 pull();
-rpc('sajilha_config').then(t=>{if(t&&typeof t==='object'){OV=t;try{localStorage.setItem('sajilha.tpl',JSON.stringify(t))}catch(e){}applyTexts();document.title=T('app_name');render()}}).catch(()=>{});
+// rate: admin-set rate first, otherwise the free daily rate from open.er-api.com
+rpc('sajilha_config').then(t=>{if(t&&typeof t==='object'){if(t.__rate>0)CFG_RATE=+t.__rate;delete t.__rate;OV=t;try{localStorage.setItem('sajilha.tpl',JSON.stringify(t))}catch(e){}applyTexts();document.title=T('app_name');syncRate();render()}
+ if(!CFG_RATE)fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{const v=j&&j.rates&&j.rates.LBP;if(v>1000){D.autoRate=Math.round(v);syncRate();save(true);render()}}).catch(()=>{})}).catch(()=>{});
 addEventListener('online',pull);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 }
@@ -320,13 +342,14 @@ function statementMode(tok){
   if(!r||!r.data){m.innerHTML=`<div class="list"><div class="empty">${esc(T('st_bad'))}</div></div>`;$('#shopName').textContent=T('app_name');return}
   const d=r.data;document.title=T('st_title',{المحل:d.shop});
   $('#shopName').textContent=d.shop;$('.top small').textContent=T('st_name',{الاسم:d.name});
-  const owe=[d.u>0?fU(d.u):'',d.l>0?fL(d.l):''].filter(Boolean);
-  $('#sumL').textContent=T(owe.length?'st_owes':'st_your');$('#tAll').textContent=owe.length?owe[0]:T('st_clear');
+  const base=d.base||'USD',f=n=>base==='USD'?fU(n):fL(n),l=base==='LBP'?' l':'';
+  let owe=[];if(d.base){if(d.b>0)owe=[f(d.b)]}else owe=[d.u>0?fU(d.u):'',d.l>0?fL(d.l):''].filter(Boolean);
+  $('#sumL').textContent=T(owe.length?'st_owes':'st_your');$('#tAll').textContent=owe.length?owe[0]:T('st_clear');$('#tAll').className='num'+l;
   $('#tParts').textContent=(owe[1]?T('st_and')+' '+owe[1]+' · ':'')+T('st_updated')+' '+new Date(r.updated_at).toLocaleString('ar-LB',{dateStyle:'medium',timeStyle:'short'});
-  m.innerHTML=`<div class="list">${d.tx.map(x=>`<div class="row"><span class="nm">${esc(T(x.k==='take'?'st_took':'st_paid'))}${x.n?' · '+esc(x.n):''}<small>${new Date(x.t).toLocaleDateString('ar-LB',{dateStyle:'medium'})}</small></span><span class="bal ${x.k==='take'?'debt':'paid'}"><span class="num${x.c==='LBP'?' l':''}">${x.k==='take'?'+':'−'} ${x.c==='USD'?fU(x.a):fL(x.a)}</span></span></div>`).join('')||`<div class="empty">${esc(T('no_tx'))}</div>`}</div><p class="credit">${esc(T('st_from'))} · Developed by <a href="https://wamdah.ca" target="_blank" rel="noopener">wamdah.ca</a></p>`;
+  const ta=x=>x.c==='USD'?fU(x.a):fL(x.a),to=x=>x.oc?' ('+(x.oc==='USD'?fU(x.oa):fL(x.oa))+')':'';
+  m.innerHTML=`<div class="list">${d.tx.map(x=>`<div class="row"><span class="nm">${esc(T(x.k==='take'?'st_took':'st_paid'))}${esc(to(x))}${x.n?' · '+esc(x.n):''}<small>${new Date(x.t).toLocaleDateString('ar-LB',{dateStyle:'medium'})}</small></span><span class="bal ${x.k==='take'?'debt':'paid'}"><span class="num${x.c==='LBP'?' l':''}">${x.k==='take'?'+':'−'} ${ta(x)}</span></span></div>`).join('')||`<div class="empty">${esc(T('no_tx'))}</div>`}</div><p class="credit">${esc(T('st_from'))} · Developed by <a href="https://wamdah.ca" target="_blank" rel="noopener">wamdah.ca</a></p>`;
  };
- let R=null;
- Promise.all([rpc('sajilha_statement',{p_token:tok}),rpc('sajilha_config').catch(()=>null)]).then(([r,t])=>{if(t&&typeof t==='object'){OV=t;applyTexts()}R=r;draw(r)})
+ Promise.all([rpc('sajilha_statement',{p_token:tok}),rpc('sajilha_config').catch(()=>null)]).then(([r,t])=>{if(t&&typeof t==='object'){delete t.__rate;OV=t;applyTexts()}draw(r)})
  .catch(()=>{m.innerHTML=`<div class="list"><div class="empty">${esc(T('st_offline'))}</div></div>`;$('#shopName').textContent=T('app_name')});
 }
 if('serviceWorker' in navigator&&window.self===window.top)navigator.serviceWorker.register('sw.js').catch(()=>{});

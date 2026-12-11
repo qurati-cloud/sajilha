@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة إدارة سجّلها عالدفتر</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="favicon.png">
 <script src="texts.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -52,6 +52,13 @@ code{background:var(--rule);padding:1px 6px;border-radius:6px}
  </form>
  <div id="app" hidden>
   <div class="stats" id="stats"></div>
+  <form class="card" id="rateF">
+   <h2>سعر الدولار للكل</h2>
+   <p class="hint">إذا تركتو فاضي، التطبيق بياخد السعر الرسمي لحالو كل يوم. إذا حطّيت رقم، بيصير هوي السعر الأوتوماتيكي عند كل المحلات. وكل محل بيضل يقدر يغيّرو عندو.</p>
+   <input class="in" id="rateI" inputmode="numeric" placeholder="مثلاً 89,500 (فاضي = أوتوماتيكي)" style="direction:ltr;text-align:right">
+   <p id="rmsg"></p>
+   <button class="btn">حفظ السعر</button>
+  </form>
   <section class="card">
    <h2>المحلات</h2>
    <p class="hint">بتشوف اسم المحل وعدد الزباين والحركات بس. تفاصيل الدفاتر ما بتبيّن هون.</p>
@@ -91,13 +98,16 @@ async function load(){try{DATA=await rpc('sajilha_admin_list',{p_pass:PW})}catch
  const week=DATA.shops.filter(s=>Date.now()-Date.parse(s.active)<7*86400000).length;
  const cust=DATA.shops.reduce((a,s)=>a+s.customers,0),tx=DATA.shops.reduce((a,s)=>a+s.tx,0);
  $('#stats').innerHTML=[['محلات',DATA.shops.length],['ناشطين هالأسبوع',week],['زباين بكل الدفاتر',cust],['حركات',tx]].map(([a,b])=>`<div><b>${b.toLocaleString('en-US')}</b><span>${a}</span></div>`).join('');
- rows();fields(DATA.templates||{});preview()}
+ rows();fields(DATA.templates||{});preview();$('#rateI').value=DATA.rate?Number(DATA.rate).toLocaleString('en-US'):''}
 $('#login').onsubmit=e=>{e.preventDefault();PW=$('#pw').value;$('#lerr').textContent='';load()};
 $('#q').oninput=rows;
 $('#tpl').oninput=preview;
 $('#tpl').onclick=e=>{const b=e.target.closest('[data-reset]');if(b){$('#t_'+b.dataset.reset).value=DEF[b.dataset.reset];preview()}};
 $('#tpl').onsubmit=async e=>{e.preventDefault();const t={};KEYS.forEach(k=>{const v=$('#t_'+k).value.trim();if(v&&v!==DEF[k])t[k]=v});$('#tmsg').className='';$('#tmsg').textContent='عم ينحفظ…';
  try{await rpc('sajilha_admin_templates',{p_pass:PW,p_templates:t});$('#tmsg').className='okm';$('#tmsg').textContent='انحفظت ✓ وبتوصل لكل المحلات لما يفتحوا التطبيق.'}catch(err){$('#tmsg').className='err';$('#tmsg').textContent='ما انحفظت، جرّب كمان مرة.'}};
+$('#rateF').onsubmit=async e=>{e.preventDefault();const raw=$('#rateI').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g,'');const r=raw?parseInt(raw,10):null;
+ if(r!==null&&(r<1000||r>10000000)){$('#rmsg').className='err';$('#rmsg').textContent='الرقم مش منطقي';return}
+ try{await rpc('sajilha_admin_rate',{p_pass:PW,p_rate:r});$('#rmsg').className='okm';$('#rmsg').textContent=r?'انحفظ ✓ وصار السعر عند كل المحلات':'انحفظ ✓ التطبيق رجع ياخد السعر الرسمي لحالو'}catch(err){$('#rmsg').className='err';$('#rmsg').textContent='ما انحفظ، جرّب كمان مرة'}};
 if(PW)load();
 }
 </script>
