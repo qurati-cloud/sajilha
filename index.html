@@ -34,7 +34,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .awning{height:30px;background:repeating-linear-gradient(90deg,var(--saffron) 0 30px,var(--sand) 30px 60px);-webkit-mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat;mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="texts.js?v=7"></script>
+<script src="texts.js?v=8"></script>
 </head>
 <body>
 
@@ -45,7 +45,8 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 #ob .wrap{max-width:440px;margin:auto;padding:22px max(6vw,18px) 40px}
 #ob .lock{display:flex;justify-content:center;align-items:center;gap:14px;margin:18px 0 10px}#ob .lock img{mix-blend-mode:multiply;width:auto}@media (prefers-color-scheme:dark){#ob .lock{background:#fff;border-radius:20px;padding:12px}}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #ob h1{text-align:center;margin:0;font-size:32px;line-height:1.1;color:var(--cedar2)}
-#ob p.s{text-align:center;color:var(--mute);margin:6px 0 16px}
+#ob p.s{text-align:center;color:var(--mute);margin:6px 0 16px}.obt{font-size:21px;margin:8px 0 2px}.obe{color:var(--debt);min-height:22px;margin:8px 0}#obf .btn,#npf .btn{margin-top:4px}
+.join{display:flex;align-items:center;gap:12px;margin-top:26px;padding:14px 16px;border-radius:16px;background:var(--paper);border:1.5px solid #bfe8cf;color:var(--ink);text-decoration:none;font-weight:500}.join svg{width:40px;height:40px;flex:none}
 </style>
 <section id="ob" aria-label="أول مرة">
  <div class="awning"></div>
@@ -54,12 +55,25 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
   <h1 data-t="app_name" class="vh"></h1>
   <p class="s" data-t="app_tag"></p>
   <form id="obf">
-   <label class="f" for="obn" data-t="ob_shop"></label>
-   <input class="in" id="obn" required data-tp="ob_shop_ph">
-   <label class="f" for="obp" data-t="ob_phone"></label>
-   <input class="in" id="obp" inputmode="tel" placeholder="03123456" style="direction:ltr;text-align:right">
-   <button class="btn" style="margin-top:22px" data-t="ob_start"></button>
+   <h2 class="obt" data-t="lg_title"></h2>
+   <label class="f" for="obn" data-t="lg_name"></label>
+   <input class="in" id="obn" required autocomplete="username">
+   <label class="f" for="obp" data-t="lg_pass"></label>
+   <input class="in" id="obp" type="password" required autocomplete="current-password">
+   <p class="obe" id="obe"></p>
+   <button class="btn" data-t="lg_btn"></button>
   </form>
+  <form id="npf" hidden>
+   <h2 class="obt" data-t="np_title"></h2>
+   <p class="s" data-t="np_hint" style="text-align:start"></p>
+   <label class="f" for="np1" data-t="np_pass"></label>
+   <input class="in" id="np1" type="password" required autocomplete="new-password">
+   <label class="f" for="np2" data-t="np_pass2"></label>
+   <input class="in" id="np2" type="password" required autocomplete="new-password">
+   <p class="obe" id="npe"></p>
+   <button class="btn" data-t="np_btn"></button>
+  </form>
+  <a class="join" id="joinL" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#25d366" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.5.7 4.8 2 6.8L3.2 29l6.8-2.1c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.6 12.7-12.6S23 3 16 3z"/><path fill="#fff" d="M23.3 19.3c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.8 1.2 3.2 1.4 3.5 2.4 3.6 5.7 5c2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5s.3-1.3.2-1.5-.2-.2-.5-.4z"/></svg><span data-t="join_q"></span></a>
  </div>
 </section>
 
@@ -218,14 +232,15 @@ const orig=x=>x.oc?(x.oc==='USD'?fU(x.oa):fL(x.oa)):'';
 const amt=x=>fmt(x.a)+(x.oc?` (${orig(x)})`:'');
 const stData=c=>({shop:D.shop,name:c.name,base:D.base,b:bal(c),tx:c.tx.slice().sort((a,b)=>b.t-a.t).slice(0,300)});
 
-async function push(){if(!D.setup)return;
+async function push(){if(!D.setup||!AUTH)return;
  try{const at=await rpc('sajilha_save',{p_key:KEYV,p_data:D});D.srv=at;D.syncedAt=Date.now();save(true);
   for(const c of D.customers)if(c.tok&&(c.m||0)>(c.sh||0)){await rpc('sajilha_share',{p_key:KEYV,p_token:c.tok,p_data:stData(c)});c.sh=Date.now()}
-  save(true);setSync('ok')}catch(e){setSync('off')}}
-async function pull(){try{const r=await rpc('sajilha_load',{p_key:KEYV});const dirty=(D.t||0)>(D.syncedAt||0);
+  save(true);setSync('ok')}catch(e){authErr(e)}}
+function authErr(e){const k=errOf(e);if(k==='blocked')logout(T('lg_blocked'));else if(k==='notallowed')logout();else setSync('off')}
+async function pull(){if(!AUTH)return;try{const r=await rpc('sajilha_load',{p_key:KEYV});const dirty=(D.t||0)>(D.syncedAt||0);
   if(r&&r.data&&Array.isArray(r.data.customers)){const remoteNew=r.updated_at!==D.srv&&Date.parse(r.updated_at)>Date.parse(D.srv||0);
    if(remoteNew&&(!dirty||(r.data.t||0)>(D.t||0))){D=r.data;migrate();syncRate();D.srv=r.updated_at;D.syncedAt=Date.now();save(true);render();setSync('ok')}else if(dirty)push();else setSync('ok')}
-  else if(D.setup)push()}catch(e){setSync('off')}}
+  else if(D.setup)push()}catch(e){authErr(e)}}
 
 function render(){
  $('#shopName').textContent=D.shop||T('app_name');
@@ -243,8 +258,25 @@ function render(){
 $('#q').oninput=render;
 $('#list').onclick=e=>{const r=e.target.closest('[data-c]');if(r){const id=r.dataset.c;show(()=>openCustomer(id))}};
 
-function onboard(){$('#ob').classList.add('on');$('#obn').value=D.shop||'';$('#obp').value=D.phone||'';setTimeout(()=>$('#obn').focus(),100)}
-$('#obf').onsubmit=e=>{e.preventDefault();const n=$('#obn').value.trim();if(!n)return;D.shop=n;D.phone=$('#obp').value.trim();D.setup=true;syncRate();save();$('#ob').classList.remove('on');render()};
+// ---- login: only shops we created can enter ----
+let AUTH=false;try{AUTH=localStorage.getItem('sajilha.auth')==='1'}catch(e){}
+if(!AUTH&&D.setup&&D.srv){AUTH=true;try{localStorage.setItem('sajilha.auth','1')}catch(e){}}
+const joinLink=()=>{const n=String(T('join_number')).replace(/\D/g,'');$('#joinL').href=`https://wa.me/${n}?text=${encodeURIComponent(T('join_msg'))}`};
+const errOf=e=>{const m=String(e&&e.message||'');return m.includes('blocked')?'blocked':m.includes('nokey')?'nokey':m.includes('not allowed')?'notallowed':m.includes('denied')?'denied':m.includes('short')?'short':'offline'};
+function onboard(msg){AUTH=false;$('#ob').classList.add('on');$('#obf').hidden=false;$('#npf').hidden=true;$('#obe').textContent=msg||'';joinLink();setTimeout(()=>$('#obn').focus(),100)}
+function logout(msg){try{localStorage.removeItem('sajilha.auth');localStorage.removeItem('sajilha.key');localStorage.removeItem(KEY)}catch(e){}
+ KEYV=rnd(24);D={shop:'',rate:89500,customers:[],base:'USD',v2:true};stack=[];sheet.classList.remove('on');scrim.classList.remove('on');render();onboard(msg)}
+async function enter(){const r=await rpc('sajilha_load',{p_key:KEYV});if(!r||!r.data)throw new Error('denied');
+ D=r.data;migrate();D.setup=true;D.srv=r.updated_at;D.syncedAt=Date.now();syncRate();save(true);
+ AUTH=true;try{localStorage.setItem('sajilha.key',KEYV);localStorage.setItem('sajilha.auth','1')}catch(e){}
+ $('#ob').classList.remove('on');setSync('ok');render()}
+$('#obf').onsubmit=async e=>{e.preventDefault();const b=$('#obf .btn');b.disabled=true;$('#obe').textContent='';
+ try{const r=await rpc('sj_shop_login',{p_name:$('#obn').value,p_pass:$('#obp').value});KEYV=r.key;try{localStorage.setItem('sajilha.key',KEYV)}catch(_){}
+  if(r.must_change){$('#obf').hidden=true;$('#npf').hidden=false;setTimeout(()=>$('#np1').focus(),80)}else await enter()}
+ catch(err){const k=errOf(err);$('#obe').textContent=T(k==='blocked'?'lg_blocked':k==='nokey'?'lg_nokey':k==='denied'?'lg_bad':'lg_offline')}b.disabled=false};
+$('#npf').onsubmit=async e=>{e.preventDefault();const a=$('#np1').value,b2=$('#np2').value;$('#npe').textContent='';
+ if(a.length<4){$('#npe').textContent=T('np_short');return}if(a!==b2){$('#npe').textContent=T('np_mismatch');return}
+ try{await rpc('sj_shop_setpass',{p_key:KEYV,p_new:a});$('#np1').value=$('#np2').value=$('#obp').value='';await enter()}catch(err){$('#npe').textContent=T(errOf(err)==='offline'?'lg_offline':'lg_bad')}};
 
 const sheet=$('#sheet'),scrim=$('#scrim');
 const openSheet=h=>{sheet.onclick=null;sheet.innerHTML=h;const was=sheet.classList.contains('on');sheet.classList.add('on');scrim.classList.add('on');if(!was)sheet.scrollTop=0;setTimeout(()=>{const f=sheet.querySelector('[autofocus]');f&&f.focus()},80)};
@@ -398,30 +430,28 @@ function setBase(nb){if(nb===D.base)return;for(const c of D.customers){for(const
  // keep the original amount visible for entries that were made in the old base
  D.base=nb}
 function settings(){
- const mv=SITE+'?k='+KEYV;
  openSheet(`${head(T('set_title'))}
  <form id="sf"><label class="f" for="sn">${esc(T('set_shop'))}</label><input class="in" id="sn" value="${esc(D.shop)}">
  <label class="f" for="sp">${esc(T('set_phone'))}</label><input class="in" id="sp" inputmode="tel" value="${esc(D.phone)}" style="direction:ltr;text-align:right">
  <label class="f">${esc(T('set_base'))}</label><div class="seg" style="width:100%"><button type="button" data-base="USD" class="${D.base==='USD'?'on':''}" style="flex:1;height:52px">${esc(T('base_usd'))}</button><button type="button" data-base="LBP" class="${D.base==='LBP'?'on':''}" style="flex:1;height:52px">${esc(T('base_lbp'))}</button></div>
  <p style="margin:8px 2px 0;font-size:15px;color:var(--mute)">${esc(T('base_hint'))}</p>
  <div class="gap"></div><button class="btn">${esc(T('save'))}</button></form>
- <label class="f">${esc(T('move_title'))}</label><p style="margin:0 0 10px;font-size:15px;color:var(--mute)">${esc(T('move_hint'))}</p>
- <div class="two"><a class="wa" href="https://wa.me/?text=${encodeURIComponent(T('move_msg',{الرابط:mv}))}" target="_blank" rel="noopener">${esc(T('move_send'))}</a><button class="btn ghost" data-mv>${esc(T('move_copy'))}</button></div>`);
+ <label class="f">${esc(T('set_changepass'))}</label><p style="margin:0 0 8px;font-size:15px;color:var(--mute)">${esc(T('set_login'))}</p>
+ <form id="cpf"><div class="two"><input class="in" id="cp1" type="password" autocomplete="new-password" placeholder="${esc(T('np_pass'))}"><input class="in" id="cp2" type="password" autocomplete="new-password" placeholder="${esc(T('np_pass2'))}"></div><p class="obe" id="cpe"></p><button class="btn ghost">${esc(T('set_changepass'))}</button></form>
+ <div class="gap"></div><button class="btn ghost" data-out style="color:var(--debt)">${esc(T('set_logout'))}</button>`);
  let nb=D.base;
  sheet.querySelector('#sf').onsubmit=e=>{e.preventDefault();D.shop=$('#sn').value.trim()||D.shop;D.phone=$('#sp').value.trim();setBase(nb);D.customers.forEach(c=>c.m=Date.now());save();closeSheet();toast(T('t_saved'))};
- sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.base){nb=t.dataset.base;sheet.querySelectorAll('[data-base]').forEach(x=>x.classList.toggle('on',x===t))}else if(t.dataset.mv!==undefined)navigator.clipboard.writeText(mv).then(()=>toast(T('t_copied'))).catch(()=>toast(mv))};
+ sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.base){nb=t.dataset.base;sheet.querySelectorAll('[data-base]').forEach(x=>x.classList.toggle('on',x===t))}
+  else if(t.dataset.out!==undefined){if(!t.dataset.sure){t.dataset.sure=1;t.textContent=T('logout_sure');return}push().finally(()=>{history.go(-stack.length);setTimeout(()=>logout(),80)})}};
+ sheet.querySelector('#cpf').onsubmit=async e=>{e.preventDefault();const a=$('#cp1').value,b2=$('#cp2').value;$('#cpe').textContent='';
+  if(a.length<4){$('#cpe').textContent=T('np_short');return}if(a!==b2){$('#cpe').textContent=T('np_mismatch');return}
+  try{await rpc('sj_shop_setpass',{p_key:KEYV,p_new:a});$('#cp1').value=$('#cp2').value='';toast(T('t_saved'))}catch(err){$('#cpe').textContent=T(errOf(err)==='offline'?'lg_offline':'lg_bad')}};
 }
 $('#setB').onclick=()=>show(settings);
 // 5 quick taps on the logo open the admin page
 let taps=0,tapT;$('#logoB').addEventListener('click',()=>{taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;location.href='admin.html'}});
 
-const rf=SP.get('r');if(rf&&!D.setup){D.ref=rf;save(true)}
-const k=SP.get('k');if(k||rf)history.replaceState(null,'',location.pathname);
-if(k&&k.length>=20&&k!==KEYV){rpc('sajilha_load',{p_key:k}).then(r=>{if(!r||!r.data){toast(T('t_nofound'));return}
- show(()=>openSheet(`${head(T('open_title'))}<p>${esc(T('open_q',{المحل:r.data.shop,عدد:r.data.customers.length}))}</p><button class="btn" data-yes>${esc(T('open_yes'))}</button><div class="gap"></div><button class="btn ghost" data-home>${esc(T('open_no'))}</button>`));
- sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.yes!==undefined){KEYV=k;try{localStorage.setItem('sajilha.key',k)}catch(_){}D=r.data;migrate();syncRate();D.setup=true;D.srv=r.updated_at;D.syncedAt=Date.now();save(true);$('#ob').classList.remove('on');goHome();render();toast(T('t_opened'));setSync('ok')}}}).catch(()=>toast(T('t_needweb')))}
-
-syncRate();save(true);
+if(SP.get('k')||SP.get('r'))history.replaceState(null,'',location.pathname);
 const adsLink=()=>{const n=String(T('ads_number')).replace(/\D/g,'');$('#adsL').href=`https://wa.me/${n}?text=${encodeURIComponent(T('ads_msg'))}`};
 let deferred=null;addEventListener('appinstalled',()=>{try{localStorage.setItem('sj.inst.app','1')}catch(e){}const x=document.getElementById('instB');if(x)x.hidden=true});addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;try{localStorage.removeItem('sj.inst.app')}catch(_){}installUi()});
 function installUi(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let was=false;try{if(st)localStorage.setItem('sj.inst.app','1');was=localStorage.getItem('sj.inst.app')==='1'}catch(e){}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -429,10 +459,10 @@ function installUi(){const st=matchMedia('(display-mode: standalone)').matches||
  b.onclick=async()=>{if(deferred){deferred.prompt();const ch=await deferred.userChoice.catch(()=>null);if(ch&&ch.outcome==='accepted'){try{localStorage.setItem('sj.inst.app','1')}catch(e){}}deferred=null;b.hidden=true}else if(ios){$('#instH').textContent=T('install_ios');$('#instH').hidden=false}}}
 adsLink();installUi();
 render();
-if(!D.setup)onboard();
+if(!AUTH)onboard();
 pull();
 // rate: admin-set rate first, otherwise the free daily rate from open.er-api.com
-rpc('sajilha_config').then(t=>{if(t&&typeof t==='object'){if(t.__rate>0)CFG_RATE=+t.__rate;delete t.__rate;OV=t;try{localStorage.setItem('sajilha.tpl',JSON.stringify(t))}catch(e){}applyTexts();document.title=T('app_name');syncRate();adsLink();installUi();render()}
+rpc('sajilha_config').then(t=>{if(t&&typeof t==='object'){if(t.__rate>0)CFG_RATE=+t.__rate;delete t.__rate;OV=t;try{localStorage.setItem('sajilha.tpl',JSON.stringify(t))}catch(e){}applyTexts();document.title=T('app_name');syncRate();adsLink();joinLink();installUi();render()}
  if(!CFG_RATE)fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{const v=j&&j.rates&&j.rates.LBP;if(v>1000){D.autoRate=Math.round(v);syncRate();save(true);render()}}).catch(()=>{})}).catch(()=>{});
 addEventListener('online',pull);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
