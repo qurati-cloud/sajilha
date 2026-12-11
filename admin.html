@@ -206,7 +206,7 @@ function shopForm(id){const s=id?DATA.shops.find(x=>x.id===id):{};
  <p class="hint">أول ما يفوت بيختار كلمة سر جديدة إلو.</p>
  ${ROLE==='admin'&&id?`<label class="ck"><input type="checkbox" id="f_on" ${s.enabled!==false?'checked':''}> مفعّل (إذا شلتها، المحل ما بيقدر يفوت عالتطبيق)</label>`:''}
  <label class="f">ملاحظة</label><input class="in" id="f_note" value="${esc(s.note)}">
- <p class="err" id="ferr"></p><button class="btn w">حفظ</button>${id&&(ROLE==='admin'||!s.joined)?'<div class="gap"></div><button type="button" class="btn ghost w" id="delShop">مسح المحل</button>':''}</form></div>`);
+ <p class="err" id="ferr"></p><button class="btn w">حفظ</button>${id&&(ROLE==='admin'||!s.joined)?'<div class="gap"></div><button type="button" class="btn ghost w" id="delShop" style="color:var(--debt)">مسح المحل نهائياً (بيوقف حسابو كمان)</button>':''}</form></div>`);
  $('#sf').onsubmit=async e=>{e.preventDefault();const p={id:id||'',shop_name:$('#f_shop').value,owner_name:$('#f_owner').value,phone:$('#f_phone').value,note:$('#f_note').value};
   if(ROLE==='admin'){p.agent_id=$('#f_agent').value;p.price=$('#f_price').value;const on=$('#f_on');if(on)p.active=on.checked}
   const pw=$('#f_pass').value.trim();p.password=pw;if(pw&&pw.length<4){$('#ferr').textContent='كلمة السر لازم تكون 4 حروف أو أكتر';return}
@@ -214,7 +214,7 @@ function shopForm(id){const s=id?DATA.shops.find(x=>x.id===id):{};
    if(pw){const w=wa(p.phone,T('m_shop_welcome',{الاسم:p.owner_name||p.shop_name,الرابط:SITE,المحل:p.shop_name,كلمة_السر:pw}));stack[stack.length-1]=()=>done('انحفظ ✓ · اسم المحل: '+p.shop_name+' · كلمة السر: '+pw,w,'ابعتلو معلومات الدخول عالواتساب',()=>shopView(nid));stack[stack.length-1]()}
    else if(id)history.back();else{stack[stack.length-1]=()=>shopView(nid);shopView(nid)}}
   catch(err){const m=String(err.message);$('#ferr').textContent=m.includes('name_taken')?'في محل بنفس الاسم، زيد شي يميّزو (متل المنطقة)':m.includes('short')?'كلمة السر قصيرة':'ما انحفظ، جرّب كمان مرة'}};
- const d=$('#delShop');if(d)d.onclick=async()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent='متأكد؟ كبوس كمان مرة';return}await rpc('sj_shop_delete',{p_token:TOK,p_id:id});await reload();home()}}
+ const d=$('#delShop');if(d)d.onclick=async()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent='متأكد؟ المحل بينمسح من اللائحة وما بيعود يقدر يفوت. كبوس كمان مرة';return}await rpc('sj_shop_delete',{p_token:TOK,p_id:id});await reload();home()}}
 function shopView(id){const s=DATA.shops.find(x=>x.id===id);if(!s){home();return}const b=bill(s);const ps=pays(id).slice().reverse();
  const inv=wa(s.phone,T('m_invite',{الاسم:s.owner_name||shopName(s),الرابط:SITE+'?r='+s.id}));
  V(`<div class="card"><h2>${esc(shopName(s))} ${status(s)}</h2>
