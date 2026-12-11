@@ -231,8 +231,11 @@ function shopView(id){const s=DATA.shops.find(x=>x.id===id);if(!s){home();return
  <button class="btn w" id="payB">سجّل دفعة اشتراك</button><div class="gap"></div>
  ${inv?`<a class="wa" href="${esc(inv)}" target="_blank" rel="noopener">ابعتلو رابط التطبيق عالواتساب</a><div class="gap"></div>`:''}
  <button class="btn ghost w" id="editB">تعديل المحل</button>
+ ${ROLE==='admin'?`<div class="gap"></div><button class="btn w ${s.enabled===false?'green':'red'}" id="togS">${s.enabled===false?'▶ رجّع شغّل حساب المحل':'⏸ وقّف حساب المحل'}</button>`:''}
  <div class="card" style="margin-top:12px"><h2>الدفعات</h2>${ps.map(p=>`<div class="row2"><span>${fU(p.amount)}${p.period?' · '+esc(p.period):''}<br><small>${dt(p.at)} · ${p.collected_by==='agent'?'قبضها المندوب':'قبضها المدير'}${p.note?' · '+esc(p.note):''}</small></span>${ROLE==='admin'?`<button data-delpay="${p.id}" aria-label="امسح">✕</button>`:''}</div>`).join('')||'<p class="hint">ما في دفعات بعد.</p>'}</div>`);
  $('#payB').onclick=()=>show(()=>payForm(id));$('#editB').onclick=()=>show(()=>shopForm(id));
+ const tg=$('#togS');if(tg)tg.onclick=async()=>{const on=s.enabled===false;if(!on&&!tg.dataset.sure){tg.dataset.sure=1;tg.textContent='متأكد؟ المحل ما رح يقدر يفوت. كبوس كمان مرة';return}
+  tg.disabled=true;try{await rpc('sj_shop_save',{p_token:TOK,p:{id,shop_name:s.shop_name,owner_name:s.owner_name||'',phone:s.phone||'',note:s.note||'',agent_id:s.agent_id||'',price:s.price??'',active:on}});await reload();shopView(id)}catch(err){tg.disabled=false;tg.textContent='ما زبط، جرّب كمان مرة'}};
  $('#view').onclick=async e=>{const d=e.target.closest('[data-delpay]');if(!d)return;if(!d.dataset.sure){d.dataset.sure=1;d.textContent='؟';return}await rpc('sj_payment_delete',{p_token:TOK,p_id:d.dataset.delpay});await reload();shopView(id)}}
 function payForm(id){const s=DATA.shops.find(x=>x.id===id);const b=bill(s);let n=1;
  const from=()=>b.joined?Math.max(b.until+1,b.start):mIdx(Date.now());
@@ -280,10 +283,13 @@ function agentView(id){const a=agent(id);if(!a){home();return}const b=agentBal(i
  const mv=DATA.moves.filter(m=>m.agent_id===id).slice().reverse();
  V(`<div class="big"><span>${esc(a.name)} · ${b>0?'إلو عندك':b<0?'عليه إلك':'حسابو خالص'}</span><b class="num">${fU(Math.abs(b))}</b><span>نسبتو ${+a.commission}% · ${my.length} محل · ${my.filter(s=>s.joined).length} فاتوا</span></div>
  <div class="two"><button class="btn green" id="toAg">دفعتلو</button><button class="btn red" id="fromAg">قبضت منو</button></div><div class="gap"></div>
- <button class="btn ghost w" id="edAg">تعديل المندوب</button>
+ <button class="btn ghost w" id="edAg">تعديل المندوب</button><div class="gap"></div>
+ <button class="btn w ${a.active?'red':'green'}" id="togA">${a.active?'⏸ وقّف حساب المندوب':'▶ رجّع شغّل حساب المندوب'}</button>
  <div class="card" style="margin-top:12px"><div class="row2"><span>عمولتو من كل الدفعات</span><b class="num">${fU(earned)}</b></div><div class="row2"><span>مصاري قبضها من المحلات</span><b class="num">${fU(coll)}</b></div></div>
  <div class="card"><h2>المحلات</h2>${my.map(s=>`<div class="row2"><span>${esc(shopName(s))}</span><span>${status(s)}</span></div>`).join('')||'<p class="hint">ما في محلات بعد.</p>'}</div>
  <div class="card"><h2>الدفع بينكن</h2>${mv.map(m=>`<div class="row2"><span>${m.direction==='to_agent'?'دفعتلو':'قبضت منو'} <b class="num">${fU(m.amount)}</b><br><small>${dt(m.at)}${m.note?' · '+esc(m.note):''}</small></span><button data-delmv="${m.id}" aria-label="امسح">✕</button></div>`).join('')||'<p class="hint">ما في شي بعد.</p>'}</div>`);
+ const ta=$('#togA');ta.onclick=async()=>{if(a.active&&!ta.dataset.sure){ta.dataset.sure=1;ta.textContent='متأكد؟ رح ينطلع من حسابو وما بيقدر يفوت. كبوس كمان مرة';return}
+  ta.disabled=true;try{await rpc('sj_agent_save',{p_token:TOK,p:{id,name:a.name,phone:a.phone||'',email:a.email||'',commission:a.commission,active:!a.active,password:''}});await reload();agentView(id)}catch(err){ta.disabled=false;ta.textContent='ما زبط، جرّب كمان مرة'}};
  $('#toAg').onclick=()=>show(()=>moveForm(id,'to_agent'));$('#fromAg').onclick=()=>show(()=>moveForm(id,'from_agent'));$('#edAg').onclick=()=>show(()=>agentForm(id));
  $('#view').onclick=async e=>{const d=e.target.closest('[data-delmv]');if(!d)return;if(!d.dataset.sure){d.dataset.sure=1;d.textContent='؟';return}await rpc('sj_move_delete',{p_token:TOK,p_id:d.dataset.delmv});await reload();agentView(id)}}
 function moveForm(id,dir){const a=agent(id),b=agentBal(id);
