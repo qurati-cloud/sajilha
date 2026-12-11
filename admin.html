@@ -10,7 +10,7 @@
 <link rel="icon" href="favicon-team.png">
 <link rel="apple-touch-icon" href="icon-team-192.png">
 <meta name="apple-mobile-web-app-title" content="فريق سجّلها">
-<script src="texts.js?v=8"></script>
+<script src="texts.js?v=9"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--ink:light-dark(#1f2a24,#ece7dc);--bg:light-dark(#f5f1e8,#141814);--paper:light-dark(#fffdf8,#1d221d);--rule:light-dark(#e8e0cf,#2d342c);--cedar:#24473b;--cedar2:light-dark(#24473b,#7fb39b);--sand:#f1e8d4;--saffron:#c99a3e;--debt:light-dark(#b5533a,#e8836a);--paid:light-dark(#4b7a58,#86c097);--mute:light-dark(#6c6a5f,#a39f92)}
@@ -138,13 +138,15 @@ const pays=sid=>DATA.payments.filter(p=>p.shop_id===sid);
 function bill(sh){const price=+(sh.price??S().price);const paid=r2(pays(sh.id).reduce((a,p)=>a+ +p.amount,0));
  if(!sh.joined)return{price,paid,joined:false,balance:0,start:null};
  const start=mIdx(sh.joined)+(+S().free_months||0),now=mIdx(Date.now());const due=Math.max(0,now-start+1);
- const covered=price>0?Math.floor(paid/price+1e-9):0;return{price,paid,joined:true,start,balance:r2(due*price-paid),until:start+covered-1,free:now<start&&!covered}}
+ const covered=price>0?Math.floor(paid/price+1e-9):0;let od=0;if(covered<due){const f=start+covered;od=Math.floor((Date.now()-new Date(Math.floor(f/12),f%12,1).getTime())/86400000)}
+ const lk=+S().lock_days>0&&od>+S().lock_days;return{price,paid,joined:true,start,balance:r2(due*price-paid),until:start+covered-1,free:now<start&&!covered,overdue:od,locked:lk}}
 function agentBal(aid){let b=0;for(const p of DATA.payments)if(p.agent_id===aid){b+= +p.commission;if(p.collected_by==='agent')b-= +p.amount}
  for(const m of DATA.moves)if(m.agent_id===aid)b+=m.direction==='from_agent'?+m.amount:-m.amount;return r2(b)}
 const balTxt=b=>b>0?T('bal_for',{المبلغ:fU(b)}):b<0?T('bal_on',{المبلغ:fU(-b)}):T('bal_zero');
 const agent=id=>DATA.agents.find(a=>a.id===id);
 const shopName=sh=>sh.shop_name||sh.owner_name||'محل';
 function status(sh){const b=bill(sh);if(sh.enabled===false)return`<span class="pill no">موقوف</span>`;if(!b.joined)return`<span class="pill no">ما فات بعد</span>`;
+ if(b.locked)return`<span class="pill no">مقفول لعدم الدفع · عليه ${fU(b.balance)}</span>`;
  if(b.free)return`<span class="pill">مجاني لآخر ${mName(b.start-1)}</span>`;
  return b.balance>0?`<span class="pill no">عليه ${fU(b.balance)}</span>`:`<span class="pill">مدفوع لآخر ${mName(b.until)}</span>`}
 
@@ -161,7 +163,7 @@ async function boot(){if(!TOK){showLogin();return}
  try{DATA=await rpc('sj_data',{p_token:TOK})}catch(e){if(e.message==='denied'){forget();showLogin();return}$('#app').hidden=false;$('#view').textContent='ما في إنترنت، جرّب بعدين.';return}
  OV=DATA.templates||{};ROLE=DATA.role;$('#login').hidden=true;$('#app').hidden=false;
  const me=ROLE==='agent'?agent(DATA.me):null;$('#who').textContent=me?me.name:'المدير';$('#role').textContent=me?'مندوب':'لوحة الإدارة';
- const tabs=ROLE==='admin'?[['sum','الملخص'],['shops','المحلات'],['agents','المندوبين'],['set','الإعدادات']]:[['me','حسابي'],['shops','محلاتي']];
+ const tabs=ROLE==='admin'?[['sum','الملخص'],['shops','المحلات'],['agents','المندوبين'],['ads','الإعلانات'],['set','الإعدادات']]:[['me','حسابي'],['shops','محلاتي']];
  if(!tab||!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
  $('#tabs').innerHTML=tabs.map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
  if(stack.length)stack[stack.length-1]();else renderTab();navBar();installUi()}
@@ -174,7 +176,34 @@ $('#outB').onclick=async()=>{try{await rpc('sj_logout',{p_token:TOK})}catch(e){}
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;$('#tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(stack.length)history.go(-stack.length);else renderTab()};
 const reload=async()=>{DATA=await rpc('sj_data',{p_token:TOK});OV=DATA.templates||{}};
 const V=h=>{$('#view').onclick=null;$('#view').innerHTML=h;scrollTo(0,0)};
-function renderTab(){({sum:viewSum,shops:viewShops,agents:viewAgents,set:viewSettings,me:viewMe})[tab]()}
+function renderTab(){({sum:viewSum,shops:viewShops,agents:viewAgents,ads:viewAds,set:viewSettings,me:viewMe})[tab]()}
+
+// ---- ads (manager) ----
+let ADS=null;
+async function viewAds(){if(!ADS){V('<p class="hint">Loading…</p>');try{ADS=await rpc('sj_ads',{p_token:TOK})}catch(e){V('<p class="hint">ما في إنترنت، جرّب بعدين.</p>');return}}
+ const tv=ADS.reduce((a,x)=>a+x.views,0),tc=ADS.reduce((a,x)=>a+x.clicks,0);
+ V(`<div class="stats">${[['إعلانات شغّالة',ADS.filter(a=>a.active).length],['مشاهدات',tv],['كبسات',tc]].map(([a,b])=>`<div><b class="num">${b}</b><span>${a}</span></div>`).join('')}</div>
+ <div class="bar"><button class="btn" id="addAd">+ إعلان جديد</button></div>
+ <p class="hint">الإعلان بيطلع تحت لائحة الزباين بتطبيق الدكاكين. المشاهدة بتنحسب مرة باليوم لكل تلفون.</p>
+ ${ADS.map(a=>`<button class="item" data-adid="${a.id}">${a.image?`<img src="${esc(a.image)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">`:''}<span class="t"><b>${esc(a.title||'بلا عنوان')}${a.active?'':'<span class="pill no">موقوف</span>'}</b><small>${esc(a.body||'')}</small><small>${a.starts?'من '+esc(a.starts):''}${a.ends?' لـ '+esc(a.ends):''}</small></span><span class="r"><span class="num">${a.views}</span><small>مشاهدة</small><span class="num">${a.clicks}</span><small>كبسة</small></span></button>`).join('')||'<p class="hint">ما في إعلانات بعد.</p>'}`);
+ $('#view').onclick=e=>{if(e.target.closest('#addAd')){show(()=>adForm(null));return}const a=e.target.closest('[data-adid]');if(a)show(()=>adForm(a.dataset.adid))}}
+function resizeImg(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/im.width);const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>380000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=no;im.src=fr.result};fr.onerror=no;fr.readAsDataURL(file)})}
+function adForm(id){const a=id?ADS.find(x=>x.id===id):{active:true};let img=a.image||'';
+ V(`<div class="card"><h2>${id?'تعديل الإعلان':'إعلان جديد'}</h2><form id="adf">
+ <label class="f">صورة الإعلان (اختياري)</label><div id="imgp">${img?`<img src="${esc(img)}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px">`:''}</div>
+ <input class="in" id="ad_img" type="file" accept="image/*" style="padding-top:10px">${img?'<button type="button" class="btn ghost" id="noImg" style="margin-top:6px">شيل الصورة</button>':''}
+ <label class="f">العنوان</label><input class="in" id="ad_t" value="${esc(a.title)}" placeholder="مثلاً: موزّع مواد غذائية بالجملة">
+ <label class="f">نص قصير</label><input class="in" id="ad_b" value="${esc(a.body)}" placeholder="مثلاً: توصيل مجاني لكل لبنان">
+ <label class="f">لما يكبسوا عليه يروح على (رقم واتساب مع 961 أو رابط)</label><input class="in" id="ad_l" value="${esc(a.link)}" style="direction:ltr;text-align:right" placeholder="96170123456 أو https://...">
+ <div class="two"><div><label class="f">من تاريخ (اختياري)</label><input class="in" id="ad_s" type="date" value="${esc(a.starts||'')}"></div><div><label class="f">لتاريخ (اختياري)</label><input class="in" id="ad_e" type="date" value="${esc(a.ends||'')}"></div></div>
+ <label class="ck"><input type="checkbox" id="ad_on" ${a.active?'checked':''}> شغّال</label>
+ <p class="err" id="aderr"></p><button class="btn w">حفظ</button>${id?'<div class="gap"></div><button type="button" class="btn ghost w" id="delAd" style="color:var(--debt)">مسح الإعلان</button>':''}</form></div>`);
+ $('#ad_img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await resizeImg(f);$('#imgp').innerHTML=`<img src="${img}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px">`}catch(err){$('#aderr').textContent='ما قدرت افتح الصورة'}};
+ const ni=$('#noImg');if(ni)ni.onclick=()=>{img='';$('#imgp').innerHTML='';ni.remove()};
+ $('#adf').onsubmit=async e=>{e.preventDefault();const p={id:id||'',title:$('#ad_t').value.trim(),body:$('#ad_b').value.trim(),link:$('#ad_l').value.trim(),starts:$('#ad_s').value,ends:$('#ad_e').value,active:$('#ad_on').checked,image:img};
+  if(!p.title&&!p.image){$('#aderr').textContent='حط عنوان أو صورة';return}
+  try{await rpc('sj_ad_save',{p_token:TOK,p});ADS=null;history.back()}catch(err){$('#aderr').textContent=String(err.message).includes('large')?'الصورة كبيرة كتير':'ما انحفظ، جرّب كمان مرة'}};
+ const d=$('#delAd');if(d)d.onclick=async()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent='متأكد؟ كبوس كمان مرة';return}await rpc('sj_ad_off',{p_token:TOK,p_id:id});ADS=null;home()}}
 
 // ---- manager summary ----
 function viewSum(){const sh=DATA.shops,mon=mIdx(Date.now());
@@ -224,6 +253,7 @@ function shopView(id){const s=DATA.shops.find(x=>x.id===id);if(!s){home();return
  ${ROLE==='admin'?`<div class="row2"><span>المندوب</span><span>${esc(agent(s.agent_id)?.name||'—')}</span></div>`:''}
  <div class="row2"><span>الاشتراك بالشهر</span><span class="num">${fU(b.price)}</span></div>
  <div class="row2"><span>فات عالتطبيق</span><span>${s.joined?dt(s.joined):'لأ بعد'}</span></div>
+ ${s.staff?`<div class="row2"><span>موظفين</span><span>${s.staff}</span></div>`:''}
  <div class="row2"><span>الدخول</span><span>${!s.has_pass?'ما إلو كلمة سر بعد (عطيه وحدة من تعديل المحل)':s.must_change?'لسا ما اختار كلمة سرّو':'عندو كلمة سرّو'}</span></div>
  ${s.joined?`<div class="row2"><span>بالدفتر</span><span>${s.customers??0} زبون · ${s.tx??0} حركة · آخر استعمال ${ago(s.active)}</span></div>`:''}
  <div class="row2"><span>مجموع اللي دفعو</span><b class="num">${fU(b.paid)}</b></div>
@@ -319,6 +349,8 @@ function viewSettings(){const s=S();
  V(`<form class="card" id="setF"><h2>الاشتراك والعمولة</h2>
  <div class="two"><div><label class="f">سعر الاشتراك بالشهر $</label><input class="in" id="s_price" inputmode="decimal" value="${s.price}" style="direction:ltr;text-align:right"></div><div><label class="f">أشهر مجانية بالبداية</label><input class="in" id="s_free" inputmode="numeric" value="${s.free_months}" style="direction:ltr;text-align:right"></div></div>
  <label class="f">نسبة المندوب الأساسية % (للمندوبين الجداد)</label><input class="in" id="s_com" inputmode="decimal" value="${s.commission}" style="direction:ltr;text-align:right">
+ <label class="f">يوقف حساب المحل لحالو إذا تأخر بالدفع أكتر من (يوم) · 0 = ما يوقف أبداً</label><input class="in" id="s_lock" inputmode="numeric" value="${s.lock_days??15}" style="direction:ltr;text-align:right">
+ <p class="hint">قبلها بيطلعلو شريط "اشتراكك متأخر" جوّا التطبيق.</p>
  <h3>سعر الدولار للكل</h3><p class="hint">فاضي = التطبيق بياخد السعر الرسمي لحالو.</p><input class="in" id="s_rate" inputmode="numeric" value="${s.rate?Number(s.rate).toLocaleString('en-US'):''}" style="direction:ltr;text-align:right">
  <h3>دخولك كمدير</h3><p class="hint">رقمك و/أو الجيميل تبعك، مفصولين بفاصلة. إذا فاضي، بتفوت بكلمة السر بس.</p><input class="in" id="s_ids" value="${esc(s.admin_ids||'')}" style="direction:ltr;text-align:right" placeholder="03123456, name@gmail.com">
  <label class="f">كلمة سر جديدة للمدير (فاضي = ما تتغيّر)</label><input class="in" id="s_pw" type="password" autocomplete="new-password">
@@ -330,7 +362,7 @@ function viewSettings(){const s=S();
  <div>${ROWS.map(r=>r[0]==='g'?`<h3>${esc(r[1])}</h3>`:`<div class="lab"><label class="f" for="t_${r[0]}">${esc(r[1])}</label><button type="button" data-reset="${r[0]}">رجّع الأصلي</button></div><textarea class="in" id="t_${r[0]}" style="height:${r[2].length>60?84:50}px">${esc(OV[r[0]]!=null&&OV[r[0]]!==''?OV[r[0]]:r[2])}</textarea>`).join('')}</div>
  <div class="savebar"><button class="btn">حفظ النصوص</button><span id="tmsg"></span></div></form>`);
  $('#setF').onsubmit=async e=>{e.preventDefault();const raw=digits($('#s_rate').value).replace(/[^0-9]/g,'');
-  const p={price:$('#s_price').value,free_months:$('#s_free').value,commission:$('#s_com').value,rate:raw,admin_ids:$('#s_ids').value.trim(),password:$('#s_pw').value};
+  const p={price:$('#s_price').value,free_months:$('#s_free').value,commission:$('#s_com').value,lock_days:$('#s_lock').value,rate:raw,admin_ids:$('#s_ids').value.trim(),password:$('#s_pw').value};
   if(p.password&&p.password.length<8){$('#smsg').className='err';$('#smsg').textContent='كلمة السر لازم تكون 8 حروف أو أكتر';return}
   try{await rpc('sj_settings_save',{p_token:TOK,p});await reload();$('#s_pw').value='';$('#smsg').className='okm';$('#smsg').textContent='انحفظ ✓'}catch(err){$('#smsg').className='err';$('#smsg').textContent='ما انحفظ، جرّب كمان مرة'}};
  $('#wabiz').onchange=e=>{try{localStorage.setItem('sj.wabiz',e.target.checked?'1':'0')}catch(err){}};
