@@ -34,7 +34,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .awning{height:30px;background:repeating-linear-gradient(90deg,var(--saffron) 0 30px,var(--sand) 30px 60px);-webkit-mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat;mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="texts.js?v=10"></script>
+<script src="texts.js?v=11"></script>
 </head>
 <body>
 
@@ -250,7 +250,8 @@ async function push(){if(!D.setup||!AUTH)return;
   for(const c of D.customers)if(c.tok&&(c.m||0)>(c.sh||0)){await rpc('sajilha_share',{p_key:KEYV,p_token:c.tok,p_data:stData(c)});c.sh=Date.now()}
   save(true);setSync('ok')}catch(e){authErr(e)}}
 function authErr(e){const k=errOf(e);if(k==='sublocked'){setSub({...(SUB||{}),state:'locked'});setSync('off')}else if(k==='blocked')logout(T('lg_blocked'));else if(k==='notallowed')logout();else setSync('off')}
-async function pull(){if(!AUTH)return;try{const r=await rpc('sajilha_load',{p_key:KEYV});if(r&&r.sub)setSub(r.sub);const dirty=(D.t||0)>(D.syncedAt||0);
+const setRegion=r=>{REGION=r||'';try{localStorage.setItem('sajilha.region',REGION)}catch(e){}};
+async function pull(){if(!AUTH)return;try{const r=await rpc('sajilha_load',{p_key:KEYV});if(r&&r.sub)setSub(r.sub);if(r)setRegion(r.region);const dirty=(D.t||0)>(D.syncedAt||0);
   if(r&&r.data&&Array.isArray(r.data.customers)){const remoteNew=r.updated_at!==D.srv&&Date.parse(r.updated_at)>Date.parse(D.srv||0);
    if(remoteNew&&(!dirty||(r.data.t||0)>(D.t||0))){D=r.data;migrate();syncRate();D.srv=r.updated_at;D.syncedAt=Date.now();save(true);render();setSync('ok')}else if(dirty)push();else setSync('ok')}
   else if(D.setup)push()}catch(e){authErr(e)}}
@@ -292,7 +293,9 @@ function daySheet(off){const d0=new Date();d0.setHours(0,0,0,0);const from=d0.ge
  ${rows.map(([x,c])=>`<div class="tx"><div class="w"><b>${esc(c.name)}</b><small>${esc(T(x.k==='take'?'took':'paid'))}${x.n?' · '+esc(x.n):''}${x.by?' · '+esc(x.by):''} · ${new Date(x.t).toLocaleTimeString('ar-LB',{hour:'2-digit',minute:'2-digit'})}</small></div><b class="num${lc()} ${x.k==='take'?'debt':'paid'}">${fmt(x.a)}</b></div>`).join('')||`<p class="empty">${esc(T('day_none'))}</p>`}`);
  sheet.onclick=e=>{const b=e.target.closest('[data-d]');if(b){stack[stack.length-1]=()=>daySheet(+b.dataset.d);daySheet(+b.dataset.d)}}}
 // ---- ads ----
-function adsUi(){const box=$('#adBox');if(!box)return;if(!ADS.length){box.innerHTML='';return}const a=ADS[Math.floor(Math.random()*ADS.length)];
+function adsUi(){const box=$('#adBox');if(!box)return;
+ const gov=(window.SJ_REGIONS||[]).find(g=>g[1].includes(REGION));const mine=ADS.filter(a=>!a.regions||!a.regions.length||a.regions.includes(REGION)||(gov&&a.regions.includes(gov[0])));
+ if(!mine.length){box.innerHTML='';return}const a=mine[Math.floor(Math.random()*mine.length)];
  const link=String(a.link||'').trim();const href=/^\+?\d[\d\s]{6,}$/.test(link)?`https://wa.me/${link.replace(/\D/g,'')}`:link;
  box.innerHTML=`<a class="adc" ${href?`href="${esc(href)}" target="_blank" rel="noopener"`:''} data-ad="${esc(a.id)}"><i>${esc(T('ad_label'))}</i>${a.image&&/^data:image\//.test(a.image)?`<img src="${esc(a.image)}" alt="">`:''}${a.title||a.body?`<div>${a.title?`<b>${esc(a.title)}</b>`:''}${a.body?`<small>${esc(a.body)}</small>`:''}</div>`:''}</a>`;
  const k='sj.adv.'+a.id+'.'+new Date().toDateString();try{if(!localStorage.getItem(k)){localStorage.setItem(k,'1');rpc('sajilha_ad_hit',{p_id:a.id,p_kind:'view'}).catch(()=>{})}}catch(e){}}
@@ -301,7 +304,7 @@ $('#list').onclick=e=>{const r=e.target.closest('[data-c]');if(r){const id=r.dat
 
 // ---- login: only shops we created can enter ----
 let AUTH=false;try{AUTH=localStorage.getItem('sajilha.auth')==='1'}catch(e){}
-let ROLE='owner',STAFF='',SUB=null,ADS=[];try{ROLE=localStorage.getItem('sajilha.role')||'owner';STAFF=localStorage.getItem('sajilha.staff')||'';SUB=JSON.parse(localStorage.getItem('sajilha.sub')||'null')}catch(e){}
+let ROLE='owner',STAFF='',SUB=null,ADS=[],REGION='';try{REGION=localStorage.getItem('sajilha.region')||''}catch(e){}try{ROLE=localStorage.getItem('sajilha.role')||'owner';STAFF=localStorage.getItem('sajilha.staff')||'';SUB=JSON.parse(localStorage.getItem('sajilha.sub')||'null')}catch(e){}
 const isStaff=()=>ROLE==='staff';
 const setSub=sb=>{SUB=sb||null;try{localStorage.setItem('sajilha.sub',JSON.stringify(SUB))}catch(e){}subUi()};
 const joinNum=()=>String(T('join_number')).replace(/\D/g,'');
@@ -315,7 +318,7 @@ const errOf=e=>{const m=String(e&&e.message||'');return m.includes('sub_locked')
 function onboard(msg){AUTH=false;$('#ob').classList.add('on');$('#obf').hidden=false;$('#npf').hidden=true;$('#obe').textContent=msg||'';joinLink();setTimeout(()=>$('#obn').focus(),100)}
 function logout(msg){try{['sajilha.auth','sajilha.key','sajilha.role','sajilha.staff','sajilha.sub',KEY].forEach(k=>localStorage.removeItem(k))}catch(e){}ROLE='owner';STAFF='';SUB=null;subUi();
  KEYV=rnd(24);D={shop:'',rate:89500,customers:[],base:'USD',v2:true};stack=[];sheet.classList.remove('on');scrim.classList.remove('on');render();onboard(msg)}
-async function enter(){const r=await rpc('sajilha_load',{p_key:KEYV});if(!r||!r.data)throw new Error('denied');setSub(r.sub);
+async function enter(){const r=await rpc('sajilha_load',{p_key:KEYV});if(!r||!r.data)throw new Error('denied');setSub(r.sub);setRegion(r.region);
  D=r.data;migrate();D.setup=true;D.srv=r.updated_at;D.syncedAt=Date.now();syncRate();save(true);
  AUTH=true;try{localStorage.setItem('sajilha.key',KEYV);localStorage.setItem('sajilha.auth','1')}catch(e){}
  $('#ob').classList.remove('on');setSync('ok');render()}

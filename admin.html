@@ -10,7 +10,7 @@
 <link rel="icon" href="favicon-team.png">
 <link rel="apple-touch-icon" href="icon-team-192.png">
 <meta name="apple-mobile-web-app-title" content="فريق سجّلها">
-<script src="texts.js?v=10"></script>
+<script src="texts.js?v=11"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--ink:light-dark(#1f2a24,#ece7dc);--bg:light-dark(#f5f1e8,#141814);--paper:light-dark(#fffdf8,#1d221d);--rule:light-dark(#e8e0cf,#2d342c);--cedar:#24473b;--cedar2:light-dark(#24473b,#7fb39b);--sand:#f1e8d4;--saffron:#c99a3e;--debt:light-dark(#b5533a,#e8836a);--paid:light-dark(#4b7a58,#86c097);--mute:light-dark(#6c6a5f,#a39f92)}
@@ -144,6 +144,9 @@ function agentBal(aid){let b=0;for(const p of DATA.payments)if(p.agent_id===aid)
  for(const m of DATA.moves)if(m.agent_id===aid)b+=m.direction==='from_agent'?+m.amount:-m.amount;return r2(b)}
 const balTxt=b=>b>0?T('bal_for',{المبلغ:fU(b)}):b<0?T('bal_on',{المبلغ:fU(-b)}):T('bal_zero');
 const agent=id=>DATA.agents.find(a=>a.id===id);
+const REG=window.SJ_REGIONS||[];
+const govOf=r=>{const g=REG.find(x=>x[1].includes(r));return g?g[0]:''};
+const regionSelect=(id,val,empty)=>`<select class="in" id="${id}"><option value="">${empty}</option>${REG.map(([g,ds])=>ds.length===1&&ds[0]===g?`<option ${val===g?'selected':''}>${g}</option>`:`<optgroup label="${g}">${ds.map(d=>`<option ${val===d?'selected':''}>${d}</option>`).join('')}</optgroup>`).join('')}</select>`;
 const shopName=sh=>sh.shop_name||sh.owner_name||'محل';
 function status(sh){const b=bill(sh);if(sh.enabled===false)return`<span class="pill no">موقوف</span>`;if(!b.joined)return`<span class="pill no">ما فات بعد</span>`;
  if(b.locked)return`<span class="pill no">مقفول لعدم الدفع · عليه ${fU(b.balance)}</span>`;
@@ -185,7 +188,7 @@ async function viewAds(){if(!ADS){V('<p class="hint">Loading…</p>');try{ADS=aw
  V(`<div class="stats">${[['إعلانات شغّالة',ADS.filter(a=>a.active).length],['مشاهدات',tv],['كبسات',tc]].map(([a,b])=>`<div><b class="num">${b}</b><span>${a}</span></div>`).join('')}</div>
  <div class="bar"><button class="btn" id="addAd">+ إعلان جديد</button></div>
  <p class="hint">الإعلان بيطلع تحت لائحة الزباين بتطبيق الدكاكين. المشاهدة بتنحسب مرة باليوم لكل تلفون.</p>
- ${ADS.map(a=>`<button class="item" data-adid="${a.id}">${a.image?`<img src="${esc(a.image)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">`:''}<span class="t"><b>${esc(a.title||'بلا عنوان')}${a.active?'':'<span class="pill no">موقوف</span>'}</b><small>${esc(a.body||'')}</small><small>${a.starts?'من '+esc(a.starts):''}${a.ends?' لـ '+esc(a.ends):''}</small></span><span class="r"><span class="num">${a.views}</span><small>مشاهدة</small><span class="num">${a.clicks}</span><small>كبسة</small></span></button>`).join('')||'<p class="hint">ما في إعلانات بعد.</p>'}`);
+ ${ADS.map(a=>`<button class="item" data-adid="${a.id}">${a.image?`<img src="${esc(a.image)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px">`:''}<span class="t"><b>${esc(a.title||'بلا عنوان')}${a.active?'':'<span class="pill no">موقوف</span>'}</b><small>${esc(a.body||'')}</small><small>📍 ${a.regions&&a.regions.length?esc(a.regions.join('، ')):'كل لبنان'}${a.starts?' · من '+esc(a.starts):''}${a.ends?' لـ '+esc(a.ends):''}</small></span><span class="r"><span class="num">${a.views}</span><small>مشاهدة</small><span class="num">${a.clicks}</span><small>كبسة</small></span></button>`).join('')||'<p class="hint">ما في إعلانات بعد.</p>'}`);
  $('#view').onclick=e=>{if(e.target.closest('#addAd')){show(()=>adForm(null));return}const a=e.target.closest('[data-adid]');if(a)show(()=>adForm(a.dataset.adid))}}
 function resizeImg(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/im.width);const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>380000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d)};im.onerror=no;im.src=fr.result};fr.onerror=no;fr.readAsDataURL(file)})}
 function adForm(id){const a=id?ADS.find(x=>x.id===id):{active:true};let img=a.image||'';
@@ -196,32 +199,54 @@ function adForm(id){const a=id?ADS.find(x=>x.id===id):{active:true};let img=a.im
  <label class="f">نص قصير</label><input class="in" id="ad_b" value="${esc(a.body)}" placeholder="مثلاً: توصيل مجاني لكل لبنان">
  <label class="f">لما يكبسوا عليه يروح على (رقم واتساب مع 961 أو رابط)</label><input class="in" id="ad_l" value="${esc(a.link)}" style="direction:ltr;text-align:right" placeholder="96170123456 أو https://...">
  <div class="two"><div><label class="f">من تاريخ (اختياري)</label><input class="in" id="ad_s" type="date" value="${esc(a.starts||'')}"></div><div><label class="f">لتاريخ (اختياري)</label><input class="in" id="ad_e" type="date" value="${esc(a.ends||'')}"></div></div>
+ <label class="f">لمين يطلع؟ (إذا ما اخترت شي، بيطلع لكل لبنان)</label>
+ <div class="chips" id="ad_rg">${REG.map(([g,ds])=>[g,...(ds.length>1?ds:[])]).flat().map(r=>`<button type="button" data-rg="${r}" class="${(a.regions||[]).includes(r)?'on':''}" ${REG.some(x=>x[0]===r)?'style="font-weight:700"':''}>${r}</button>`).join('')}</div>
+ <p class="hint" id="ad_reach"></p>
  <label class="ck"><input type="checkbox" id="ad_on" ${a.active?'checked':''}> شغّال</label>
  <p class="err" id="aderr"></p><button class="btn w">حفظ</button>${id?'<div class="gap"></div><button type="button" class="btn ghost w" id="delAd" style="color:var(--debt)">مسح الإعلان</button>':''}</form></div>`);
+ let rgs=[...(a.regions||[])];
+ const reach=()=>{if(!DATA){return}const sh=DATA.shops.filter(s=>s.joined&&s.enabled!==false&&(!rgs.length||rgs.includes(s.region)||rgs.includes(govOf(s.region))));$('#ad_reach').textContent=`بيوصل لـ ${sh.length} محل (${sh.reduce((x,s)=>x+ +(s.customers||0),0)} زبون بدفاترهن)`};reach();
+ $('#ad_rg').onclick=e=>{const b=e.target.closest('[data-rg]');if(!b)return;const r=b.dataset.rg;rgs=rgs.includes(r)?rgs.filter(x=>x!==r):[...rgs,r];b.classList.toggle('on');reach()};
  $('#ad_img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await resizeImg(f);$('#imgp').innerHTML=`<img src="${img}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px">`}catch(err){$('#aderr').textContent='ما قدرت افتح الصورة'}};
  const ni=$('#noImg');if(ni)ni.onclick=()=>{img='';$('#imgp').innerHTML='';ni.remove()};
- $('#adf').onsubmit=async e=>{e.preventDefault();const p={id:id||'',title:$('#ad_t').value.trim(),body:$('#ad_b').value.trim(),link:$('#ad_l').value.trim(),starts:$('#ad_s').value,ends:$('#ad_e').value,active:$('#ad_on').checked,image:img};
+ $('#adf').onsubmit=async e=>{e.preventDefault();const p={id:id||'',title:$('#ad_t').value.trim(),body:$('#ad_b').value.trim(),link:$('#ad_l').value.trim(),starts:$('#ad_s').value,ends:$('#ad_e').value,active:$('#ad_on').checked,image:img,regions:rgs};
   if(!p.title&&!p.image){$('#aderr').textContent='حط عنوان أو صورة';return}
   try{await rpc('sj_ad_save',{p_token:TOK,p});ADS=null;history.back()}catch(err){$('#aderr').textContent=String(err.message).includes('large')?'الصورة كبيرة كتير':'ما انحفظ، جرّب كمان مرة'}};
  const d=$('#delAd');if(d)d.onclick=async()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent='متأكد؟ كبوس كمان مرة';return}await rpc('sj_ad_off',{p_token:TOK,p_id:id});ADS=null;home()}}
 
+// ---- users by region (for advertisers) ----
+function regionStats(){const by={};const add=(k,s)=>{const o=by[k]||(by[k]={shops:0,customers:0});o.shops++;o.customers+= +(s.customers||0)};
+ for(const s of DATA.shops){if(!s.joined||s.enabled===false)continue;const r=s.region||'',g=govOf(r)||'بلا منطقة';add('g:'+g,s);if(r&&r!==g)add('d:'+r,s);add('all',s)}return by}
+function regionCard(){const by=regionStats();const all=by.all||{shops:0,customers:0};
+ const rows=REG.map(([g,ds])=>{const o=by['g:'+g];if(!o)return'';return`<div class="row2"><span><b>${g}</b>${ds.length>1?`<br><small>${ds.filter(d=>by['d:'+d]).map(d=>`${d}: ${by['d:'+d].shops} محل · ${by['d:'+d].customers} زبون`).join(' — ')}</small>`:''}</span><span style="text-align:end"><b class="num">${o.shops}</b> محل<br><small><b class="num">${o.customers}</b> زبون</small></span></div>`}).join('');
+ const none=by['g:بلا منطقة'];
+ return`<div class="card"><h2>المستخدمين حسب المنطقة</h2><p class="hint">المحلات اللي فاتوا عالتطبيق، وعدد الزباين بدفاترهن. هيدي الأرقام اللي بتعطيها للمعلن.</p>
+ <div class="row2"><span><b>كل لبنان</b></span><span style="text-align:end"><b class="num">${all.shops}</b> محل<br><small><b class="num">${all.customers}</b> زبون</small></span></div>${rows}
+ ${none?`<div class="row2"><span>بلا منطقة <small>(حطلهن منطقة من تعديل المحل)</small></span><span><b class="num">${none.shops}</b> محل</span></div>`:''}
+ <div class="gap"></div><button class="btn ghost w" id="cpReg">انسخ الأرقام لتبعتها للمعلن</button></div>`}
+function regionText(){const by=regionStats();const all=by.all||{shops:0,customers:0};
+ return['تطبيق سجّلها عالدفتر: دفتر الديون للدكاكين بلبنان',`كل لبنان: ${all.shops} محل، و${all.customers} زبون بدفاترهن`,...REG.filter(([g])=>by['g:'+g]).map(([g])=>`${g}: ${by['g:'+g].shops} محل، و${by['g:'+g].customers} زبون`)].join('\n')}
 // ---- manager summary ----
-function viewSum(){const sh=DATA.shops,mon=mIdx(Date.now());
+function viewSum(){setTimeout(()=>{const b=$('#cpReg');if(b)b.onclick=()=>navigator.clipboard.writeText(regionText()).then(()=>{b.textContent='انتسخ ✓'}).catch(()=>{b.textContent='ما قدرت انسخ'})},0);const sh=DATA.shops,mon=mIdx(Date.now());
  const inc=r2(DATA.payments.filter(p=>mIdx(p.at)===mon).reduce((a,p)=>a+ +p.amount,0));
  const owe=r2(sh.reduce((a,s)=>{const b=bill(s);return a+(b.balance>0?b.balance:0)},0));
  const toAg=r2(DATA.agents.reduce((a,x)=>{const b=agentBal(x.id);return a+(b>0?b:0)},0));
  const recent=DATA.payments.slice(-8).reverse();
  V(`<div class="stats">${[['محلات',sh.length],['فاتوا عالتطبيق',sh.filter(s=>s.joined).length],['دخل هالشهر',fU(inc)],['ديون عالمحلات',fU(owe)],['للمندوبين عندك',fU(toAg)],['مندوبين',DATA.agents.filter(a=>a.active).length]].map(([a,b])=>`<div><b class="num">${b}</b><span>${a}</span></div>`).join('')}</div>
+ ${regionCard()}
  <div class="card"><h2>آخر الدفعات</h2>${recent.map(p=>{const s=DATA.shops.find(x=>x.id===p.shop_id);return`<div class="row2"><span>${esc(s?shopName(s):'—')}<br><small>${dt(p.at)}${p.agent_id?' · '+esc(agent(p.agent_id)?.name||''):''}</small></span><b class="num">${fU(p.amount)}</b></div>`}).join('')||'<p class="hint">ما في دفعات بعد.</p>'}</div>`)}
 
 // ---- shops ----
-let shopQ='',shopF='all';
+let shopQ='',shopF='all',shopR='';
 function viewShops(){
- const list=DATA.shops.filter(s=>{const q=N(shopQ);if(q&&!(N(shopName(s)).includes(q)||N(s.owner_name).includes(q)||(s.phone||'').includes(q)))return false;const b=bill(s);
+ const list=DATA.shops.filter(s=>{const q=N(shopQ);if(q&&!(N(shopName(s)).includes(q)||N(s.owner_name).includes(q)||(s.phone||'').includes(q)))return false;
+  if(shopR&&!(s.region===shopR||govOf(s.region)===shopR))return false;const b=bill(s);
   return shopF==='all'||(shopF==='no'&&!b.joined)||(shopF==='yes'&&b.joined)||(shopF==='owe'&&b.balance>0)});
  V(`<div class="bar"><input class="in" id="sq" placeholder="دوّر على محل أو رقم" value="${esc(shopQ)}"><button class="btn" id="addShop">+ محل جديد</button></div>
+ <select class="in" id="sreg" style="margin-bottom:10px"><option value="">كل المناطق</option>${REG.map(([g,ds])=>`<option value="${g}" ${shopR===g?'selected':''}>${g}</option>${ds.length>1?ds.map(d=>`<option value="${d}" ${shopR===d?'selected':''}>&nbsp;&nbsp;· ${d}</option>`).join(''):''}`).join('')}</select>
  <div class="chips" style="margin-bottom:12px">${[['all','الكل'],['yes','فاتوا'],['no','ما فاتوا بعد'],['owe','عليهم']].map(([k,l])=>`<button data-f="${k}" class="${k===shopF?'on':''}">${l}</button>`).join('')}</div>
- <div>${list.map(s=>`<button class="item" data-shop="${s.id}"><span class="t"><b>${esc(shopName(s))}${status(s)}</b><small>${esc(s.owner_name||'')}${s.phone?' · <span class="num">'+esc(s.phone)+'</span>':''}${ROLE==='admin'&&s.agent_id?' · '+esc(agent(s.agent_id)?.name||''):''}</small><small>${s.joined?`${s.customers??0} زبون بالدفتر · آخر استعمال ${ago(s.active)}`:'انضاف '+dt(s.created)}</small></span></button>`).join('')||'<p class="hint">ما في محلات هون.</p>'}</div>`);
+ <div>${list.map(s=>`<button class="item" data-shop="${s.id}"><span class="t"><b>${esc(shopName(s))}${status(s)}</b><small>${s.region?'📍 '+esc(s.region)+' · ':''}${esc(s.owner_name||'')}${s.phone?' · <span class="num">'+esc(s.phone)+'</span>':''}${ROLE==='admin'&&s.agent_id?' · '+esc(agent(s.agent_id)?.name||''):''}</small><small>${s.joined?`${s.customers??0} زبون بالدفتر · آخر استعمال ${ago(s.active)}`:'انضاف '+dt(s.created)}</small></span></button>`).join('')||'<p class="hint">ما في محلات هون.</p>'}</div>`);
+ $('#sreg').onchange=e=>{shopR=e.target.value;viewShops()};
  $('#sq').oninput=e=>{shopQ=e.target.value;const p=e.target.selectionStart;viewShops();$('#sq').focus();$('#sq').setSelectionRange(p,p)};
  $('#view').onclick=e=>{const f=e.target.closest('[data-f]');if(f){shopF=f.dataset.f;viewShops();return}
   if(e.target.closest('#addShop')){show(()=>shopForm(null));return}const s=e.target.closest('[data-shop]');if(s)show(()=>shopView(s.dataset.shop))}}
@@ -230,6 +255,7 @@ function shopForm(id){const s=id?DATA.shops.find(x=>x.id===id):{};
  <label class="f">اسم المحل</label><input class="in" id="f_shop" value="${esc(s.shop_name)}" required>
  <label class="f">اسم صاحب المحل</label><input class="in" id="f_owner" value="${esc(s.owner_name)}">
  <label class="f">رقم تلفونو (للواتساب)</label><input class="in" id="f_phone" inputmode="tel" value="${esc(s.phone)}" style="direction:ltr;text-align:right">
+ <label class="f">المنطقة</label>${regionSelect('f_reg',s.region||'','اختار المنطقة')}
  ${ROLE==='admin'?`<label class="f">المندوب</label><select class="in" id="f_agent"><option value="">بلا مندوب</option>${DATA.agents.map(a=>`<option value="${a.id}" ${a.id===s.agent_id?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
  <label class="f">سعر خاص بالشهر (فاضي = ${fU(S().price)})</label><input class="in" id="f_price" inputmode="decimal" value="${s.price??''}" style="direction:ltr;text-align:right">`:''}
  <label class="f">${id?'كلمة سر جديدة للمحل (فاضي = ما تتغيّر)':'كلمة السر الأولى (بتعطيها لصاحب المحل)'}</label><input class="in" id="f_pass" ${id?'':'required'} minlength="4" value="${id?'':String(1000+Math.floor(Math.random()*9000))}" style="direction:ltr;text-align:right">
@@ -237,7 +263,7 @@ function shopForm(id){const s=id?DATA.shops.find(x=>x.id===id):{};
  ${ROLE==='admin'&&id?`<label class="ck"><input type="checkbox" id="f_on" ${s.enabled!==false?'checked':''}> مفعّل (إذا شلتها، المحل ما بيقدر يفوت عالتطبيق)</label>`:''}
  <label class="f">ملاحظة</label><input class="in" id="f_note" value="${esc(s.note)}">
  <p class="err" id="ferr"></p><button class="btn w">حفظ</button>${id&&(ROLE==='admin'||!s.joined)?'<div class="gap"></div><button type="button" class="btn ghost w" id="delShop" style="color:var(--debt)">مسح المحل نهائياً (بيوقف حسابو كمان)</button>':''}</form></div>`);
- $('#sf').onsubmit=async e=>{e.preventDefault();const p={id:id||'',shop_name:$('#f_shop').value,owner_name:$('#f_owner').value,phone:$('#f_phone').value,note:$('#f_note').value};
+ $('#sf').onsubmit=async e=>{e.preventDefault();const p={id:id||'',shop_name:$('#f_shop').value,owner_name:$('#f_owner').value,phone:$('#f_phone').value,note:$('#f_note').value,region:$('#f_reg').value};
   if(ROLE==='admin'){p.agent_id=$('#f_agent').value;p.price=$('#f_price').value;const on=$('#f_on');if(on)p.active=on.checked}
   const pw=$('#f_pass').value.trim();p.password=pw;if(pw&&pw.length<4){$('#ferr').textContent='كلمة السر لازم تكون 4 حروف أو أكتر';return}
   try{const nid=await rpc('sj_shop_save',{p_token:TOK,p});await reload();
@@ -250,6 +276,7 @@ function shopView(id){const s=DATA.shops.find(x=>x.id===id);if(!s){home();return
  V(`<div class="card"><h2>${esc(shopName(s))} ${status(s)}</h2>
  <div class="row2"><span>صاحب المحل</span><span>${esc(s.owner_name||'—')}</span></div>
  <div class="row2"><span>التلفون</span><span class="num">${esc(s.phone||'—')}</span></div>
+ <div class="row2"><span>المنطقة</span><span>${s.region?esc(s.region)+(govOf(s.region)&&govOf(s.region)!==s.region?' · '+esc(govOf(s.region)):''):'<span class="pill no">ما في منطقة</span>'}</span></div>
  ${ROLE==='admin'?`<div class="row2"><span>المندوب</span><span>${esc(agent(s.agent_id)?.name||'—')}</span></div>`:''}
  <div class="row2"><span>الاشتراك بالشهر</span><span class="num">${fU(b.price)}</span></div>
  <div class="row2"><span>فات عالتطبيق</span><span>${s.joined?dt(s.joined):'لأ بعد'}</span></div>
@@ -266,7 +293,7 @@ function shopView(id){const s=DATA.shops.find(x=>x.id===id);if(!s){home();return
  <div class="card" style="margin-top:12px"><h2>الدفعات</h2>${ps.map(p=>`<div class="row2"><span>${fU(p.amount)}${p.period?' · '+esc(p.period):''}<br><small>${dt(p.at)} · ${p.collected_by==='agent'?'قبضها المندوب':'قبضها المدير'}${p.note?' · '+esc(p.note):''}</small></span>${ROLE==='admin'?`<button data-delpay="${p.id}" aria-label="امسح">✕</button>`:''}</div>`).join('')||'<p class="hint">ما في دفعات بعد.</p>'}</div>`);
  $('#payB').onclick=()=>show(()=>payForm(id));$('#editB').onclick=()=>show(()=>shopForm(id));
  const tg=$('#togS');if(tg)tg.onclick=async()=>{const on=s.enabled===false;if(!on&&!tg.dataset.sure){tg.dataset.sure=1;tg.textContent='متأكد؟ المحل ما رح يقدر يفوت. كبوس كمان مرة';return}
-  tg.disabled=true;try{await rpc('sj_shop_save',{p_token:TOK,p:{id,shop_name:s.shop_name,owner_name:s.owner_name||'',phone:s.phone||'',note:s.note||'',agent_id:s.agent_id||'',price:s.price??'',active:on}});await reload();shopView(id)}catch(err){tg.disabled=false;tg.textContent='ما زبط، جرّب كمان مرة'}};
+  tg.disabled=true;try{await rpc('sj_shop_save',{p_token:TOK,p:{id,shop_name:s.shop_name,owner_name:s.owner_name||'',phone:s.phone||'',note:s.note||'',region:s.region||'',agent_id:s.agent_id||'',price:s.price??'',active:on}});await reload();shopView(id)}catch(err){tg.disabled=false;tg.textContent='ما زبط، جرّب كمان مرة'}};
  $('#view').onclick=async e=>{const d=e.target.closest('[data-delpay]');if(!d)return;if(!d.dataset.sure){d.dataset.sure=1;d.textContent='؟';return}await rpc('sj_payment_delete',{p_token:TOK,p_id:d.dataset.delpay});await reload();shopView(id)}}
 function payForm(id){const s=DATA.shops.find(x=>x.id===id);const b=bill(s);let n=1;
  const from=()=>b.joined?Math.max(b.until+1,b.start):mIdx(Date.now());
