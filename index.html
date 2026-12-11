@@ -87,7 +87,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 <div class="awning" id="awn"></div>
 <header class="front" id="hdr">
  <div class="top">
-  <svg><use href="#logo"/></svg>
+  <svg id="logoB"><use href="#logo"/></svg>
   <h1><span id="shopName"></span><small data-t="app_name"></small></h1>
   <button class="iconb" id="setB" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
  </div>
@@ -296,6 +296,8 @@ function settings(){
  sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.close!==undefined)closeSheet();else if(t.dataset.mv!==undefined)navigator.clipboard.writeText(mv).then(()=>toast(T('t_copied'))).catch(()=>toast(mv))};
 }
 $('#setB').onclick=settings;
+// 5 quick taps on the logo open the admin page
+let taps=0,tapT;$('#logoB').addEventListener('click',()=>{taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;location.href='admin.html'}});
 
 const k=SP.get('k');if(k)history.replaceState(null,'',location.pathname);
 if(k&&k.length>=20&&k!==KEYV){rpc('sajilha_load',{p_key:k}).then(r=>{if(!r||!r.data){toast(T('t_nofound'));return}
