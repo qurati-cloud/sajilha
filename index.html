@@ -326,7 +326,7 @@ function reportHtml(c,from,to,label){
  <tbody>${open?`<tr class="op"><td></td><td>${esc(T('rp_open'))}</td><td></td><td></td><td class="n">${fmt(open)}</td></tr>`:''}${rows||`<tr><td colspan="5" style="text-align:center;color:#6c6a5f;padding:16px">${esc(T('rp_none'))}</td></tr>`}</tbody>
  <tfoot><tr><td></td><td>${esc(T('rp_total'))}</td><td class="n tk">${fmt(rnd2(sT,D.base))}</td><td class="n pd">${fmt(rnd2(sP,D.base))}</td><td class="n">${fmt(end)}</td></tr></tfoot></table></div>
  <div class="rs">${endTxt}</div>
- <div class="rf"><span>${esc(T('rp_issued'))}: ${new Date().toLocaleDateString('ar-LB',{dateStyle:'long'})} · ${esc(T('rp_rate'))}: ${R().toLocaleString('en-US')} ل.ل</span><span>${esc(T('rp_footer'))}</span></div></div>`;
+ <div class="rf"><span>${esc(T('rp_issued'))}: ${new Date().toLocaleDateString('ar-LB',{dateStyle:'long'})}</span><span>${esc(T('rp_footer'))}</span></div></div>`;
 }
 async function makePdf(html){
  await loadLibs();let box=document.getElementById('pdfbox');if(!box){box=document.createElement('div');box.id='pdfbox';document.body.appendChild(box)}
