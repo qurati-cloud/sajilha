@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة إدارة سجّلها عالدفتر</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg">
+<script src="texts.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#1f2a24,#ece7dc);--bg:light-dark(#f5f1e8,#141814);--paper:light-dark(#fffdf8,#1d221d);--rule:light-dark(#e8e0cf,#2d342c);--cover:#24473b;--mute:light-dark(#6c6a5f,#a39f92);--ok:light-dark(#4b7a58,#86c097)}
+.awning{height:30px;background:repeating-linear-gradient(90deg,#c99a3e 0 30px,#f1e8d4 30px 60px);-webkit-mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat;mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat}
+h3{font-size:16px;margin:22px 0 4px;color:var(--cover)}
+.lab{display:flex;justify-content:space-between;gap:8px;align-items:end}.lab button{border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer;text-decoration:underline}
+.savebar{position:sticky;bottom:0;background:var(--paper);padding:12px 0;border-top:1px solid var(--rule);display:flex;gap:12px;align-items:center}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+header{background:var(--cover);color:#fff;padding:18px max(5vw,16px)}
+header h1{margin:0;font-size:22px;max-width:980px;margin:auto}
+main{max-width:980px;margin:auto;padding:18px max(4vw,12px) 60px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px;margin-bottom:16px}
+.in{width:100%;height:50px;padding:0 14px;border:1.5px solid var(--rule);border-radius:12px;background:var(--paper);font-size:16px}
+textarea.in{height:90px;padding:10px 14px;resize:vertical}
+.btn{height:50px;padding:0 20px;border:0;border-radius:12px;background:var(--cover);color:#fff;font-weight:700;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stats div{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:14px}
+.stats b{display:block;font-size:30px;line-height:1.1}.stats span{color:var(--mute);font-size:14px}
+h2{font-size:18px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:start;font-size:15px}
+th{color:var(--mute);font-weight:500}
+td.n{text-align:end;font-variant-numeric:tabular-nums}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+label{display:block;color:var(--mute);font-size:14px;margin:12px 0 6px}
+.hint{color:var(--mute);font-size:14px}
+code{background:var(--rule);padding:1px 6px;border-radius:6px}
+.err{color:#d6312b}.okm{color:var(--ok)}
+@media(max-width:640px){thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;padding:10px 0;border-bottom:1px solid var(--rule)}td{border:0;padding:3px 0}td.n{text-align:start}td::before{content:attr(data-l)': ';color:var(--mute)}td:first-child{grid-column:1/-1;font-weight:700}td:first-child::before{content:''}}
+</style>
+</head>
+<body>
+<div class="awning"></div><header><h1>لوحة إدارة سجّلها عالدفتر</h1></header>
+<main>
+ <form class="card" id="login">
+  <h2>دخول</h2>
+  <label for="pw">كلمة السر</label>
+  <input class="in" id="pw" type="password" autocomplete="current-password" required>
+  <p class="err" id="lerr"></p>
+  <button class="btn">فوت</button>
+ </form>
+ <div id="app" hidden>
+  <div class="stats" id="stats"></div>
+  <section class="card">
+   <h2>المحلات</h2>
+   <p class="hint">بتشوف اسم المحل وعدد الزباين والحركات بس. تفاصيل الدفاتر ما بتبيّن هون.</p>
+   <input class="in" id="q" placeholder="دوّر على محل أو رقم" style="margin-bottom:10px">
+   <table><thead><tr><th>المحل</th><th>التلفون</th><th>زباين</th><th>حركات</th><th>بلّش</th><th>آخر استعمال</th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+  <form class="card" id="tpl">
+   <h2>كل نصوص التطبيق</h2>
+   <p class="hint">غيّر أي نص وكبوس حفظ، وبيتغيّر عند كل المحلات لما يفتحوا التطبيق. الكلمات اللي بين قوسين متل <code>{الاسم}</code> بتتبدّل لحالها، فخلّيها متل ما هي. إذا فضّيت خانة، بيرجع النص الأصلي.</p>
+   <label>مثال تذكير الواتساب</label><div class="card" id="prev" style="white-space:pre-wrap;margin:0"></div>
+   <div id="fields"></div>
+   <div class="savebar"><button class="btn">حفظ النصوص</button><span id="tmsg"></span></div>
+  </form>
+ </div>
+ <p class="hint" style="text-align:center">Developed by wamdah.ca</p>
+</main>
+<script>
+{
+const SB='https://hbphgrwtepxlcloudvpm.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhicGhncnd0ZXB4bGNsb3VkdnBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODk0NjEsImV4cCI6MjExMjU2NTQ2MX0.LqaGunO1eK5WZVRHZL3YTVVgfTu8uh6nFIUJjlA5BwM';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rpc=(fn,body)=>fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>{if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null});
+const N=s=>String(s||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').toLowerCase();
+const ROWS=(window.SJ_TEXTS||[]);const KEYS=ROWS.filter(r=>r[0]!=='g').map(r=>r[0]);const DEF={};ROWS.forEach(r=>{if(r[0]!=='g')DEF[r[0]]=r[2]});
+let PW='',DATA=null;
+try{PW=sessionStorage.getItem('sj.admin')||''}catch(e){}
+const dt=s=>new Date(s).toLocaleDateString('ar-LB',{dateStyle:'medium'});
+const ago=s=>{const d=Math.floor((Date.now()-Date.parse(s))/86400000);return d<1?'اليوم':d===1?'مبارح':`من ${d} يوم`};
+function rows(){const q=N($('#q').value);const l=DATA.shops.filter(s=>!q||N(s.shop).includes(q)||(s.phone||'').includes(q));
+ $('#rows').innerHTML=l.map(s=>`<tr><td data-l="المحل">${esc(s.shop||'بلا اسم')}</td><td data-l="التلفون"><span class="ltr">${esc(s.phone||'—')}</span></td><td class="n" data-l="زباين">${s.customers}</td><td class="n" data-l="حركات">${s.tx}</td><td data-l="بلّش">${dt(s.created)}</td><td data-l="آخر استعمال">${ago(s.active)}</td></tr>`).join('')||'<tr><td>ما في محلات بعد.</td></tr>'}
+function fields(t){$('#fields').innerHTML=ROWS.map(r=>r[0]==='g'?`<h3>${esc(r[1])}</h3>`:`<div class="lab"><label for="t_${r[0]}">${esc(r[1])}</label><button type="button" data-reset="${r[0]}">رجّع الأصلي</button></div><textarea class="in" id="t_${r[0]}" style="height:${r[2].length>60?84:52}px">${esc(t[r[0]]!=null&&t[r[0]]!==''?t[r[0]]:r[2])}</textarea>`).join('')}
+const val=k=>{const e=$('#t_'+k);return e?e.value:DEF[k]};
+function preview(){const v={الاسم:'أبو علي',المحل:'دكانة أبو أحمد',المبلغ:'$12 و 450,000 ل.ل',الرابط:'https://sajilha.wamdah.ca/?s=...'};const f=t=>String(t).replace(/\{(الاسم|المحل|المبلغ|الرابط)\}/g,(m,k)=>v[k]);$('#prev').textContent=f(val('reminder'))+'\n'+f(val('link'))}
+async function load(){try{DATA=await rpc('sajilha_admin_list',{p_pass:PW})}catch(e){$('#lerr').textContent=String(e.message).includes('denied')?'كلمة السر غلط':'ما قدرت اتصل، جرّب كمان مرة';$('#login').hidden=false;$('#app').hidden=true;return}
+ try{sessionStorage.setItem('sj.admin',PW)}catch(e){}
+ $('#login').hidden=true;$('#app').hidden=false;
+ const week=DATA.shops.filter(s=>Date.now()-Date.parse(s.active)<7*86400000).length;
+ const cust=DATA.shops.reduce((a,s)=>a+s.customers,0),tx=DATA.shops.reduce((a,s)=>a+s.tx,0);
+ $('#stats').innerHTML=[['محلات',DATA.shops.length],['ناشطين هالأسبوع',week],['زباين بكل الدفاتر',cust],['حركات',tx]].map(([a,b])=>`<div><b>${b.toLocaleString('en-US')}</b><span>${a}</span></div>`).join('');
+ rows();fields(DATA.templates||{});preview()}
+$('#login').onsubmit=e=>{e.preventDefault();PW=$('#pw').value;$('#lerr').textContent='';load()};
+$('#q').oninput=rows;
+$('#tpl').oninput=preview;
+$('#tpl').onclick=e=>{const b=e.target.closest('[data-reset]');if(b){$('#t_'+b.dataset.reset).value=DEF[b.dataset.reset];preview()}};
+$('#tpl').onsubmit=async e=>{e.preventDefault();const t={};KEYS.forEach(k=>{const v=$('#t_'+k).value.trim();if(v&&v!==DEF[k])t[k]=v});$('#tmsg').className='';$('#tmsg').textContent='عم ينحفظ…';
+ try{await rpc('sajilha_admin_templates',{p_pass:PW,p_templates:t});$('#tmsg').className='okm';$('#tmsg').textContent='انحفظت ✓ وبتوصل لكل المحلات لما يفتحوا التطبيق.'}catch(err){$('#tmsg').className='err';$('#tmsg').textContent='ما انحفظت، جرّب كمان مرة.'}};
+if(PW)load();
+}
+</script>
+</body>
+</html>
