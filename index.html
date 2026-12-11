@@ -33,7 +33,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .awning{height:30px;background:repeating-linear-gradient(90deg,var(--saffron) 0 30px,var(--sand) 30px 60px);-webkit-mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat;mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="texts.js?v=6"></script>
+<script src="texts.js?v=7"></script>
 </head>
 <body>
 
@@ -106,10 +106,14 @@ main{max-width:720px;margin:auto;padding:16px max(4vw,12px) 120px}
 .empty{padding:34px 20px;text-align:center;color:var(--mute)}
 .fab{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 32px));height:58px;border-radius:29px;border:0;background:var(--cedar);color:#fff;font-weight:700;font-size:18px;box-shadow:0 10px 24px rgba(36,71,59,.35)}
 .credit{text-align:center;color:var(--mute);font-size:14px;margin-top:22px}.credit a{color:inherit}
+.ads{display:block;margin:26px auto 0;width:max-content;padding:10px 22px;border-radius:22px;border:1.5px solid var(--saffron);color:var(--cedar2);font-weight:700;text-decoration:none}
+.inst{display:block;width:100%;margin-top:18px;height:52px;border-radius:14px;border:1.5px dashed var(--cedar2);background:none;color:var(--cedar2);font-weight:700}
 </style>
 <main id="main">
  <input class="in" id="q" data-tp="search_ph" aria-label="بحث" type="search">
  <div class="list" id="list"></div>
+ <button class="inst" id="instB" hidden></button><p class="credit" id="instH" hidden></p>
+ <a class="ads" id="adsL" href="#" target="_blank" rel="noopener" data-t="ads_label"></a>
  <p class="credit"><b>ومضة</b> · Developed by <a href="https://wamdah.ca" target="_blank" rel="noopener">wamdah.ca</a></p>
 </main>
 <button class="fab" id="addB" data-t="add_btn"></button>
@@ -236,16 +240,25 @@ function render(){
   return`<button class="row" data-c="${esc(c.id)}"><span class="av">${esc(c.name.trim()[0]||'؟')}</span><span class="nm">${esc(c.name)}<small>${esc(ago(last(c)))}</small></span><span class="bal ${cls}">${b?`<span class="num${lc()}">${fmt(Math.abs(b))}</span>`:esc(T('settled_word'))}</span></button>`}).join('')||`<div class="empty">${esc(q?T('no_match'):T('empty'))}</div>`;
 }
 $('#q').oninput=render;
-$('#list').onclick=e=>{const r=e.target.closest('[data-c]');if(r)openCustomer(r.dataset.c)};
+$('#list').onclick=e=>{const r=e.target.closest('[data-c]');if(r){const id=r.dataset.c;show(()=>openCustomer(id))}};
 
 function onboard(){$('#ob').classList.add('on');$('#obn').value=D.shop||'';$('#obp').value=D.phone||'';setTimeout(()=>$('#obn').focus(),100)}
 $('#obf').onsubmit=e=>{e.preventDefault();const n=$('#obn').value.trim();if(!n)return;D.shop=n;D.phone=$('#obp').value.trim();D.setup=true;syncRate();save();$('#ob').classList.remove('on');render()};
 
 const sheet=$('#sheet'),scrim=$('#scrim');
-const openSheet=h=>{sheet.onclick=null;sheet.innerHTML=h;sheet.classList.add('on');scrim.classList.add('on');setTimeout(()=>{const f=sheet.querySelector('[autofocus]');f&&f.focus()},80)};
-const closeSheet=()=>{sheet.classList.remove('on');scrim.classList.remove('on');render()};
-scrim.onclick=closeSheet;addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))closeSheet()});
-const head=t=>`<div class="sh"><h2 id="shT">${esc(t)}</h2><button class="x" data-close aria-label="سكّر">✕</button></div>`;
+const openSheet=h=>{sheet.onclick=null;sheet.innerHTML=h;const was=sheet.classList.contains('on');sheet.classList.add('on');scrim.classList.add('on');if(!was)sheet.scrollTop=0;setTimeout(()=>{const f=sheet.querySelector('[autofocus]');f&&f.focus()},80)};
+const hideSheet=()=>{sheet.classList.remove('on');scrim.classList.remove('on');render()};
+// navigation: every sheet has a back arrow and a home button; the phone's back button works too
+let stack=[];
+const show=view=>{stack.push(view);history.pushState({d:stack.length},'');view()};
+const goHome=()=>{if(stack.length)history.go(-stack.length);else hideSheet()};
+const closeSheet=goHome;
+addEventListener('popstate',e=>{const d=(e.state&&e.state.d)||0;stack=stack.slice(0,d);if(stack.length)stack[stack.length-1]();else hideSheet()});
+sheet.addEventListener('click',e=>{const b=e.target.closest('[data-back],[data-home]');if(!b)return;e.stopPropagation();if(b.dataset.back!==undefined)history.back();else goHome()},true);
+scrim.onclick=goHome;addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))history.back()});
+const navBtns=()=>`<button class="x" data-back aria-label="${esc(T('nav_back'))}">→</button>`;
+const homeBtn=()=>`<button class="x" data-home aria-label="${esc(T('nav_home'))}">⌂</button>`;
+const head=t=>`<div class="sh">${navBtns()}<h2 id="shT">${esc(t)}</h2>${homeBtn()}</div>`;
 let undoFn=null,tt,curId=null;
 function toast(t,u){$('#toastT').textContent=t;undoFn=u||null;$('#undoB').style.display=u?'':'none';$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),5000)}
 $('#undoB').onclick=()=>{if(undoFn){undoFn();undoFn=null;D.customers.forEach(c=>c.m=Date.now());save();render();if(sheet.classList.contains('on')&&curId)openCustomer(curId,true)}$('#toast').classList.remove('on')};
@@ -256,12 +269,11 @@ function customerForm(c){
  <label class="f" for="cp">${esc(T('phone_c'))}</label><input class="in" id="cp" inputmode="tel" value="${esc(c?.phone)}" placeholder="03123456" style="direction:ltr;text-align:right">
  <div class="gap"></div><button class="btn">${esc(T('save'))}</button>${c?`<div class="gap"></div><button type="button" class="btn ghost" data-del>${esc(T('del_c'))}</button>`:''}</form>`);
  sheet.querySelector('#cf').onsubmit=e=>{e.preventDefault();const name=$('#cn').value.trim();if(!name)return;const phone=$('#cp').value.trim();
-  if(c){c.name=name;c.phone=phone;c.m=Date.now();save();openCustomer(c.id,true)}else{const n={id:uid(),name,phone,tx:[],tok:rnd(20),m:Date.now()};D.customers.push(n);save();openCustomer(n.id,true)}};
+  if(c){c.name=name;c.phone=phone;c.m=Date.now();save();history.back()}else{const n={id:uid(),name,phone,tx:[],tok:rnd(20),m:Date.now()};D.customers.push(n);save();stack[stack.length-1]=()=>openCustomer(n.id);openCustomer(n.id)}};
  sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.close!==undefined)c?openCustomer(c.id,true):closeSheet();
   if(t.dataset.del!==undefined){if(!t.dataset.sure){t.dataset.sure=1;t.textContent=T('sure');return}const i=D.customers.indexOf(c);D.customers.splice(i,1);save();closeSheet();toast(T('t_deleted_c',{الاسم:c.name}),()=>D.customers.splice(i,0,c))}};
 }
-$('#addB').onclick=()=>customerForm(null);
+$('#addB').onclick=()=>show(()=>customerForm(null));
 
 let cur=null;
 function waLink(c){let p=digits(c.phone||'').replace(/\D/g,'');if(!p)return null;if(p.startsWith('00'))p=p.slice(2);else if(p.startsWith('0'))p='961'+p.slice(1);else if(p.length<=8)p='961'+p;
@@ -275,7 +287,7 @@ function openCustomer(id,keep){
  if(!c.tok){c.tok=rnd(20);c.m=Date.now();save()}
  const b=bal(c),wa=waLink(c);
  const owe=b>0?`<p class="owe">${esc(T('c_owes'))}<b class="debt"><span class="num${lc()}">${fmt(b)}</span></b>${esc(T('c_eq',{المبلغ:fmtO(b)}))}</p>`:(b<0?`<p class="owe">${esc(T('c_credit'))}<b class="paid"><span class="num${lc()}">${fmt(-b)}</span></b></p>`:`<p class="owe"><b class="zero">${esc(T('c_clear'))}</b></p>`);
- const h=`<div class="sh"><h2 id="shT">${esc(c.name)}</h2><button class="x" data-edit aria-label="${esc(T('edit_c'))}">✎</button><button class="x" data-close aria-label="سكّر">✕</button></div>${owe}
+ const h=`<div class="sh">${navBtns()}<h2 id="shT">${esc(c.name)}</h2><button class="x" data-edit aria-label="${esc(T('edit_c'))}">✎</button>${homeBtn()}</div>${owe}
  <form id="ef"><div class="amt"><input class="in" id="ea" inputmode="decimal" placeholder="${esc(T('amount_ph'))}" aria-label="${esc(T('amount_ph'))}" autocomplete="off"><div class="seg" role="group" aria-label="العملة"><button type="button" data-cur="USD" class="${cur==='USD'?'on':''}">$</button><button type="button" data-cur="LBP" class="${cur==='LBP'?'on':''}">ل.ل</button></div></div>
  <div class="prev" id="pv"></div>
  <input class="in" id="en" placeholder="${esc(T('note_ph'))}" aria-label="${esc(T('note_ph'))}">
@@ -296,12 +308,11 @@ function openCustomer(id,keep){
   c.tx.push(x);c.m=Date.now();save();render();openCustomer(c.id,true);
   toast(T(kind==='take'?'t_take':'t_pay',{الاسم:c.name,المبلغ:amt(x)}),()=>{c.tx=c.tx.filter(y=>y.id!==x.id)})};
  sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.close!==undefined)closeSheet();
-  else if(t.dataset.edit!==undefined)customerForm(c);
+  if(t.dataset.edit!==undefined)show(()=>customerForm(c));
   else if(t.dataset.cur){cur=t.dataset.cur;sheet.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x===t));pv();$('#ea').focus()}
   else if(t.dataset.rm){const i=c.tx.findIndex(y=>y.id===t.dataset.rm);const [x]=c.tx.splice(i,1);c.m=Date.now();save();openCustomer(c.id,true);toast(T('t_deleted_tx'),()=>c.tx.splice(i,0,x))}
   else if(t.dataset.link!==undefined){push();navigator.clipboard.writeText(SITE+'?s='+c.tok).then(()=>toast(T('t_copied'))).catch(()=>toast(SITE+'?s='+c.tok))}
-  else if(t.dataset.stmt!==undefined){stmtSheet(c)}
+  else if(t.dataset.stmt!==undefined){show(()=>stmtSheet(c))}
   else if(t.dataset.settle!==undefined){const bb=bal(c);if(bb<=0)return;const x={id:uid(),k:'pay',a:bb,c:D.base,r:R(),n:T('settle_note'),t:Date.now()};c.tx.push(x);c.m=Date.now();save();render();openCustomer(c.id,true);toast(T('t_settled',{الاسم:c.name}),()=>{c.tx=c.tx.filter(y=>y!==x)})}};
 }
 
@@ -363,7 +374,6 @@ function stmtSheet(c){
  const ready=async()=>{if(blob)return blob;$('#rpst').textContent=T('rp_preparing');const f=preset==='all'?0:mStart(from),e=preset==='all'?Infinity:mEnd(to);blob=await makePdf(reportHtml(c,f,e,label()));$('#rpst').textContent='';return blob};
  const download=b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
  sheet.onclick=async e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.close!==undefined){openCustomer(c.id,true);return}
   if(t.dataset.p){setP(t.dataset.p);return}
   try{
    if(t.dataset.pdf!==undefined){download(await ready());return}
@@ -379,9 +389,9 @@ function rateSheet(){
  <p style="color:var(--mute);font-size:15px;margin:8px 2px 0">${esc(T('rate_hint'))}</p><div class="gap"></div><button class="btn">${esc(T('save'))}</button>
  ${D.rateManual?`<div class="gap"></div><button type="button" class="btn ghost" data-auto>${esc(T('rate_reset',{سعر:autoRate().toLocaleString('en-US')}))}</button>`:''}</form>`);
  sheet.querySelector('#rf').onsubmit=e=>{e.preventDefault();const r=parseAmt($('#rr').value,'LBP');if(!(r>0)){toast(T('t_bad'));return}if(r!==autoRate()){D.rateManual=true;D.rate=r}else{D.rateManual=false;syncRate()}save();closeSheet();toast(T('t_saved'))};
- sheet.onclick=e=>{if(e.target.closest('[data-close]'))closeSheet();if(e.target.closest('[data-auto]')){D.rateManual=false;syncRate();save();closeSheet();toast(T('t_saved'))}};
+ sheet.onclick=e=>{if(e.target.closest('[data-auto]')){D.rateManual=false;syncRate();save();closeSheet();toast(T('t_saved'))}};
 }
-$('#rateB').onclick=rateSheet;
+$('#rateB').onclick=()=>show(rateSheet);
 
 function setBase(nb){if(nb===D.base)return;for(const c of D.customers){for(const x of c.tx){if(x.c!==nb){x.a=rnd2(conv(x.a,x.c,nb,x.r||R()),nb);x.c=nb}if(x.oc===nb){delete x.oa;delete x.oc}else if(!x.oc&&D.base!==nb){}}c.m=Date.now()}
  // keep the original amount visible for entries that were made in the old base
@@ -398,23 +408,30 @@ function settings(){
  <div class="two"><a class="wa" href="https://wa.me/?text=${encodeURIComponent(T('move_msg',{الرابط:mv}))}" target="_blank" rel="noopener">${esc(T('move_send'))}</a><button class="btn ghost" data-mv>${esc(T('move_copy'))}</button></div>`);
  let nb=D.base;
  sheet.querySelector('#sf').onsubmit=e=>{e.preventDefault();D.shop=$('#sn').value.trim()||D.shop;D.phone=$('#sp').value.trim();setBase(nb);D.customers.forEach(c=>c.m=Date.now());save();closeSheet();toast(T('t_saved'))};
- sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.close!==undefined)closeSheet();else if(t.dataset.base){nb=t.dataset.base;sheet.querySelectorAll('[data-base]').forEach(x=>x.classList.toggle('on',x===t))}else if(t.dataset.mv!==undefined)navigator.clipboard.writeText(mv).then(()=>toast(T('t_copied'))).catch(()=>toast(mv))};
+ sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.base){nb=t.dataset.base;sheet.querySelectorAll('[data-base]').forEach(x=>x.classList.toggle('on',x===t))}else if(t.dataset.mv!==undefined)navigator.clipboard.writeText(mv).then(()=>toast(T('t_copied'))).catch(()=>toast(mv))};
 }
-$('#setB').onclick=settings;
+$('#setB').onclick=()=>show(settings);
 // 5 quick taps on the logo open the admin page
 let taps=0,tapT;$('#logoB').addEventListener('click',()=>{taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;location.href='admin.html'}});
 
-const k=SP.get('k');if(k)history.replaceState(null,'',location.pathname);
+const rf=SP.get('r');if(rf&&!D.setup){D.ref=rf;save(true)}
+const k=SP.get('k');if(k||rf)history.replaceState(null,'',location.pathname);
 if(k&&k.length>=20&&k!==KEYV){rpc('sajilha_load',{p_key:k}).then(r=>{if(!r||!r.data){toast(T('t_nofound'));return}
- openSheet(`${head(T('open_title'))}<p>${esc(T('open_q',{المحل:r.data.shop,عدد:r.data.customers.length}))}</p><button class="btn" data-yes>${esc(T('open_yes'))}</button><div class="gap"></div><button class="btn ghost" data-close>${esc(T('open_no'))}</button>`);
- sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.yes!==undefined){KEYV=k;try{localStorage.setItem('sajilha.key',k)}catch(_){}D=r.data;migrate();syncRate();D.setup=true;D.srv=r.updated_at;D.syncedAt=Date.now();save(true);$('#ob').classList.remove('on');closeSheet();toast(T('t_opened'));setSync('ok')}else if(t.dataset.close!==undefined)closeSheet()}}).catch(()=>toast(T('t_needweb')))}
+ show(()=>openSheet(`${head(T('open_title'))}<p>${esc(T('open_q',{المحل:r.data.shop,عدد:r.data.customers.length}))}</p><button class="btn" data-yes>${esc(T('open_yes'))}</button><div class="gap"></div><button class="btn ghost" data-home>${esc(T('open_no'))}</button>`));
+ sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.yes!==undefined){KEYV=k;try{localStorage.setItem('sajilha.key',k)}catch(_){}D=r.data;migrate();syncRate();D.setup=true;D.srv=r.updated_at;D.syncedAt=Date.now();save(true);$('#ob').classList.remove('on');goHome();render();toast(T('t_opened'));setSync('ok')}}}).catch(()=>toast(T('t_needweb')))}
 
 syncRate();save(true);
+const adsLink=()=>{const n=String(T('ads_number')).replace(/\D/g,'');$('#adsL').href=`https://wa.me/${n}?text=${encodeURIComponent(T('ads_msg'))}`};
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;installUi()});
+function installUi(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const b=$('#instB');b.textContent='📲 '+T('install');b.hidden=!!st||!(deferred||ios);
+ b.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;b.hidden=true}else if(ios){$('#instH').textContent=T('install_ios');$('#instH').hidden=false}}}
+adsLink();installUi();
 render();
 if(!D.setup)onboard();
 pull();
 // rate: admin-set rate first, otherwise the free daily rate from open.er-api.com
-rpc('sajilha_config').then(t=>{if(t&&typeof t==='object'){if(t.__rate>0)CFG_RATE=+t.__rate;delete t.__rate;OV=t;try{localStorage.setItem('sajilha.tpl',JSON.stringify(t))}catch(e){}applyTexts();document.title=T('app_name');syncRate();render()}
+rpc('sajilha_config').then(t=>{if(t&&typeof t==='object'){if(t.__rate>0)CFG_RATE=+t.__rate;delete t.__rate;OV=t;try{localStorage.setItem('sajilha.tpl',JSON.stringify(t))}catch(e){}applyTexts();document.title=T('app_name');syncRate();adsLink();installUi();render()}
  if(!CFG_RATE)fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{const v=j&&j.rates&&j.rates.LBP;if(v>1000){D.autoRate=Math.round(v);syncRate();save(true);render()}}).catch(()=>{})}).catch(()=>{});
 addEventListener('online',pull);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});

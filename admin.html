@@ -3,112 +3,326 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة إدارة سجّلها عالدفتر</title>
+<title>فريق سجّلها عالدفتر</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#24473b">
+<link rel="manifest" href="manifest-team.webmanifest">
 <link rel="icon" href="favicon.png">
-<script src="texts.js?v=6"></script>
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="texts.js?v=7"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--ink:light-dark(#1f2a24,#ece7dc);--bg:light-dark(#f5f1e8,#141814);--paper:light-dark(#fffdf8,#1d221d);--rule:light-dark(#e8e0cf,#2d342c);--cover:#24473b;--mute:light-dark(#6c6a5f,#a39f92);--ok:light-dark(#4b7a58,#86c097)}
-.awning{height:30px;background:repeating-linear-gradient(90deg,#c99a3e 0 30px,#f1e8d4 30px 60px);-webkit-mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat;mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat}
-h3{font-size:16px;margin:22px 0 4px;color:var(--cover)}
-.lab{display:flex;justify-content:space-between;gap:8px;align-items:end}.lab button{border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer;text-decoration:underline}
-.savebar{position:sticky;bottom:0;background:var(--paper);padding:12px 0;border-top:1px solid var(--rule);display:flex;gap:12px;align-items:center}
+:root{color-scheme:light dark;--ink:light-dark(#1f2a24,#ece7dc);--bg:light-dark(#f5f1e8,#141814);--paper:light-dark(#fffdf8,#1d221d);--rule:light-dark(#e8e0cf,#2d342c);--cedar:#24473b;--cedar2:light-dark(#24473b,#7fb39b);--sand:#f1e8d4;--saffron:#c99a3e;--debt:light-dark(#b5533a,#e8836a);--paid:light-dark(#4b7a58,#86c097);--mute:light-dark(#6c6a5f,#a39f92)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif}
-button,input,textarea{font:inherit;color:inherit}
-header{background:var(--cover);color:#fff;padding:18px max(5vw,16px)}
-header h1{margin:0;font-size:22px;max-width:980px;margin:auto}
-main{max-width:980px;margin:auto;padding:18px max(4vw,12px) 60px}
-.card{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:16px;margin-bottom:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px}
+.awning{height:30px;background:repeating-linear-gradient(90deg,var(--saffron) 0 30px,var(--sand) 30px 60px);-webkit-mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat;mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate;display:inline-block}
 .in{width:100%;height:50px;padding:0 14px;border:1.5px solid var(--rule);border-radius:12px;background:var(--paper);font-size:16px}
-textarea.in{height:90px;padding:10px 14px;resize:vertical}
-.btn{height:50px;padding:0 20px;border:0;border-radius:12px;background:var(--cover);color:#fff;font-weight:700;cursor:pointer}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-.stats div{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:14px}
-.stats b{display:block;font-size:30px;line-height:1.1}.stats span{color:var(--mute);font-size:14px}
-h2{font-size:18px;margin:0 0 12px}
-table{width:100%;border-collapse:collapse}
-th,td{padding:10px 8px;border-bottom:1px solid var(--rule);text-align:start;font-size:15px}
-th{color:var(--mute);font-weight:500}
-td.n{text-align:end;font-variant-numeric:tabular-nums}
-.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
-label{display:block;color:var(--mute);font-size:14px;margin:12px 0 6px}
-.hint{color:var(--mute);font-size:14px}
-code{background:var(--rule);padding:1px 6px;border-radius:6px}
-.err{color:#d6312b}.okm{color:var(--ok)}
-@media(max-width:640px){thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;padding:10px 0;border-bottom:1px solid var(--rule)}td{border:0;padding:3px 0}td.n{text-align:start}td::before{content:attr(data-l)': ';color:var(--mute)}td:first-child{grid-column:1/-1;font-weight:700}td:first-child::before{content:''}}
+textarea.in{height:80px;padding:10px 14px;resize:vertical}
+.btn{height:50px;padding:0 18px;border:0;border-radius:12px;background:var(--cedar);color:#fff;font-weight:700}
+.btn.w{width:100%}.btn.ghost{background:var(--rule);color:var(--ink)}.btn.red{background:var(--debt)}.btn.green{background:var(--paid)}
+.wa{display:grid;place-items:center;height:50px;border-radius:12px;background:#25845a;color:#fff;font-weight:700;text-decoration:none}
+label.f{display:block;color:var(--mute);font-size:14px;margin:12px 0 6px}
+.hint{color:var(--mute);font-size:14px;margin:4px 0}
+.err{color:var(--debt)}.okm{color:var(--paid)}
+.debt{color:var(--debt)}.paid{color:var(--paid)}.zero{color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gap{height:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="awning"></div><header><h1>لوحة إدارة سجّلها عالدفتر</h1></header>
-<main>
- <form class="card" id="login">
-  <h2>دخول</h2>
-  <label for="pw">كلمة السر</label>
-  <input class="in" id="pw" type="password" autocomplete="current-password" required>
+<style>
+#login{max-width:420px;margin:auto;padding:24px 18px 40px}
+.lock{display:flex;justify-content:center;align-items:center;gap:12px;margin:8px 0 14px}.lock img{mix-blend-mode:multiply}
+@media (prefers-color-scheme:dark){.lock{background:#fff;border-radius:18px;padding:10px}}
+.ck{display:flex;align-items:center;gap:8px;margin:14px 0;font-size:15px}.ck input{width:22px;height:22px}
+</style>
+<div class="awning"></div>
+<section id="login" hidden>
+ <div class="lock"><img src="logo-mark.png" alt="" width="78" height="78"><img src="wordmark-dark.png" alt="سجّلها عالدفتر" height="68"></div>
+ <h1 style="text-align:center;font-size:22px;margin:0 0 6px">دخول الفريق</h1>
+ <p class="hint" style="text-align:center">للمدير والمندوبين</p>
+ <form id="lf">
+  <label class="f" for="lid">رقم تلفونك أو الجيميل</label><input class="in" id="lid" autocomplete="username" placeholder="03123456 أو name@gmail.com" style="direction:ltr;text-align:right">
+  <label class="f" for="lpw">كلمة السر</label><input class="in" id="lpw" type="password" autocomplete="current-password" required>
+  <label class="ck"><input type="checkbox" id="lrem" checked> احفظ الدخول على هالجهاز</label>
   <p class="err" id="lerr"></p>
-  <button class="btn">فوت</button>
+  <button class="btn w">فوت</button>
  </form>
- <div id="app" hidden>
-  <div class="stats" id="stats"></div>
-  <form class="card" id="rateF">
-   <h2>سعر الدولار للكل</h2>
-   <p class="hint">إذا تركتو فاضي، التطبيق بياخد السعر الرسمي لحالو كل يوم. إذا حطّيت رقم، بيصير هوي السعر الأوتوماتيكي عند كل المحلات. وكل محل بيضل يقدر يغيّرو عندو.</p>
-   <input class="in" id="rateI" inputmode="numeric" placeholder="مثلاً 89,500 (فاضي = أوتوماتيكي)" style="direction:ltr;text-align:right">
-   <p id="rmsg"></p>
-   <button class="btn">حفظ السعر</button>
-  </form>
-  <section class="card">
-   <h2>المحلات</h2>
-   <p class="hint">بتشوف اسم المحل وعدد الزباين والحركات بس. تفاصيل الدفاتر ما بتبيّن هون.</p>
-   <input class="in" id="q" placeholder="دوّر على محل أو رقم" style="margin-bottom:10px">
-   <table><thead><tr><th>المحل</th><th>التلفون</th><th>زباين</th><th>حركات</th><th>بلّش</th><th>آخر استعمال</th></tr></thead><tbody id="rows"></tbody></table>
-  </section>
-  <form class="card" id="tpl">
-   <h2>كل نصوص التطبيق</h2>
-   <p class="hint">غيّر أي نص وكبوس حفظ، وبيتغيّر عند كل المحلات لما يفتحوا التطبيق. الكلمات اللي بين قوسين متل <code>{الاسم}</code> بتتبدّل لحالها، فخلّيها متل ما هي. إذا فضّيت خانة، بيرجع النص الأصلي.</p>
-   <label>مثال تذكير الواتساب</label><div class="card" id="prev" style="white-space:pre-wrap;margin:0"></div>
-   <div id="fields"></div>
-   <div class="savebar"><button class="btn">حفظ النصوص</button><span id="tmsg"></span></div>
-  </form>
- </div>
- <p class="hint" style="text-align:center">Developed by wamdah.ca</p>
-</main>
+ <div class="gap"></div><a class="btn ghost w" href="./" style="display:grid;place-items:center;text-decoration:none">→ رجوع عالتطبيق</a>
+</section>
+
+<style>
+.front{background:var(--cedar);color:#f7f1e3;padding:10px max(4vw,14px)}
+.top{display:flex;align-items:center;gap:10px;max-width:1000px;margin:auto}
+.top .mk{width:46px;height:46px;background:#fff;border-radius:12px;padding:3px}
+.top .wm{height:40px}
+.top .who{flex:1;text-align:left;font-weight:700;line-height:1.2}.top .who small{display:block;font-weight:400;opacity:.75;font-size:13px}
+.ib{height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:15px;display:grid;place-items:center;text-decoration:none}
+.tabs{display:flex;gap:6px;max-width:1000px;margin:12px auto 0;overflow-x:auto}
+.tabs button{flex:none;height:42px;padding:0 16px;border-radius:21px;border:0;background:rgba(255,255,255,.12);color:#f7f1e3;font-size:15px}
+.tabs button.on{background:var(--saffron);color:#1f2a24;font-weight:700}
+main{max-width:1000px;margin:auto;padding:16px max(4vw,12px) 80px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stats div{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:12px 14px}
+.stats b{display:block;font-size:26px;line-height:1.15}.stats span{color:var(--mute);font-size:14px}
+.big{background:var(--cedar);color:#fff;border-radius:18px;padding:18px;margin-bottom:14px}.big span{opacity:.8}.big b{display:block;font-size:40px;line-height:1.1;margin:4px 0}
+.bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.bar .in{flex:1;min-width:160px}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.item .t{flex:1}.item .t b{display:block}.item .t small{color:var(--mute);font-size:13px;display:block}
+.item .r{text-align:end;font-weight:700}.item .r small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--sand);color:#24473b;margin-inline-start:6px;font-weight:500}
+.pill.no{background:#f3e1db;color:#9a4430}
+h2{font-size:18px;margin:4px 0 12px}h3{font-size:16px;margin:18px 0 6px;color:var(--cedar2)}
+.row2{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}.row2:last-child{border:0}
+.row2 small{color:var(--mute)}.row2 button{border:0;background:var(--rule);border-radius:8px;width:34px;height:34px;color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--rule);background:none}.chips button.on{background:var(--cedar);color:#fff;border-color:var(--cedar)}
+.lab{display:flex;justify-content:space-between;gap:8px;align-items:end}.lab button{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline}
+.savebar{position:sticky;bottom:0;background:var(--paper);padding:10px 0;border-top:1px solid var(--rule);display:flex;gap:12px;align-items:center}
+</style>
+<div id="app" hidden>
+ <header class="front">
+  <div class="top">
+   <img class="mk" src="logo-mark.png" alt=""><img class="wm" src="wordmark-light.png" alt="سجّلها عالدفتر">
+   <div class="who"><span id="who"></span><small id="role"></small></div>
+   <button class="ib" id="outB">خروج</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+ </header>
+ <main>
+  <div class="bar" id="nav" hidden><button class="btn ghost" id="backB">→ رجوع</button><button class="btn ghost" id="homeB">⌂ الرئيسية</button></div>
+  <div id="view"></div>
+  <div class="gap"></div>
+  <button class="btn ghost w" id="instB" hidden></button><p class="hint" id="instH" hidden></p>
+  <p class="hint" style="text-align:center;margin-top:18px">Developed by wamdah.ca</p>
+ </main>
+</div>
+
 <script>
 {
 const SB='https://hbphgrwtepxlcloudvpm.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhicGhncnd0ZXB4bGNsb3VkdnBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODk0NjEsImV4cCI6MjExMjU2NTQ2MX0.LqaGunO1eK5WZVRHZL3YTVVgfTu8uh6nFIUJjlA5BwM';
+const SITE='https://sajilha.wamdah.ca/';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rpc=(fn,body)=>fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>{if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null});
+const rpc=(fn,body)=>fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(async r=>{if(!r.ok){const t=await r.text();throw new Error(t.includes('denied')?'denied':t)}const t=await r.text();return t?JSON.parse(t):null});
 const N=s=>String(s||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').toLowerCase();
-const ROWS=(window.SJ_TEXTS||[]);const KEYS=ROWS.filter(r=>r[0]!=='g').map(r=>r[0]);const DEF={};ROWS.forEach(r=>{if(r[0]!=='g')DEF[r[0]]=r[2]});
-let PW='',DATA=null;
-try{PW=sessionStorage.getItem('sj.admin')||''}catch(e){}
-const dt=s=>new Date(s).toLocaleDateString('ar-LB',{dateStyle:'medium'});
-const ago=s=>{const d=Math.floor((Date.now()-Date.parse(s))/86400000);return d<1?'اليوم':d===1?'مبارح':`من ${d} يوم`};
-function rows(){const q=N($('#q').value);const l=DATA.shops.filter(s=>!q||N(s.shop).includes(q)||(s.phone||'').includes(q));
- $('#rows').innerHTML=l.map(s=>`<tr><td data-l="المحل">${esc(s.shop||'بلا اسم')}</td><td data-l="التلفون"><span class="ltr">${esc(s.phone||'—')}</span></td><td class="n" data-l="زباين">${s.customers}</td><td class="n" data-l="حركات">${s.tx}</td><td data-l="بلّش">${dt(s.created)}</td><td data-l="آخر استعمال">${ago(s.active)}</td></tr>`).join('')||'<tr><td>ما في محلات بعد.</td></tr>'}
-function fields(t){$('#fields').innerHTML=ROWS.map(r=>r[0]==='g'?`<h3>${esc(r[1])}</h3>`:`<div class="lab"><label for="t_${r[0]}">${esc(r[1])}</label><button type="button" data-reset="${r[0]}">رجّع الأصلي</button></div><textarea class="in" id="t_${r[0]}" style="height:${r[2].length>60?84:52}px">${esc(t[r[0]]!=null&&t[r[0]]!==''?t[r[0]]:r[2])}</textarea>`).join('')}
-const val=k=>{const e=$('#t_'+k);return e?e.value:DEF[k]};
-function preview(){const v={الاسم:'أبو علي',المحل:'دكانة أبو أحمد',المبلغ:'$12 و 450,000 ل.ل',الرابط:'https://sajilha.wamdah.ca/?s=...'};const f=t=>String(t).replace(/\{(الاسم|المحل|المبلغ|الرابط)\}/g,(m,k)=>v[k]);$('#prev').textContent=f(val('reminder'))+'\n'+f(val('link'))}
-async function load(){try{DATA=await rpc('sajilha_admin_list',{p_pass:PW})}catch(e){$('#lerr').textContent=String(e.message).includes('denied')?'كلمة السر غلط':'ما قدرت اتصل، جرّب كمان مرة';$('#login').hidden=false;$('#app').hidden=true;return}
- try{sessionStorage.setItem('sj.admin',PW)}catch(e){}
- $('#login').hidden=true;$('#app').hidden=false;
- const week=DATA.shops.filter(s=>Date.now()-Date.parse(s.active)<7*86400000).length;
- const cust=DATA.shops.reduce((a,s)=>a+s.customers,0),tx=DATA.shops.reduce((a,s)=>a+s.tx,0);
- $('#stats').innerHTML=[['محلات',DATA.shops.length],['ناشطين هالأسبوع',week],['زباين بكل الدفاتر',cust],['حركات',tx]].map(([a,b])=>`<div><b>${b.toLocaleString('en-US')}</b><span>${a}</span></div>`).join('');
- rows();fields(DATA.templates||{});preview();$('#rateI').value=DATA.rate?Number(DATA.rate).toLocaleString('en-US'):''}
-$('#login').onsubmit=e=>{e.preventDefault();PW=$('#pw').value;$('#lerr').textContent='';load()};
-$('#q').oninput=rows;
-$('#tpl').oninput=preview;
-$('#tpl').onclick=e=>{const b=e.target.closest('[data-reset]');if(b){$('#t_'+b.dataset.reset).value=DEF[b.dataset.reset];preview()}};
-$('#tpl').onsubmit=async e=>{e.preventDefault();const t={};KEYS.forEach(k=>{const v=$('#t_'+k).value.trim();if(v&&v!==DEF[k])t[k]=v});$('#tmsg').className='';$('#tmsg').textContent='عم ينحفظ…';
- try{await rpc('sajilha_admin_templates',{p_pass:PW,p_templates:t});$('#tmsg').className='okm';$('#tmsg').textContent='انحفظت ✓ وبتوصل لكل المحلات لما يفتحوا التطبيق.'}catch(err){$('#tmsg').className='err';$('#tmsg').textContent='ما انحفظت، جرّب كمان مرة.'}};
-$('#rateF').onsubmit=async e=>{e.preventDefault();const raw=$('#rateI').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g,'');const r=raw?parseInt(raw,10):null;
- if(r!==null&&(r<1000||r>10000000)){$('#rmsg').className='err';$('#rmsg').textContent='الرقم مش منطقي';return}
- try{await rpc('sajilha_admin_rate',{p_pass:PW,p_rate:r});$('#rmsg').className='okm';$('#rmsg').textContent=r?'انحفظ ✓ وصار السعر عند كل المحلات':'انحفظ ✓ التطبيق رجع ياخد السعر الرسمي لحالو'}catch(err){$('#rmsg').className='err';$('#rmsg').textContent='ما انحفظ، جرّب كمان مرة'}};
-if(PW)load();
+const digits=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const ROWS=window.SJ_TEXTS||[],DEF={};ROWS.forEach(r=>{if(r[0]!=='g')DEF[r[0]]=r[2]});
+let OV={};
+const T=(k,v)=>String((OV[k]!=null&&OV[k]!=='')?OV[k]:(DEF[k]??'')).replace(/\{([^{}]+)\}/g,(m,x)=>v&&v[x]!=null?v[x]:m);
+const fU=n=>(n<0?'-':'')+'$'+Math.abs(+n).toLocaleString('en-US',{maximumFractionDigits:2});
+const r2=n=>Math.round(n*100)/100;
+const phoneWa=p=>{let d=digits(p||'').replace(/\D/g,'');if(!d)return '';if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('9610'))d='961'+d.slice(4);if(d.startsWith('0'))d='961'+d.slice(1);else if(d.length<=8)d='961'+d;return d};
+const wa=(p,msg)=>{const d=phoneWa(p);return d?`https://wa.me/${d}?text=${encodeURIComponent(msg)}`:''};
+const mIdx=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};
+const mName=i=>new Date(Math.floor(i/12),i%12,1).toLocaleDateString('ar-LB',{month:'long',year:'numeric'});
+const dt=t=>new Date(t).toLocaleDateString('ar-LB',{dateStyle:'medium'});
+const ago=t=>{if(!t)return'—';const d=Math.floor((Date.now()-Date.parse(t))/86400000);return d<1?'اليوم':d===1?'مبارح':`من ${d} يوم`};
+
+let TOK=null;try{TOK=localStorage.getItem('sj.tok')||sessionStorage.getItem('sj.tok')}catch(e){}
+let DATA=null,ROLE=null,tab=null;
+
+// ---- money ----
+const S=()=>DATA.settings;
+const pays=sid=>DATA.payments.filter(p=>p.shop_id===sid);
+function bill(sh){const price=+(sh.price??S().price);const paid=r2(pays(sh.id).reduce((a,p)=>a+ +p.amount,0));
+ if(!sh.joined)return{price,paid,joined:false,balance:0,start:null};
+ const start=mIdx(sh.joined)+(+S().free_months||0),now=mIdx(Date.now());const due=Math.max(0,now-start+1);
+ const covered=price>0?Math.floor(paid/price+1e-9):0;return{price,paid,joined:true,start,balance:r2(due*price-paid),until:start+covered-1,free:now<start&&!covered}}
+function agentBal(aid){let b=0;for(const p of DATA.payments)if(p.agent_id===aid){b+= +p.commission;if(p.collected_by==='agent')b-= +p.amount}
+ for(const m of DATA.moves)if(m.agent_id===aid)b+=m.direction==='from_agent'?+m.amount:-m.amount;return r2(b)}
+const balTxt=b=>b>0?T('bal_for',{المبلغ:fU(b)}):b<0?T('bal_on',{المبلغ:fU(-b)}):T('bal_zero');
+const agent=id=>DATA.agents.find(a=>a.id===id);
+const shopName=sh=>sh.shop_name||sh.owner_name||'محل';
+function status(sh){const b=bill(sh);if(!b.joined)return`<span class="pill no">ما فات بعد</span>`;
+ if(b.free)return`<span class="pill">مجاني لآخر ${mName(b.start-1)}</span>`;
+ return b.balance>0?`<span class="pill no">عليه ${fU(b.balance)}</span>`:`<span class="pill">مدفوع لآخر ${mName(b.until)}</span>`}
+
+// ---- navigation: back arrow, home, phone back button ----
+let stack=[];
+function show(view){stack.push(view);history.pushState({d:stack.length},'');view();navBar()}
+function home(){if(stack.length)history.go(-stack.length);else renderTab()}
+addEventListener('popstate',e=>{const d=(e.state&&e.state.d)||0;stack=stack.slice(0,d);if(stack.length)stack[stack.length-1]();else if(DATA)renderTab();navBar()});
+function navBar(){$('#nav').hidden=!stack.length}
+$('#backB').onclick=()=>history.back();$('#homeB').onclick=home;
+
+// ---- login ----
+async function boot(){if(!TOK){showLogin();return}
+ try{DATA=await rpc('sj_data',{p_token:TOK})}catch(e){if(e.message==='denied'){forget();showLogin();return}$('#app').hidden=false;$('#view').textContent='ما في إنترنت، جرّب بعدين.';return}
+ OV=DATA.templates||{};ROLE=DATA.role;$('#login').hidden=true;$('#app').hidden=false;
+ const me=ROLE==='agent'?agent(DATA.me):null;$('#who').textContent=me?me.name:'المدير';$('#role').textContent=me?'مندوب':'لوحة الإدارة';
+ const tabs=ROLE==='admin'?[['sum','الملخص'],['shops','المحلات'],['agents','المندوبين'],['set','الإعدادات']]:[['me','حسابي'],['shops','محلاتي']];
+ if(!tab||!tabs.some(t=>t[0]===tab))tab=tabs[0][0];
+ $('#tabs').innerHTML=tabs.map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
+ if(stack.length)stack[stack.length-1]();else renderTab();navBar();installUi()}
+function showLogin(){$('#app').hidden=true;$('#login').hidden=false}
+function forget(){TOK=null;try{localStorage.removeItem('sj.tok');sessionStorage.removeItem('sj.tok')}catch(e){}}
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';
+ try{const r=await rpc('sj_login',{p_id:$('#lid').value,p_pass:$('#lpw').value});TOK=r.token;try{($('#lrem').checked?localStorage:sessionStorage).setItem('sj.tok',TOK)}catch(e){}$('#lpw').value='';boot()}
+ catch(err){$('#lerr').textContent=err.message==='denied'?'الرقم أو كلمة السر غلط':'ما قدرت اتصل، جرّب كمان مرة'}};
+$('#outB').onclick=async()=>{try{await rpc('sj_logout',{p_token:TOK})}catch(e){}forget();DATA=null;stack=[];showLogin()};
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;$('#tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(stack.length)history.go(-stack.length);else renderTab()};
+const reload=async()=>{DATA=await rpc('sj_data',{p_token:TOK});OV=DATA.templates||{}};
+const V=h=>{$('#view').onclick=null;$('#view').innerHTML=h;scrollTo(0,0)};
+function renderTab(){({sum:viewSum,shops:viewShops,agents:viewAgents,set:viewSettings,me:viewMe})[tab]()}
+
+// ---- manager summary ----
+function viewSum(){const sh=DATA.shops,mon=mIdx(Date.now());
+ const inc=r2(DATA.payments.filter(p=>mIdx(p.at)===mon).reduce((a,p)=>a+ +p.amount,0));
+ const owe=r2(sh.reduce((a,s)=>{const b=bill(s);return a+(b.balance>0?b.balance:0)},0));
+ const toAg=r2(DATA.agents.reduce((a,x)=>{const b=agentBal(x.id);return a+(b>0?b:0)},0));
+ const recent=DATA.payments.slice(-8).reverse();
+ V(`<div class="stats">${[['محلات',sh.length],['فاتوا عالتطبيق',sh.filter(s=>s.joined).length],['دخل هالشهر',fU(inc)],['ديون عالمحلات',fU(owe)],['للمندوبين عندك',fU(toAg)],['مندوبين',DATA.agents.filter(a=>a.active).length]].map(([a,b])=>`<div><b class="num">${b}</b><span>${a}</span></div>`).join('')}</div>
+ <div class="card"><h2>آخر الدفعات</h2>${recent.map(p=>{const s=DATA.shops.find(x=>x.id===p.shop_id);return`<div class="row2"><span>${esc(s?shopName(s):'—')}<br><small>${dt(p.at)}${p.agent_id?' · '+esc(agent(p.agent_id)?.name||''):''}</small></span><b class="num">${fU(p.amount)}</b></div>`}).join('')||'<p class="hint">ما في دفعات بعد.</p>'}</div>`)}
+
+// ---- shops ----
+let shopQ='',shopF='all';
+function viewShops(){
+ const list=DATA.shops.filter(s=>{const q=N(shopQ);if(q&&!(N(shopName(s)).includes(q)||N(s.owner_name).includes(q)||(s.phone||'').includes(q)))return false;const b=bill(s);
+  return shopF==='all'||(shopF==='no'&&!b.joined)||(shopF==='yes'&&b.joined)||(shopF==='owe'&&b.balance>0)});
+ V(`<div class="bar"><input class="in" id="sq" placeholder="دوّر على محل أو رقم" value="${esc(shopQ)}"><button class="btn" id="addShop">+ محل جديد</button></div>
+ <div class="chips" style="margin-bottom:12px">${[['all','الكل'],['yes','فاتوا'],['no','ما فاتوا بعد'],['owe','عليهم']].map(([k,l])=>`<button data-f="${k}" class="${k===shopF?'on':''}">${l}</button>`).join('')}</div>
+ <div>${list.map(s=>`<button class="item" data-shop="${s.id}"><span class="t"><b>${esc(shopName(s))}${status(s)}</b><small>${esc(s.owner_name||'')}${s.phone?' · <span class="num">'+esc(s.phone)+'</span>':''}${ROLE==='admin'&&s.agent_id?' · '+esc(agent(s.agent_id)?.name||''):''}</small><small>${s.joined?`${s.customers??0} زبون بالدفتر · آخر استعمال ${ago(s.active)}`:'انضاف '+dt(s.created)}</small></span></button>`).join('')||'<p class="hint">ما في محلات هون.</p>'}</div>`);
+ $('#sq').oninput=e=>{shopQ=e.target.value;const p=e.target.selectionStart;viewShops();$('#sq').focus();$('#sq').setSelectionRange(p,p)};
+ $('#view').onclick=e=>{const f=e.target.closest('[data-f]');if(f){shopF=f.dataset.f;viewShops();return}
+  if(e.target.closest('#addShop')){show(()=>shopForm(null));return}const s=e.target.closest('[data-shop]');if(s)show(()=>shopView(s.dataset.shop))}}
+function shopForm(id){const s=id?DATA.shops.find(x=>x.id===id):{};
+ V(`<div class="card"><h2>${id?'تعديل المحل':'محل جديد'}</h2><form id="sf">
+ <label class="f">اسم المحل</label><input class="in" id="f_shop" value="${esc(s.shop_name)}" required>
+ <label class="f">اسم صاحب المحل</label><input class="in" id="f_owner" value="${esc(s.owner_name)}">
+ <label class="f">رقم تلفونو (للواتساب)</label><input class="in" id="f_phone" inputmode="tel" value="${esc(s.phone)}" style="direction:ltr;text-align:right">
+ ${ROLE==='admin'?`<label class="f">المندوب</label><select class="in" id="f_agent"><option value="">بلا مندوب</option>${DATA.agents.map(a=>`<option value="${a.id}" ${a.id===s.agent_id?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
+ <label class="f">سعر خاص بالشهر (فاضي = ${fU(S().price)})</label><input class="in" id="f_price" inputmode="decimal" value="${s.price??''}" style="direction:ltr;text-align:right">`:''}
+ <label class="f">ملاحظة</label><input class="in" id="f_note" value="${esc(s.note)}">
+ <p class="err" id="ferr"></p><button class="btn w">حفظ</button>${id&&(ROLE==='admin'||!s.joined)?'<div class="gap"></div><button type="button" class="btn ghost w" id="delShop">مسح المحل</button>':''}</form></div>`);
+ $('#sf').onsubmit=async e=>{e.preventDefault();const p={id:id||'',shop_name:$('#f_shop').value,owner_name:$('#f_owner').value,phone:$('#f_phone').value,note:$('#f_note').value};
+  if(ROLE==='admin'){p.agent_id=$('#f_agent').value;p.price=$('#f_price').value}
+  try{const nid=await rpc('sj_shop_save',{p_token:TOK,p});await reload();if(id)history.back();else{stack[stack.length-1]=()=>shopView(nid);shopView(nid)}}catch(err){$('#ferr').textContent='ما انحفظ، جرّب كمان مرة'}};
+ const d=$('#delShop');if(d)d.onclick=async()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent='متأكد؟ كبوس كمان مرة';return}await rpc('sj_shop_delete',{p_token:TOK,p_id:id});await reload();home()}}
+function shopView(id){const s=DATA.shops.find(x=>x.id===id);if(!s){home();return}const b=bill(s);const ps=pays(id).slice().reverse();
+ const inv=wa(s.phone,T('m_invite',{الاسم:s.owner_name||shopName(s),الرابط:SITE+'?r='+s.id}));
+ V(`<div class="card"><h2>${esc(shopName(s))} ${status(s)}</h2>
+ <div class="row2"><span>صاحب المحل</span><span>${esc(s.owner_name||'—')}</span></div>
+ <div class="row2"><span>التلفون</span><span class="num">${esc(s.phone||'—')}</span></div>
+ ${ROLE==='admin'?`<div class="row2"><span>المندوب</span><span>${esc(agent(s.agent_id)?.name||'—')}</span></div>`:''}
+ <div class="row2"><span>الاشتراك بالشهر</span><span class="num">${fU(b.price)}</span></div>
+ <div class="row2"><span>فات عالتطبيق</span><span>${s.joined?dt(s.joined):'لأ بعد'}</span></div>
+ ${s.joined?`<div class="row2"><span>بالدفتر</span><span>${s.customers??0} زبون · ${s.tx??0} حركة · آخر استعمال ${ago(s.active)}</span></div>`:''}
+ <div class="row2"><span>مجموع اللي دفعو</span><b class="num">${fU(b.paid)}</b></div>
+ ${b.joined?`<div class="row2"><span>${b.balance>0?'الباقي عليه':'الحساب'}</span><b class="${b.balance>0?'debt':'paid'}">${b.balance>0?fU(b.balance):(b.free?'مجاني لآخر '+mName(b.start-1):'مدفوع لآخر '+mName(b.until))}</b></div>`:''}
+ ${s.note?`<p class="hint">${esc(s.note)}</p>`:''}</div>
+ <button class="btn w" id="payB">سجّل دفعة اشتراك</button><div class="gap"></div>
+ ${inv?`<a class="wa" href="${esc(inv)}" target="_blank" rel="noopener">ابعتلو رابط التطبيق عالواتساب</a><div class="gap"></div>`:''}
+ <button class="btn ghost w" id="editB">تعديل المحل</button>
+ <div class="card" style="margin-top:12px"><h2>الدفعات</h2>${ps.map(p=>`<div class="row2"><span>${fU(p.amount)}${p.period?' · '+esc(p.period):''}<br><small>${dt(p.at)} · ${p.collected_by==='agent'?'قبضها المندوب':'قبضها المدير'}${p.note?' · '+esc(p.note):''}</small></span>${ROLE==='admin'?`<button data-delpay="${p.id}" aria-label="امسح">✕</button>`:''}</div>`).join('')||'<p class="hint">ما في دفعات بعد.</p>'}</div>`);
+ $('#payB').onclick=()=>show(()=>payForm(id));$('#editB').onclick=()=>show(()=>shopForm(id));
+ $('#view').onclick=async e=>{const d=e.target.closest('[data-delpay]');if(!d)return;if(!d.dataset.sure){d.dataset.sure=1;d.textContent='؟';return}await rpc('sj_payment_delete',{p_token:TOK,p_id:d.dataset.delpay});await reload();shopView(id)}}
+function payForm(id){const s=DATA.shops.find(x=>x.id===id);const b=bill(s);let n=1;
+ const from=()=>b.joined?Math.max(b.until+1,b.start):mIdx(Date.now());
+ const per=k=>{const f=from();return k===1?mName(f):mName(f)+' – '+mName(f+k-1)};
+ V(`<div class="card"><h2>دفعة اشتراك · ${esc(shopName(s))}</h2>
+ <label class="f">عن كم شهر؟</label><div class="chips" id="mc">${[1,2,3,6,12].map(k=>`<button type="button" data-m="${k}" class="${k===1?'on':''}">${k===12?'سنة':k===1?'شهر':k+' أشهر'}</button>`).join('')}</div>
+ <label class="f">المبلغ بالدولار</label><input class="in" id="p_amt" inputmode="decimal" value="${b.price}" style="direction:ltr;text-align:right;font-size:22px;font-weight:700">
+ <label class="f">عن أي مدة (بيطلع بالرسالة)</label><input class="in" id="p_per" value="${esc(per(1))}">
+ ${ROLE==='admin'&&s.agent_id?`<label class="f">مين قبض المصاري؟</label><div class="chips" id="cc"><button type="button" data-c="admin" class="on">أنا</button><button type="button" data-c="agent">المندوب (${esc(agent(s.agent_id)?.name||'')})</button></div>`:''}
+ <label class="f">ملاحظة (اختياري)</label><input class="in" id="p_note">
+ <p class="err" id="perr"></p><button class="btn w" id="pSave">حفظ الدفعة</button></div>`);
+ let coll=ROLE==='agent'?'agent':'admin';
+ $('#mc').onclick=e=>{const m=e.target.closest('[data-m]');if(!m)return;n=+m.dataset.m;$('#mc').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===m));$('#p_amt').value=r2(n*b.price);$('#p_per').value=per(n)};
+ const cc=$('#cc');if(cc)cc.onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;coll=c.dataset.c;cc.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===c))};
+ $('#pSave').onclick=async()=>{const a=parseFloat(digits($('#p_amt').value).replace(',','.'));if(!(a>0)){$('#perr').textContent='اكتب مبلغ صحيح';return}
+  $('#pSave').disabled=true;
+  try{await rpc('sj_payment_add',{p_token:TOK,p:{shop_id:id,amount:a,months:n,period:$('#p_per').value,note:$('#p_note').value,collected_by:coll}});await reload();
+   const s2=DATA.shops.find(x=>x.id===id),b2=bill(s2);
+   const msg=T('m_shop_paid',{الاسم:s2.owner_name||shopName(s2),المبلغ:fU(a),المدة:$('#p_per').value,لآخر:b2.joined?mName(b2.until):$('#p_per').value,الباقي:fU(Math.max(0,b2.balance))});
+   const w=wa(s2.phone,msg);stack[stack.length-1]=()=>done('انسجّلت الدفعة ✓',w,'ابعتلو الإيصال عالواتساب',()=>shopView(id));stack[stack.length-1]()}
+  catch(err){$('#pSave').disabled=false;$('#perr').textContent='ما انحفظت، جرّب كمان مرة'}}}
+function done(title,link,label,next){V(`<div class="card" style="text-align:center"><h2>${esc(title)}</h2>${link?`<a class="wa" href="${esc(link)}" target="_blank" rel="noopener">${esc(label)}</a>`:'<p class="hint">ما في رقم تلفون لنبعت الرسالة.</p>'}<div class="gap"></div><button class="btn ghost w" id="nx">كمّل</button></div>`);$('#nx').onclick=()=>{stack[stack.length-1]=next;next()}}
+
+// ---- agents (manager) ----
+function viewAgents(){
+ V(`<div class="bar"><button class="btn" id="addAg">+ مندوب جديد</button></div>
+ ${DATA.agents.map(a=>{const b=agentBal(a.id),my=DATA.shops.filter(s=>s.agent_id===a.id);return`<button class="item" data-ag="${a.id}"><span class="t"><b>${esc(a.name)}${a.active?'':'<span class="pill no">موقوف</span>'}</b><small><span class="num">${esc(a.phone||'')}</span>${a.email?' · '+esc(a.email):''} · نسبتو ${+a.commission}%</small><small>${my.length} محل · ${my.filter(s=>s.joined).length} فاتوا</small></span><span class="r ${b>0?'paid':b<0?'debt':'zero'}"><span class="num">${fU(Math.abs(b))}</span><small>${b>0?'إلو عندك':b<0?'عليه إلك':'خالص'}</small></span></button>`}).join('')||'<p class="hint">ما في مندوبين بعد.</p>'}`);
+ $('#view').onclick=e=>{if(e.target.closest('#addAg')){show(()=>agentForm(null));return}const a=e.target.closest('[data-ag]');if(a)show(()=>agentView(a.dataset.ag))}}
+function agentForm(id){const a=id?agent(id):{commission:S().commission,active:true};
+ V(`<div class="card"><h2>${id?'تعديل المندوب':'مندوب جديد'}</h2><form id="af">
+ <label class="f">الاسم</label><input class="in" id="a_name" value="${esc(a.name)}" required>
+ <label class="f">رقم التلفون (بيفوت فيه)</label><input class="in" id="a_phone" inputmode="tel" value="${esc(a.phone)}" style="direction:ltr;text-align:right">
+ <label class="f">الجيميل (اختياري، بيفوت فيه كمان)</label><input class="in" id="a_email" type="email" value="${esc(a.email)}" style="direction:ltr;text-align:right">
+ <label class="f">${id?'كلمة سر جديدة (فاضي = ما تتغيّر)':'كلمة السر (6 حروف أو أكتر)'}</label><input class="in" id="a_pass" ${id?'':'required'} minlength="6" style="direction:ltr;text-align:right">
+ <label class="f">نسبتو من كل دفعة %</label><input class="in" id="a_com" inputmode="decimal" value="${+a.commission}" style="direction:ltr;text-align:right">
+ ${id?`<label class="ck"><input type="checkbox" id="a_act" ${a.active?'checked':''}> شغّال (إذا شلتها ما بيقدر يفوت)</label>`:''}
+ <p class="err" id="aerr"></p><button class="btn w">حفظ</button></form></div>`);
+ $('#af').onsubmit=async e=>{e.preventDefault();const pw=$('#a_pass').value;const p={id:id||'',name:$('#a_name').value,phone:$('#a_phone').value,email:$('#a_email').value,password:pw,commission:$('#a_com').value,active:id?$('#a_act').checked:true};
+  if(!p.phone&&!p.email){$('#aerr').textContent='لازم رقم أو جيميل ليفوت فيهم';return}
+  try{const nid=await rpc('sj_agent_save',{p_token:TOK,p});await reload();
+   if(pw){const w=wa(p.phone,T('m_agent_welcome',{الاسم:p.name,الرابط:SITE+'admin.html',الدخول:p.phone||p.email,كلمة_السر:pw}));stack[stack.length-1]=()=>done('انحفظ ✓',w,'ابعتلو معلومات الدخول عالواتساب',()=>agentView(nid));stack[stack.length-1]()}
+   else{stack[stack.length-1]=()=>agentView(nid);agentView(nid)}}catch(err){$('#aerr').textContent=String(err.message).includes('short')?'كلمة السر قصيرة':'ما انحفظ، جرّب كمان مرة'}}}
+function agentView(id){const a=agent(id);if(!a){home();return}const b=agentBal(id);const my=DATA.shops.filter(s=>s.agent_id===id);
+ const ps=DATA.payments.filter(p=>p.agent_id===id),earned=r2(ps.reduce((x,p)=>x+ +p.commission,0)),coll=r2(ps.filter(p=>p.collected_by==='agent').reduce((x,p)=>x+ +p.amount,0));
+ const mv=DATA.moves.filter(m=>m.agent_id===id).slice().reverse();
+ V(`<div class="big"><span>${esc(a.name)} · ${b>0?'إلو عندك':b<0?'عليه إلك':'حسابو خالص'}</span><b class="num">${fU(Math.abs(b))}</b><span>نسبتو ${+a.commission}% · ${my.length} محل · ${my.filter(s=>s.joined).length} فاتوا</span></div>
+ <div class="two"><button class="btn green" id="toAg">دفعتلو</button><button class="btn red" id="fromAg">قبضت منو</button></div><div class="gap"></div>
+ <button class="btn ghost w" id="edAg">تعديل المندوب</button>
+ <div class="card" style="margin-top:12px"><div class="row2"><span>عمولتو من كل الدفعات</span><b class="num">${fU(earned)}</b></div><div class="row2"><span>مصاري قبضها من المحلات</span><b class="num">${fU(coll)}</b></div></div>
+ <div class="card"><h2>المحلات</h2>${my.map(s=>`<div class="row2"><span>${esc(shopName(s))}</span><span>${status(s)}</span></div>`).join('')||'<p class="hint">ما في محلات بعد.</p>'}</div>
+ <div class="card"><h2>الدفع بينكن</h2>${mv.map(m=>`<div class="row2"><span>${m.direction==='to_agent'?'دفعتلو':'قبضت منو'} <b class="num">${fU(m.amount)}</b><br><small>${dt(m.at)}${m.note?' · '+esc(m.note):''}</small></span><button data-delmv="${m.id}" aria-label="امسح">✕</button></div>`).join('')||'<p class="hint">ما في شي بعد.</p>'}</div>`);
+ $('#toAg').onclick=()=>show(()=>moveForm(id,'to_agent'));$('#fromAg').onclick=()=>show(()=>moveForm(id,'from_agent'));$('#edAg').onclick=()=>show(()=>agentForm(id));
+ $('#view').onclick=async e=>{const d=e.target.closest('[data-delmv]');if(!d)return;if(!d.dataset.sure){d.dataset.sure=1;d.textContent='؟';return}await rpc('sj_move_delete',{p_token:TOK,p_id:d.dataset.delmv});await reload();agentView(id)}}
+function moveForm(id,dir){const a=agent(id),b=agentBal(id);
+ V(`<div class="card"><h2>${dir==='to_agent'?'دفعت لـ ':'قبضت من '}${esc(a.name)}</h2><p class="hint">رصيدو هلق: ${esc(balTxt(b))}</p>
+ <label class="f">المبلغ بالدولار</label><input class="in" id="m_amt" inputmode="decimal" value="${dir==='to_agent'&&b>0?b:dir==='from_agent'&&b<0?-b:''}" style="direction:ltr;text-align:right;font-size:22px;font-weight:700">
+ <label class="f">ملاحظة (اختياري)</label><input class="in" id="m_note"><p class="err" id="merr"></p><button class="btn w" id="mSave">حفظ</button></div>`);
+ $('#mSave').onclick=async()=>{const v=parseFloat(digits($('#m_amt').value).replace(',','.'));if(!(v>0)){$('#merr').textContent='اكتب مبلغ صحيح';return}
+  $('#mSave').disabled=true;
+  try{await rpc('sj_move_add',{p_token:TOK,p:{agent_id:id,amount:v,direction:dir,note:$('#m_note').value}});await reload();const nb=agentBal(id);
+   const w=wa(a.phone,T(dir==='to_agent'?'m_agent_paid':'m_agent_got',{الاسم:a.name,المبلغ:fU(v),الرصيد:balTxt(nb)}));
+   stack[stack.length-1]=()=>done('انحفظ ✓',w,'ابعتلو رسالة عالواتساب',()=>agentView(id));stack[stack.length-1]()}catch(err){$('#mSave').disabled=false;$('#merr').textContent='ما انحفظ، جرّب كمان مرة'}}}
+
+// ---- agent home ----
+function viewMe(){const id=DATA.me,b=agentBal(id),a=agent(id);const ps=DATA.payments.filter(p=>p.agent_id===id);
+ const earned=r2(ps.reduce((x,p)=>x+ +p.commission,0)),coll=r2(ps.filter(p=>p.collected_by==='agent').reduce((x,p)=>x+ +p.amount,0));
+ const got=r2(DATA.moves.filter(m=>m.direction==='to_agent').reduce((x,m)=>x+ +m.amount,0)),gave=r2(DATA.moves.filter(m=>m.direction==='from_agent').reduce((x,m)=>x+ +m.amount,0));
+ const my=DATA.shops;
+ V(`<div class="big"><span>${b>0?'رصيدك (إلك)':b<0?'رصيدك (عليك)':'رصيدك'}</span><b class="num">${fU(Math.abs(b))}</b><span>نسبتك ${+a.commission}% من كل دفعة</span></div>
+ <div class="stats">${[['محلاتك',my.length],['فاتوا',my.filter(s=>s.joined).length],['عمولتك',fU(earned)]].map(([x,y])=>`<div><b class="num">${y}</b><span>${x}</span></div>`).join('')}</div>
+ <div class="card"><div class="row2"><span>عمولتك من الدفعات</span><b class="num">${fU(earned)}</b></div><div class="row2"><span>مصاري قبضتها من المحلات</span><b class="num">${fU(coll)}</b></div><div class="row2"><span>قبضت من المدير</span><b class="num">${fU(got)}</b></div><div class="row2"><span>سلّمت للمدير</span><b class="num">${fU(gave)}</b></div></div>
+ <button class="btn w" id="goShops">محلاتي وزيد محل جديد</button>`);
+ $('#goShops').onclick=()=>{tab='shops';$('#tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='shops'));viewShops()}}
+
+// ---- settings (manager) ----
+function viewSettings(){const s=S();
+ V(`<form class="card" id="setF"><h2>الاشتراك والعمولة</h2>
+ <div class="two"><div><label class="f">سعر الاشتراك بالشهر $</label><input class="in" id="s_price" inputmode="decimal" value="${s.price}" style="direction:ltr;text-align:right"></div><div><label class="f">أشهر مجانية بالبداية</label><input class="in" id="s_free" inputmode="numeric" value="${s.free_months}" style="direction:ltr;text-align:right"></div></div>
+ <label class="f">نسبة المندوب الأساسية % (للمندوبين الجداد)</label><input class="in" id="s_com" inputmode="decimal" value="${s.commission}" style="direction:ltr;text-align:right">
+ <h3>سعر الدولار للكل</h3><p class="hint">فاضي = التطبيق بياخد السعر الرسمي لحالو.</p><input class="in" id="s_rate" inputmode="numeric" value="${s.rate?Number(s.rate).toLocaleString('en-US'):''}" style="direction:ltr;text-align:right">
+ <h3>دخولك كمدير</h3><p class="hint">رقمك و/أو الجيميل تبعك، مفصولين بفاصلة. إذا فاضي، بتفوت بكلمة السر بس.</p><input class="in" id="s_ids" value="${esc(s.admin_ids||'')}" style="direction:ltr;text-align:right" placeholder="03123456, name@gmail.com">
+ <label class="f">كلمة سر جديدة للمدير (فاضي = ما تتغيّر)</label><input class="in" id="s_pw" type="password" autocomplete="new-password">
+ <p id="smsg"></p><button class="btn w">حفظ الإعدادات</button></form>
+ <form class="card" id="tpl"><h2>كل نصوص التطبيق والرسايل</h2>
+ <p class="hint">غيّر أي نص وكبوس حفظ. الكلمات بين قوسين متل <b>{الاسم}</b> بتتبدّل لحالها، فخلّيها متل ما هي. إذا فضّيت خانة بيرجع النص الأصلي.</p>
+ <div>${ROWS.map(r=>r[0]==='g'?`<h3>${esc(r[1])}</h3>`:`<div class="lab"><label class="f" for="t_${r[0]}">${esc(r[1])}</label><button type="button" data-reset="${r[0]}">رجّع الأصلي</button></div><textarea class="in" id="t_${r[0]}" style="height:${r[2].length>60?84:50}px">${esc(OV[r[0]]!=null&&OV[r[0]]!==''?OV[r[0]]:r[2])}</textarea>`).join('')}</div>
+ <div class="savebar"><button class="btn">حفظ النصوص</button><span id="tmsg"></span></div></form>`);
+ $('#setF').onsubmit=async e=>{e.preventDefault();const raw=digits($('#s_rate').value).replace(/[^0-9]/g,'');
+  const p={price:$('#s_price').value,free_months:$('#s_free').value,commission:$('#s_com').value,rate:raw,admin_ids:$('#s_ids').value.trim(),password:$('#s_pw').value};
+  if(p.password&&p.password.length<8){$('#smsg').className='err';$('#smsg').textContent='كلمة السر لازم تكون 8 حروف أو أكتر';return}
+  try{await rpc('sj_settings_save',{p_token:TOK,p});await reload();$('#s_pw').value='';$('#smsg').className='okm';$('#smsg').textContent='انحفظ ✓'}catch(err){$('#smsg').className='err';$('#smsg').textContent='ما انحفظ، جرّب كمان مرة'}};
+ $('#tpl').onclick=e=>{const b=e.target.closest('[data-reset]');if(b)$('#t_'+b.dataset.reset).value=DEF[b.dataset.reset]};
+ $('#tpl').onsubmit=async e=>{e.preventDefault();const t={};ROWS.forEach(r=>{if(r[0]==='g')return;const v=$('#t_'+r[0]).value.trim();if(v&&v!==r[2])t[r[0]]=v});
+  try{await rpc('sj_settings_save',{p_token:TOK,p:{templates:t}});await reload();$('#tmsg').className='okm';$('#tmsg').textContent='انحفظت ✓'}catch(err){$('#tmsg').className='err';$('#tmsg').textContent='ما انحفظت'}}}
+
+// ---- install on phone / computer ----
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(DATA)installUi()});
+function installUi(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const b=$('#instB'),h=$('#instH');b.textContent=T('install');b.hidden=!!standalone||!(deferred||ios);h.hidden=true;
+ b.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;b.hidden=true}else if(ios){h.textContent=T('install_ios');h.hidden=false}}}
+
+boot();
+if('serviceWorker' in navigator&&window.self===window.top)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>

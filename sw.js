@@ -1,4 +1,4 @@
-const C='sajilha-v6';const F=['./','index.html','texts.js?v=6','wordmark-light.png','wordmark-dark.png','manifest.webmanifest','favicon.png','logo.png','logo-mark.png','icon-192.png'];
+const C='sajilha-v7';const F=['./','index.html','texts.js?v=7','wordmark-light.png','wordmark-dark.png','manifest.webmanifest','favicon.png','logo.png','logo-mark.png','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{if(new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request)))});
