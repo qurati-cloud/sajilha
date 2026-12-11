@@ -34,7 +34,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .awning{height:30px;background:repeating-linear-gradient(90deg,var(--saffron) 0 30px,var(--sand) 30px 60px);-webkit-mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat;mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="texts.js?v=9"></script>
+<script src="texts.js?v=10"></script>
 </head>
 <body>
 
@@ -281,7 +281,7 @@ function lateList(){const days=+(D.lateDays||30),lim=Date.now()-days*86400000;
 function lateSheet(){const l=lateList();
  openSheet(`${head(T('late_title'))}<p style="color:var(--mute);font-size:15px;margin:0 0 8px">${esc(T('late_hint',{أيام:+(D.lateDays||30)}))}</p>
  ${l.map(c=>{const pays=c.tx.filter(x=>x.k==='pay');const lp=pays.length?Math.max(...pays.map(x=>x.t)):0;const w=waLink(c);
-  return`<div class="lst"><span><b>${esc(c.name)}</b> <span class="num${lc()} debt">${fmt(bal(c))}</span><br><small style="color:var(--mute)">${esc(lp?T('late_last',{المدة:ago(lp)}):T('late_never'))}</small></span>${w?`<a class="wa" style="height:42px;padding:0 14px" data-sent href="${esc(w)}" target="_blank" rel="noopener">واتساب</a>`:''}</div>`}).join('')||`<p class="empty">${esc(T('late_none'))}</p>`}`);
+  return`<div class="lst"><span><b>${esc(c.name)}</b> <span class="num${lc()} debt">${fmt(bal(c))}</span><br><small style="color:var(--mute)">${esc(lp?T('late_last',{المدة:ago(lp)}):T('late_never'))}</small></span>${w?`<a class="wa" style="height:42px;padding:0 14px" data-sent href="${esc(w)}" target="_blank" rel="noopener">${esc(T('late_wa'))}</a>`:''}</div>`}).join('')||`<p class="empty">${esc(T('late_none'))}</p>`}`);
  sheet.onclick=e=>{const a=e.target.closest('[data-sent]');if(a)setTimeout(()=>{a.textContent=T('late_sent');a.style.background='var(--rule)';a.style.color='var(--ink)'},300)}}
 // ---- day summary ----
 function daySheet(off){const d0=new Date();d0.setHours(0,0,0,0);const from=d0.getTime()-off*86400000,to=from+86400000;let tk=0,pd=0,n=0;const rows=[];
