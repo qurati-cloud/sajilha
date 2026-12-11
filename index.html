@@ -423,9 +423,9 @@ if(k&&k.length>=20&&k!==KEYV){rpc('sajilha_load',{p_key:k}).then(r=>{if(!r||!r.d
 
 syncRate();save(true);
 const adsLink=()=>{const n=String(T('ads_number')).replace(/\D/g,'');$('#adsL').href=`https://wa.me/${n}?text=${encodeURIComponent(T('ads_msg'))}`};
-let deferred=null;addEventListener('appinstalled',()=>{try{localStorage.setItem('sj.inst.app','1')}catch(e){}const x=document.getElementById('instB');if(x)x.hidden=true});addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;installUi()});
+let deferred=null;addEventListener('appinstalled',()=>{try{localStorage.setItem('sj.inst.app','1')}catch(e){}const x=document.getElementById('instB');if(x)x.hidden=true});addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;try{localStorage.removeItem('sj.inst.app')}catch(_){}installUi()});
 function installUi(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let was=false;try{if(st)localStorage.setItem('sj.inst.app','1');was=localStorage.getItem('sj.inst.app')==='1'}catch(e){}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- const b=$('#instB');b.textContent='📲 '+T('install');b.hidden=was||!!st||!(deferred||ios);
+ const b=$('#instB');b.textContent='📲 '+T('install');b.hidden=!!st||!(deferred||(ios&&!was));
  b.onclick=async()=>{if(deferred){deferred.prompt();const ch=await deferred.userChoice.catch(()=>null);if(ch&&ch.outcome==='accepted'){try{localStorage.setItem('sj.inst.app','1')}catch(e){}}deferred=null;b.hidden=true}else if(ios){$('#instH').textContent=T('install_ios');$('#instH').hidden=false}}}
 adsLink();installUi();
 render();

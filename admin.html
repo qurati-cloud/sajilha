@@ -324,9 +324,9 @@ function viewSettings(){const s=S();
   try{await rpc('sj_settings_save',{p_token:TOK,p:{templates:t}});await reload();$('#tmsg').className='okm';$('#tmsg').textContent='انحفظت ✓'}catch(err){$('#tmsg').className='err';$('#tmsg').textContent='ما انحفظت'}}}
 
 // ---- install on phone / computer ----
-let deferred=null;addEventListener('appinstalled',()=>{try{localStorage.setItem('sj.inst.team','1')}catch(e){}const x=document.getElementById('instB');if(x)x.hidden=true});addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(DATA)installUi()});
+let deferred=null;addEventListener('appinstalled',()=>{try{localStorage.setItem('sj.inst.team','1')}catch(e){}const x=document.getElementById('instB');if(x)x.hidden=true});addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;try{localStorage.removeItem('sj.inst.team')}catch(_){}if(DATA)installUi()});
 function installUi(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let was=false;try{if(standalone)localStorage.setItem('sj.inst.team','1');was=localStorage.getItem('sj.inst.team')==='1'}catch(e){}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- const b=$('#instB'),h=$('#instH');b.textContent=T('install');b.hidden=was||!!standalone||!(deferred||ios);h.hidden=true;
+ const b=$('#instB'),h=$('#instH');b.textContent=T('install');b.hidden=!!standalone||!(deferred||(ios&&!was));h.hidden=true;
  b.onclick=async()=>{if(deferred){deferred.prompt();const ch=await deferred.userChoice.catch(()=>null);if(ch&&ch.outcome==='accepted'){try{localStorage.setItem('sj.inst.team','1')}catch(e){}}deferred=null;b.hidden=true}else if(ios){h.textContent=T('install_ios');h.hidden=false}}}
 
 boot();
