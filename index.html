@@ -33,7 +33,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .awning{height:30px;background:repeating-linear-gradient(90deg,var(--saffron) 0 30px,var(--sand) 30px 60px);-webkit-mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat;mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="texts.js"></script>
+<script src="texts.js?v=6"></script>
 </head>
 <body>
 
@@ -42,14 +42,14 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 #ob{position:fixed;inset:0;z-index:80;background:var(--bg);overflow:auto;display:none}
 #ob.on{display:block}
 #ob .wrap{max-width:440px;margin:auto;padding:22px max(6vw,18px) 40px}
-#ob .lg{width:220px;height:220px;display:block;margin:0 auto -6px;mix-blend-mode:multiply;border-radius:24px}@media (prefers-color-scheme:dark){#ob .lg{mix-blend-mode:normal}}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ob .lock{display:flex;justify-content:center;align-items:center;gap:14px;margin:18px 0 10px}#ob .lock img{mix-blend-mode:multiply;width:auto}@media (prefers-color-scheme:dark){#ob .lock{background:#fff;border-radius:20px;padding:12px}}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #ob h1{text-align:center;margin:0;font-size:32px;line-height:1.1;color:var(--cedar2)}
 #ob p.s{text-align:center;color:var(--mute);margin:6px 0 16px}
 </style>
 <section id="ob" aria-label="أول مرة">
  <div class="awning"></div>
  <div class="wrap">
-  <img class="lg" src="logo.png" alt="" width="220" height="220">
+  <div class="lock"><img src="logo-mark.png" alt="" width="96" height="96"><img src="wordmark-dark.png" alt="" height="84"></div>
   <h1 data-t="app_name" class="vh"></h1>
   <p class="s" data-t="app_tag"></p>
   <form id="obf">
@@ -65,8 +65,8 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 <style>
 .front{background:var(--cedar);color:#f7f1e3;padding:10px max(5vw,16px) 22px}
 .top{display:flex;align-items:center;gap:10px;max-width:720px;margin:auto}
-.top>img{width:46px;height:46px;flex:none;background:#fff;border-radius:12px;padding:3px;object-fit:contain}
-.top h1{flex:1;margin:0;font-size:19px;line-height:1.25}
+.top>#logoB{width:54px;height:54px;flex:none;background:#fff;border-radius:14px;padding:3px;object-fit:contain}.top>.wm{height:46px;width:auto;flex:none}
+.top h1{flex:1;margin:0;font-size:19px;line-height:1.25;text-align:left}.top h1 small:empty{display:none}
 .top h1 small{display:block;font-weight:400;opacity:.75;font-size:14px}
 .iconb{width:48px;height:48px;border-radius:13px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;flex:none}
 .iconb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -82,8 +82,9 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 <div class="awning" id="awn"></div>
 <header class="front" id="hdr">
  <div class="top">
-  <img id="logoB" src="logo-mark.png" alt="" width="46" height="46">
-  <h1><span id="shopName"></span><small data-t="app_name"></small></h1>
+  <img id="logoB" src="logo-mark.png" alt="" width="54" height="54">
+  <img class="wm" src="wordmark-light.png" alt="سجّلها عالدفتر" height="46">
+  <h1><span id="shopName"></span><small id="subName"></small></h1>
   <button class="iconb" id="setB" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
  </div>
  <div class="sum">
@@ -137,17 +138,18 @@ summary{padding:14px 2px;font-weight:500;cursor:pointer;color:var(--mute)}
 .chipr{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.chipr button{height:42px;padding:0 14px;border-radius:21px;border:1.5px solid var(--rule);background:none;font-size:15px}.chipr button.on{background:var(--cedar);color:#fff;border-color:var(--cedar)}
 .rep{background:#fff;color:#1f2a24;border:1px solid var(--rule);border-radius:14px;padding:14px;font-size:14px;line-height:1.45}
 .rep .rh{display:flex;align-items:center;gap:10px;border-bottom:3px solid #24473b;padding-bottom:10px;margin-bottom:10px}
-.rep .rh img{width:48px;height:48px;object-fit:contain}.rep .rh div{flex:1}.rep .rh b{display:block;font-size:17px}.rep .rh small{color:#6c6a5f}
+.rep .rh img{width:52px;height:52px;object-fit:contain}.rep .rh img.rw{width:auto;height:44px}.rep .rh div{flex:1}.rep .rh b{display:block;font-size:17px}.rep .rh small{color:#6c6a5f}
 .rep .rt{text-align:end;font-weight:700;color:#24473b;font-size:17px}.rep .rt small{display:block;font-weight:400;color:#6c6a5f;font-size:13px}
 .rep .rc{margin-bottom:8px}.rep .sc{overflow-x:auto}
 .rep table{width:100%;border-collapse:collapse}
 .rep th{background:#f1e8d4;color:#24473b;font-weight:700;padding:7px 6px;text-align:start;font-size:13px}
-.rep td{padding:7px 5px;border-bottom:1px solid #eee6d6;vertical-align:top}.rep td:first-child{white-space:nowrap;direction:ltr;text-align:end}@media(max-width:480px){.rep{font-size:13px;padding:10px}.rep th{font-size:12px;padding:6px 4px}.rep td{padding:6px 4px}}
+.rep td{padding:7px 5px;border-bottom:1px solid #eee6d6;vertical-align:top}.rep td:first-child{white-space:nowrap;direction:ltr;text-align:end}#rv .rep th,#pdfbox .rep th{font-size:17px}#rv .rep .rh b,#pdfbox .rep .rh b{font-size:22px}#rv .rep .rf,#pdfbox .rep .rf{font-size:15px}
 .rep td.n,.rep th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rep tr.op td{color:#6c6a5f;font-style:italic}.rep tfoot td{font-weight:700;border-top:2px solid #24473b;border-bottom:0}
 .rep .tk{color:#b5533a}.rep .pd{color:#4b7a58}
 .rep .rs{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f5f1e8;display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:16px}
 .rep .rf{margin-top:10px;color:#6c6a5f;font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#rv{position:relative;overflow:hidden}#rv .a4{width:794px;transform-origin:top right;position:absolute;top:0;right:0}#rv .rep,#pdfbox .rep{border:0;border-radius:0;padding:30px 34px;font-size:19px;box-shadow:0 2px 12px rgba(0,0,0,.12)}#rv .sc,#pdfbox .sc{overflow:visible}
 #pdfbox{position:fixed;left:-10000px;top:0;width:794px}#pdfbox .rep{border:0;border-radius:0;padding:36px 40px;font-size:15px}#pdfbox .sc{overflow:visible}
 .toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#1f2a24;color:#fff;padding:10px 12px 10px 16px;border-radius:14px;display:none;align-items:center;gap:12px;z-index:60;max-width:92vw}
 .toast.on{display:flex}.toast button{border:0;background:var(--saffron);color:#1f2a24;border-radius:10px;height:40px;padding:0 14px;font-weight:700}
@@ -318,7 +320,7 @@ function reportHtml(c,from,to,label){
  let run=open,sT=0,sP=0;const rows=tx.filter(x=>x.t>=from&&x.t<=to).map(x=>{const v=val(x);if(x.k==='take'){run+=v;sT+=v}else{run-=v;sP+=v}run=rnd2(run,D.base);
   return`<tr><td>${new Date(x.t).toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'2-digit'})}</td><td>${esc(T(x.k==='take'?'took':'paid'))}${x.oc?' '+esc(orig(x)):''}${x.n?' · '+esc(x.n):''}</td><td class="n tk">${x.k==='take'?fmt(v):''}</td><td class="n pd">${x.k==='pay'?fmt(v):''}</td><td class="n">${fmt(run)}</td></tr>`}).join('');
  const end=run;const endTxt=end>0?`<span>${esc(T('rp_remaining'))}</span><span class="tk">${fmt(end)}</span>`:end<0?`<span>${esc(T('rp_credit'))}</span><span class="pd">${fmt(-end)}</span>`:`<span>${esc(T('rp_clear'))}</span><span></span>`;
- return`<div class="rep"><div class="rh"><img src="logo-mark.png" alt=""><div><b>${esc(D.shop)}</b>${D.phone?`<small class="num">${esc(D.phone)}</small>`:''}</div><div class="rt">${esc(T('rp_title'))}<small>${esc(label)}</small></div></div>
+ return`<div class="rep"><div class="rh"><img src="logo-mark.png" alt=""><img class="rw" src="wordmark-dark.png" alt=""><div><b>${esc(D.shop)}</b>${D.phone?`<small class="num">${esc(D.phone)}</small>`:''}</div><div class="rt">${esc(T('rp_title'))}<small>${esc(label)}</small></div></div>
  <div class="rc">${esc(T('rp_customer'))}: <b>${esc(c.name)}</b>${c.phone?` · <span class="num">${esc(c.phone)}</span>`:''}</div>
  <div class="sc"><table><thead><tr><th>${esc(T('rp_date'))}</th><th>${esc(T('rp_desc'))}</th><th class="n">${esc(T('rp_take'))}</th><th class="n">${esc(T('rp_pay'))}</th><th class="n">${esc(T('rp_bal'))}</th></tr></thead>
  <tbody>${open?`<tr class="op"><td></td><td>${esc(T('rp_open'))}</td><td></td><td></td><td class="n">${fmt(open)}</td></tr>`:''}${rows||`<tr><td colspan="5" style="text-align:center;color:#6c6a5f;padding:16px">${esc(T('rp_none'))}</td></tr>`}</tbody>
@@ -337,6 +339,8 @@ async function makePdf(html){
   if(!first)pdf.addPage();pdf.addImage(pc.toDataURL('image/jpeg',0.92),'JPEG',0,0,W,h*W/cv.width);first=false;y+=h}
  box.innerHTML='';return pdf.output('blob');
 }
+function fitA4(){const rv=$('#rv');if(!rv)return;const a=rv.querySelector('.a4');if(!a)return;const k=Math.min(1,rv.clientWidth/794);a.style.transform=`scale(${k})`;rv.style.height=Math.ceil(a.offsetHeight*k)+'px'}
+addEventListener('resize',fitA4);
 function stmtSheet(c){
  const now=mKey(Date.now()),firstM=c.tx.length?mKey(Math.min(...c.tx.map(x=>x.t))):now;
  let from=firstM,to=now,preset='all',blob=null,job=0;
@@ -349,7 +353,7 @@ function stmtSheet(c){
  <button class="btn" data-share style="background:#25845a">${esc(T('rp_share'))}</button><div class="gap"></div>
  <button class="btn ghost" data-pdf>${esc(T('rp_pdf'))}</button><p id="rpst" style="color:var(--mute);font-size:14px;text-align:center;min-height:20px;margin:8px 0 0"></p>`);
  const draw=()=>{if(from>to)[from,to]=[to,from];$('#mf').value=from;$('#mt').value=to;const f=preset==='all'?0:mStart(from),e=preset==='all'?Infinity:mEnd(to);
-  const h=reportHtml(c,f,e,label());$('#rv').innerHTML=h;blob=null;const my=++job;$('#rpst').textContent=T('rp_preparing');
+  const h=reportHtml(c,f,e,label());$('#rv').innerHTML=`<div class="a4">${h}</div>`;fitA4();blob=null;const my=++job;$('#rpst').textContent=T('rp_preparing');
   // build the PDF ahead of time so sharing happens right on the tap
   makePdf(h).then(b=>{if(my===job){blob=b;$('#rpst').textContent=''}}).catch(()=>{if(my===job)$('#rpst').textContent=T('rp_fail')})};
  const setP=p=>{preset=p;sheet.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
@@ -423,7 +427,7 @@ function statementMode(tok){
  const draw=r=>{
   if(!r||!r.data){m.innerHTML=`<div class="list"><div class="empty">${esc(T('st_bad'))}</div></div>`;$('#shopName').textContent=T('app_name');return}
   const d=r.data;document.title=T('st_title',{المحل:d.shop});
-  $('#shopName').textContent=d.shop;$('.top small').textContent=T('st_name',{الاسم:d.name});
+  $('#shopName').textContent=d.shop;$('#subName').textContent=T('st_name',{الاسم:d.name});
   const base=d.base||'USD',f=n=>base==='USD'?fU(n):fL(n),l=base==='LBP'?' l':'';
   let owe=[];if(d.base){if(d.b>0)owe=[f(d.b)]}else owe=[d.u>0?fU(d.u):'',d.l>0?fL(d.l):''].filter(Boolean);
   $('#sumL').textContent=T(owe.length?'st_owes':'st_your');$('#tAll').textContent=owe.length?owe[0]:T('st_clear');$('#tAll').className='num'+l;
