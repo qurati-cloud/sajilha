@@ -33,6 +33,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .debt{color:var(--debt)}.paid{color:var(--paid)}.zero{color:var(--mute)}
 .awning{height:30px;background:repeating-linear-gradient(90deg,var(--saffron) 0 30px,var(--sand) 30px 60px);-webkit-mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat;mask:radial-gradient(15px at 15px 15px,#000 97%,#0000) 0 0/30px 30px repeat-x,linear-gradient(#000 0 0) 0 0/100% 15px no-repeat}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
 </style>
 <script src="texts.js?v=12"></script>
 </head>
@@ -752,11 +753,14 @@ let taps=0,tapT;$('#logoB').addEventListener('click',()=>{taps++;clearTimeout(ta
 
 if(SP.get('k')||SP.get('r'))history.replaceState(null,'',location.pathname);
 const adsLink=()=>{const n=String(T('ads_number')).replace(/\D/g,'');$('#adsL').href=`https://wa.me/${n}?text=${encodeURIComponent(T('ads_msg'))}`};
-let deferred=null;addEventListener('appinstalled',()=>{try{localStorage.setItem('sj.inst.app','1')}catch(e){}const x=document.getElementById('instB');if(x)x.hidden=true});addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;try{localStorage.removeItem('sj.inst.app')}catch(_){}installUi()});
-function installUi(){const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;let was=false;try{if(st)localStorage.setItem('sj.inst.app','1');was=localStorage.getItem('sj.inst.app')==='1'}catch(e){}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- const b=$('#instB');b.textContent='📲 '+T('install');b.hidden=!!st||!(deferred||(ios&&!was));
+const inApp=()=>['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(m=>matchMedia(`(display-mode: ${m})`).matches)||!!navigator.standalone;
+// Chrome on computers and Android can tell us if this app is already installed
+let HAVE=false;const checkHave=()=>navigator.getInstalledRelatedApps?navigator.getInstalledRelatedApps().then(l=>{HAVE=(l||[]).length>0;return HAVE}).catch(()=>false):Promise.resolve(false);
+let deferred=null;addEventListener('appinstalled',()=>{try{localStorage.setItem('sj.inst.app','1')}catch(e){}const x=document.getElementById('instB');if(x)x.hidden=true});addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;checkHave().then(h=>{if(!h){try{localStorage.removeItem('sj.inst.app')}catch(_){}}installUi()})});
+function installUi(){const st=inApp();let was=false;try{if(st)localStorage.setItem('sj.inst.app','1');was=localStorage.getItem('sj.inst.app')==='1'}catch(e){}const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const b=$('#instB');b.textContent='📲 '+T('install');b.hidden=!!st||HAVE||!(deferred||(ios&&!was));
  b.onclick=async()=>{if(deferred){deferred.prompt();const ch=await deferred.userChoice.catch(()=>null);if(ch&&ch.outcome==='accepted'){try{localStorage.setItem('sj.inst.app','1')}catch(e){}}deferred=null;b.hidden=true}else if(ios){$('#instH').textContent=T('install_ios');$('#instH').hidden=false}}}
-adsLink();installUi();
+adsLink();installUi();checkHave().then(h=>{if(h)installUi()});
 render();
 if(!AUTH)onboard();
 pull();
