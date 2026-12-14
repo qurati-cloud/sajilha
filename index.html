@@ -279,17 +279,25 @@ const orig=x=>x.oc?(x.oc==='USD'?fU(x.oa):fL(x.oa)):'';
 const amt=x=>fmt(x.a)+(x.oc?` (${orig(x)})`:'');
 const stData=c=>({shop:D.shop,name:c.name,base:D.base,b:bal(c),tx:c.tx.slice().sort((a,b)=>b.t-a.t).slice(0,300)});
 
-async function push(){if(!D.setup||!AUTH)return;
- try{const cur=await rpc('sajilha_load',{p_key:KEYV});
-  // another phone saved in the meantime: merge its changes in before saving
-  if(cur&&cur.data&&Array.isArray(cur.data.customers)&&cur.updated_at!==D.srv&&Date.parse(cur.updated_at)>Date.parse(D.srv||0)){D=mergeD(D,cur.data);migrate();D.t=Date.now();render()}
-  const at=await rpc('sajilha_save',{p_key:KEYV,p_data:D});D.srv=at;D.syncedAt=Date.now();save(true);
+let pushing=false;
+async function push(){if(!D.setup||!AUTH||pushing)return;pushing=true;
+ try{let at=null;
+  // save only on top of the copy we have; if another phone saved meanwhile, the server says so and we merge first (no full download on every save)
+  for(let i=0;i<4&&!at;i++){try{at=await rpc('sajilha_save',{p_key:KEYV,p_data:D,p_base:D.srv||null})}
+   catch(e){if(!String(e.message).includes('conflict'))throw e;const cur=await rpc('sajilha_load',{p_key:KEYV});
+    if(cur&&cur.data&&Array.isArray(cur.data.customers)){D=mergeD(D,cur.data);migrate();D.t=Date.now();render()}D.srv=cur&&cur.updated_at}}
+  if(!at)throw new Error('busy');D.srv=at;D.syncedAt=Date.now();save(true);
   for(const c of D.customers)if(c.tok&&(c.m||0)>(c.sh||0)){await rpc('sajilha_share',{p_key:KEYV,p_token:c.tok,p_data:stData(c)});c.sh=Date.now()}
-  save(true);setSync('ok')}catch(e){authErr(e)}}
+  save(true);setSync('ok')}catch(e){authErr(e)}finally{pushing=false;if((D.t||0)>(D.syncedAt||0))setTimeout(push,1500)}}
 function authErr(e){const k=errOf(e);if(k==='sublocked'){setSub({...(SUB||{}),state:'locked'});setSync('off')}else if(k==='blocked')logout(T('lg_blocked'));else if(k==='notallowed')logout();else setSync('off')}
 const setRegion=r=>{REGION=r||'';try{localStorage.setItem('sajilha.region',REGION)}catch(e){}};
-async function pull(){if(!AUTH)return;try{const r=await rpc('sajilha_load',{p_key:KEYV});if(r&&r.sub)setSub(r.sub);if(r)setRegion(r.region);const dirty=(D.t||0)>(D.syncedAt||0);
-  if(r&&r.data&&Array.isArray(r.data.customers)){const remoteNew=r.updated_at!==D.srv&&Date.parse(r.updated_at)>Date.parse(D.srv||0);
+async function pull(){if(!AUTH)return;try{
+  // first a tiny check; the whole ledger comes down only when another phone changed it
+  const hd=await rpc('sajilha_head',{p_key:KEYV});if(hd&&hd.sub)setSub(hd.sub);if(hd)setRegion(hd.region);const dirty=(D.t||0)>(D.syncedAt||0);
+  const changed=hd&&hd.updated_at&&hd.updated_at!==D.srv&&Date.parse(hd.updated_at)>Date.parse(D.srv||0);
+  const r=changed?await rpc('sajilha_load',{p_key:KEYV}):null;
+  if(!changed&&hd&&hd.updated_at){if(dirty)push();else setSync('ok')}
+  else if(r&&r.data&&Array.isArray(r.data.customers)){const remoteNew=true;
    if(remoteNew&&!dirty){D=r.data;migrate();syncRate();D.srv=r.updated_at;D.syncedAt=Date.now();save(true);render();setSync('ok')}
    else if(remoteNew){D=mergeD(D,r.data);migrate();syncRate();D.srv=r.updated_at;save();render()}else if(dirty)push();else setSync('ok')}
   else if(D.setup)push();await bkPull()}catch(e){authErr(e)}}
@@ -355,7 +363,7 @@ if(!AUTH&&D.setup&&D.srv){AUTH=true;try{localStorage.setItem('sajilha.auth','1')
 const joinLink=()=>{const n=String(T('join_number')).replace(/\D/g,'');$('#joinL').href=`https://wa.me/${n}?text=${encodeURIComponent(T('join_msg'))}`};
 const errOf=e=>{const m=String(e&&e.message||'');return m.includes('sub_locked')?'sublocked':m.includes('blocked')?'blocked':m.includes('nokey')?'nokey':m.includes('not allowed')?'notallowed':m.includes('denied')?'denied':m.includes('short')?'short':'offline'};
 function onboard(msg){AUTH=false;$('#ob').classList.add('on');$('#obf').hidden=false;$('#npf').hidden=true;$('#obe').textContent=msg||'';joinLink();setTimeout(()=>$('#obn').focus(),100)}
-function logout(msg){try{['sajilha.auth','sajilha.key','sajilha.role','sajilha.staff','sajilha.sub',KEY,'sajilha.books'].forEach(k=>localStorage.removeItem(k))}catch(e){}ROLE='owner';STAFF='';SUB=null;subUi();
+function logout(msg){try{['sajilha.auth','sajilha.key','sajilha.role','sajilha.staff','sajilha.sub',KEY,'sajilha.books','sajilha.brand','sajilha.offers'].forEach(k=>localStorage.removeItem(k))}catch(e){}ROLE='owner';STAFF='';SUB=null;subUi();
  KEYV=rnd(24);D={shop:'',rate:89500,customers:[],sups:[],base:'USD',v2:true};BK={};APP='home';stack=[];sheet.classList.remove('on');scrim.classList.remove('on');render();onboard(msg)}
 async function enter(){const r=await rpc('sajilha_load',{p_key:KEYV});if(!r||!r.data)throw new Error('denied');setSub(r.sub);setRegion(r.region);
  D=r.data;migrate();D.setup=true;D.srv=r.updated_at;D.syncedAt=Date.now();syncRate();save(true);
@@ -782,6 +790,10 @@ function repSheet(){BKREDRAW=null;const now=new Date(),Y=now.getFullYear(),M=now
 
 // ---- عروضات اليوم: the shop owner writes offers, the app lays them out on a ready design, PDF or picture out ----
 const OFK='sajilha.offers';
+// the logo stays on this phone (not in the shared ledger), so it does not weigh on every sync
+const BRK='sajilha.brand';let BRAND={};try{BRAND=JSON.parse(localStorage.getItem(BRK)||'{}')||{}}catch(e){}
+const brandSave=()=>{try{localStorage.setItem(BRK,JSON.stringify(BRAND))}catch(e){toast(T('of_full'))}};
+if(D.brand){if(!BRAND.logo)BRAND=D.brand;delete D.brand;brandSave();save()}
 let OF=null;try{OF=JSON.parse(localStorage.getItem(OFK)||'null')}catch(e){}
 OF=Object.assign({kind:'day',title:'',from:'',to:'',tpl:'souq',cur:'',disc:true,addr:'',items:[]},OF||{});
 const ofKeep=()=>{try{localStorage.setItem(OFK,JSON.stringify(OF))}catch(e){toast(T('of_full'))}};
@@ -829,7 +841,7 @@ const OF_TPL={
  navy:{bg:'#14213d',hd:'#0e1830',hdTx:'#fff',acc:'#fca311',card:'#1f2f56',cardTx:'#ffffff',price:'#fca311',priceTx:'#14213d',old:'#a9b4cc',badge:'#fca311',line:'#2c3e6b'}};
 const OF_W=1080,OF_H=1528;
 function ofHtml(){const t=OF_TPL[OF.tpl]||OF_TPL.souq,its=OF.items.filter(i=>i.name||ofNum(i.after));const n=Math.max(1,its.length);
- const logo=D.brand&&D.brand.mode==='logo'&&D.brand.logo&&(D.brand.useCut&&D.brand.cut?D.brand.cut:D.brand.logo);const title=OF.kind==='custom'?(OF.title||T('of_k_custom')):T('of_k_'+OF.kind);
+ const logo=BRAND.mode==='logo'&&BRAND.logo&&(BRAND.useCut&&BRAND.cut?BRAND.cut:BRAND.logo);const title=OF.kind==='custom'?(OF.title||T('of_k_custom')):T('of_k_'+OF.kind);
  const f=OF.from||ymd(Date.now()),to=OF.to||f;const dates=f===to?T('of_on',{اليوم:ofLatn(pYmd(f))}):T('of_range',{من:ofLatn(pYmd(f)),لـ:ofLatn(pYmd(to))});
  const HH=t.list?330:360,FH=96,pad=44,gap=22;const bodyH=OF_H-HH-FH-pad;
  const [cols,rows]=t.list?[1,n]:n<=1?[1,1]:n<=3?[1,n]:n<=4?[2,2]:n<=6?[2,3]:n<=9?[3,3]:n<=12?[3,4]:[4,4];
@@ -857,7 +869,7 @@ async function ofRender(){await loadLibs();let box=document.getElementById('ofbo
 const ofName=ext=>((OF.kind==='custom'?OF.title||T('of_k_custom'):T('of_k_'+OF.kind))+' '+(D.shop||'')+' '+(OF.from||ymd(Date.now()))).replace(/[\\/:*?"<>|#&']/g,'').replace(/\s+/g,' ').trim()+ext;
 
 function offersSheet(){BKREDRAW=null;if(!OF.cur)OF.cur=D.base;if(!OF.from){OF.from=ymd(Date.now());OF.to=OF.from}
- const brand=D.brand||{};const kinds=['day','week','custom'];
+ const brand=BRAND;const kinds=['day','week','custom'];
  const itemRow=(it,i)=>`<div class="ofr" data-i="${i}"><button type="button" class="ofph" data-ph="${i}" aria-label="${esc(T('of_photo'))}">${it.ph?`<img src="${esc(it.useCut&&it.cut?it.cut:it.ph)}" alt="">`:'📷'}</button>
   <div class="ofrf"><input class="in" data-f="name" value="${esc(it.name)}" placeholder="${esc(T('of_name'))}" aria-label="${esc(T('of_name'))}">
   <div class="two"><input class="in" data-f="after" inputmode="decimal" value="${esc(it.after)}" placeholder="${esc(T('of_after'))}" aria-label="${esc(T('of_after'))}"><input class="in" data-f="before" inputmode="decimal" value="${esc(it.before)}" placeholder="${esc(T('of_before'))}" aria-label="${esc(T('of_before'))}"></div>
@@ -892,7 +904,7 @@ function offersSheet(){BKREDRAW=null;if(!OF.cur)OF.cur=D.base;if(!OF.from){OF.fr
   if(e.target.id==='ofT'){OF.title=e.target.value;prev()}else if(e.target.id==='ofA'){OF.addr=e.target.value;prev()}};
  sheet.onchange=async e=>{const id=e.target.id;
   if(id==='ofF'||id==='ofTo'){OF.from=$('#ofF').value||ymd(Date.now());OF.to=$('#ofTo').value||OF.from;if(OF.to<OF.from)[OF.from,OF.to]=[OF.to,OF.from];prev()}
-  else if((id==='ofCam'||id==='ofGal')&&e.target.files[0]&&pickFor==='logo'){try{D.brand={logo:await ofShrink(e.target.files[0],420,'image/png'),mode:'logo',cut:'',useCut:false};save();offersSheet()}catch(err){st(T('of_img_fail'))}e.target.value=''}
+  else if((id==='ofCam'||id==='ofGal')&&e.target.files[0]&&pickFor==='logo'){try{BRAND={logo:await ofShrink(e.target.files[0],420,'image/png'),mode:'logo',cut:'',useCut:false};brandSave();offersSheet()}catch(err){st(T('of_img_fail'))}e.target.value=''}
   else if((id==='ofCam'||id==='ofGal')&&e.target.files[0]&&pickFor!==null){const i=+pickFor;st(T('of_working'));try{OF.items[i].ph=await ofShrink(e.target.files[0],900,'image/jpeg');OF.items[i].cut='';OF.items[i].useCut=false;st('');list()}catch(err){st(T('of_img_fail'))}e.target.value=''}
 };
  const out=async(how)=>{const its=OF.items.filter(i=>i.name||ofNum(i.after));if(!its.length){st(T('of_need'));return}st(T('rp_preparing'));
@@ -907,10 +919,10 @@ function offersSheet(){BKREDRAW=null;if(!OF.cur)OF.cur=D.base;if(!OF.from){OF.fr
   if(d.kind){OF.kind=d.kind;sheet.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('on',x===b));$('#ofT').hidden=OF.kind!=='custom';
    const t=ymd(Date.now());OF.from=t;OF.to=OF.kind==='week'?ymd(day0(-6)):t;$('#ofF').value=OF.from;$('#ofTo').value=OF.to;prev()}
   else if(d.pick!==undefined){$('#ofPick').hidden=true;if(d.pick)$('#'+d.pick).click()}
-  else if(d.bm){if(d.bm==='logo'&&!(D.brand&&D.brand.logo)){pick('logo');return}D.brand=Object.assign(D.brand||{},{mode:d.bm});save();offersSheet()}
+  else if(d.bm){if(d.bm==='logo'&&!BRAND.logo){pick('logo');return}BRAND.mode=d.bm;brandSave();offersSheet()}
   else if(d.newlogo!==undefined)pick('logo');
-  else if(d.lcut!==undefined){const br=D.brand;if(br.useCut){br.useCut=false;save();offersSheet();return}if(br.cut){br.useCut=true;save();offersSheet();return}
-   b.disabled=true;b.textContent=T('of_cutting');try{br.cut=await ofCut(br.logo);br.useCut=true;save();offersSheet()}catch(err){b.disabled=false;b.textContent=T('of_cut');st(T('of_cut_fail'))}}
+  else if(d.lcut!==undefined){const br=BRAND;if(br.useCut){br.useCut=false;brandSave();offersSheet();return}if(br.cut){br.useCut=true;brandSave();offersSheet();return}
+   b.disabled=true;b.textContent=T('of_cutting');try{br.cut=await ofCut(br.logo);br.useCut=true;brandSave();offersSheet()}catch(err){b.disabled=false;b.textContent=T('of_cut');st(T('of_cut_fail'))}}
   else if(d.parse!==undefined){const n=ofParse($('#ofW').value);if(!n.length){$('#ofW').focus();return}OF.items=OF.items.filter(i=>i.name||i.after||i.ph).concat(n.map(x=>({...x,ph:'',cut:'',useCut:false}))).slice(0,16);$('#ofW').value='';
    sheet.querySelectorAll('[data-oc]').forEach(x=>x.classList.toggle('on',x.dataset.oc===OF.cur));list();toast(T('of_parsed',{عدد:n.length}))}
   else if(d.oc){OF.cur=d.oc;sheet.querySelectorAll('[data-oc]').forEach(x=>x.classList.toggle('on',x===b));prev()}
