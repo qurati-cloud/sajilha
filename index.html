@@ -35,8 +35,29 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 .setp{display:flex;align-items:center;gap:7px;height:46px;padding:0 13px;border-radius:13px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:700;font-size:15px;flex:none}.setp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ln{display:grid;grid-template-columns:1fr 104px 34px;gap:6px;margin-bottom:6px}.ln .in{height:48px;font-size:17px;padding:0 12px}.lnp{direction:ltr;text-align:right}.lnx{border:0;background:none;color:var(--mute);font-size:17px;padding:0}
+.addl{border:1.5px dashed var(--rule);background:none;border-radius:12px;height:42px;width:100%;color:var(--cedar);font:inherit;font-weight:700;margin:0 0 6px}
+.tile.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px}.tile.wide i{margin:0}.tile.wide .tw{display:flex;flex-direction:column;font-weight:400;font-size:inherit}.tile.wide .tw b{font-size:19px}.tile.wide .tw small{font-size:14px}
+.ofr{display:grid;grid-template-columns:72px 1fr 30px;gap:8px;padding:10px 0;border-bottom:1px solid var(--rule)}.ofph{width:72px;height:72px;border-radius:14px;border:1.5px dashed var(--rule);background:var(--bg);font-size:26px;overflow:hidden;padding:0}.ofph img{width:100%;height:100%;object-fit:contain}
+.ofrf .in{height:46px;margin-bottom:6px;font-size:16px}.ofrf .two{gap:6px}[data-f="after"],[data-f="before"]{direction:ltr;text-align:right}
+.ofcut{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ofcut button{height:34px;border-radius:17px;border:1.5px solid var(--rule);background:none;font:inherit;font-size:13px;padding:0 10px;color:inherit}.ofcut button.on{background:var(--paid);color:#fff;border-color:var(--paid)}.ofcut small{color:var(--paid);font-weight:700}
+.ofpv{width:100%;overflow:hidden;border-radius:12px;border:1px solid var(--rule);margin:8px 0 12px;position:relative}#ofbox{position:fixed;left:-20000px;top:0}
+.ofly{position:relative;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;direction:rtl;overflow:hidden;display:flex;flex-direction:column;text-align:center}
+.ofh{position:relative;display:flex;align-items:center;justify-content:center;flex:none}.ofs{position:absolute;top:0;left:0;right:0;height:46px;display:flex}.ofs i{flex:1;height:46px;border-radius:0 0 30px 30px}
+.ofhb{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:34px;width:960px}.ofsn{font-weight:700;line-height:1.2;width:940px;max-height:126px;overflow:hidden}
+.ofti{font-weight:700;font-size:84px;line-height:1.15}.ofd{font-size:34px;opacity:.92}
+.ofg{display:flex;flex-wrap:wrap;flex:1;align-content:flex-start;justify-content:center}
+.ofc{position:relative;background:var(--card);border-radius:30px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 5px 0 var(--line);overflow:hidden;box-sizing:border-box}
+.ofw{flex-direction:row;gap:26px;text-align:start;align-items:stretch}.ofw .oft{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-width:0}
+.ofim{flex:1 1 0;min-height:0;width:100%;display:flex}.ofw .ofim{flex:none}.ofn,.ofp{flex:none}.ofi{width:100%;height:100%;background-repeat:no-repeat;background-position:center}
+.ofn{font-weight:700;line-height:1.22;width:100%;max-height:2.5em;overflow:hidden}.ofw .ofn{max-height:3.7em}
+.ofp{display:flex;flex-direction:column;align-items:center;gap:2px}.ofw .ofp{align-items:flex-start}
+.ofp b{background:var(--price);color:var(--priceTx);border-radius:20px;padding:2px 26px;line-height:1.3;font-weight:700}.ofp s{color:var(--old);text-decoration:line-through}.ofp small{font-size:.55em}
+.ofb{position:absolute;top:14px;left:14px;border-radius:50%;background:var(--badge);color:#fff;display:grid;place-items:center;font-weight:700;transform:rotate(-12deg);z-index:2}
+.ofl{flex-direction:row;width:100%;border-radius:0;box-shadow:none;background:transparent;border-bottom:2px dashed var(--line);padding:0 6px;gap:20px;align-items:center}.ofl .ofn{flex:1;text-align:start}.ofbl{position:static;border-radius:14px;padding:4px 12px;transform:none}
+.off{flex:none;display:flex;align-items:center;justify-content:center;gap:40px;font-size:38px;margin:0 44px}
 </style>
-<script src="texts.js?v=13"></script>
+<script src="texts.js?v=14"></script>
 </head>
 <body class="app">
 
@@ -134,6 +155,7 @@ main{max-width:720px;margin:auto;padding:16px max(4vw,12px) 120px}
   <button class="tile" data-app="sale"><i aria-hidden="true">🛒</i><b data-t="ap_sale"></b><span id="tlS" class="paid"></span><small data-t="ap_today"></small></button>
   <button class="tile" data-app="pay"><i aria-hidden="true">🧾</i><b data-t="ap_pay"></b><span id="tlP"></span><small data-t="ap_today"></small></button>
   <button class="tile" data-app="sup"><i aria-hidden="true">🚚</i><b data-t="ap_sup"></b><span id="tlD" class="debt"></span><small data-t="ap_sup_s"></small></button>
+  <button class="tile wide" data-app="offers"><i aria-hidden="true">🏷️</i><span class="tw"><b data-t="ap_offers"></b><small data-t="ap_offers_s"></small></span></button>
  </div></section>
  <div id="crumb"><button class="x" id="crB" aria-label="الرئيسية">→</button><b data-t="ap_cust"></b></div>
  <input class="in" id="q" data-tp="search_ph" aria-label="بحث" type="search">
@@ -389,34 +411,35 @@ function openCustomer(id,keep){
  if(!c.tok){c.tok=rnd(20);c.m=Date.now();save()}
  const b=bal(c),wa=waLink(c);
  const owe=b>0?`<p class="owe">${esc(T('c_owes'))}<b class="debt"><span class="num${lc()}">${fmt(b)}</span></b>${esc(T('c_eq',{المبلغ:fmtO(b)}))}</p>`:(b<0?`<p class="owe">${esc(T('c_credit'))}<b class="paid"><span class="num${lc()}">${fmt(-b)}</span></b></p>`:`<p class="owe"><b class="zero">${esc(T('c_clear'))}</b></p>`);
+ const LNC=linesUi(()=>cur,()=>pv());
  const h=`<div class="sh">${navBtns()}<h2 id="shT">${esc(c.name)}</h2><button class="x" data-edit aria-label="${esc(T('edit_c'))}">✎</button>${homeBtn()}</div>${owe}
- <form id="ef"><div class="amt"><input class="in" id="ea" inputmode="decimal" placeholder="${esc(T('amount_ph'))}" aria-label="${esc(T('amount_ph'))}" autocomplete="off"><div class="seg" role="group" aria-label="العملة"><button type="button" data-cur="USD" class="${cur==='USD'?'on':''}">$</button><button type="button" data-cur="LBP" class="${cur==='LBP'?'on':''}">ل.ل</button></div></div>
+ <form id="ef">${(D.items||[]).length?`<div class="qi">${D.items.map((it,i)=>`<button type="button" data-qi="${i}">${esc(it.n)} · ${it.c==='USD'?fU(it.p):fL(it.p)}</button>`).join('')}</div>`:''}${LNC.html()}<div class="amt"><input class="in" id="ea" inputmode="decimal" placeholder="${esc(T('amount_ph'))}" aria-label="${esc(T('amount_ph'))}" autocomplete="off"><div class="seg" role="group" aria-label="العملة"><button type="button" data-cur="USD" class="${cur==='USD'?'on':''}">$</button><button type="button" data-cur="LBP" class="${cur==='LBP'?'on':''}">ل.ل</button></div></div>
  <div class="prev" id="pv"></div>
- ${(D.items||[]).length?`<div class="qi">${D.items.map((it,i)=>`<button type="button" data-qi="${i}">${esc(it.n)} · ${it.c==='USD'?fU(it.p):fL(it.p)}</button>`).join('')}</div>`:''}
  <input class="in" id="en" placeholder="${esc(T('note_ph'))}" aria-label="${esc(T('note_ph'))}">
  <div class="gap"></div><div class="two"><button type="submit" class="btn red big" data-k="take">${esc(T('btn_take'))}</button><button type="submit" class="btn green big" data-k="pay">${esc(T('btn_pay'))}</button></div></form>
  <div class="gap"></div>${wa?`<a class="wa" href="${esc(wa)}" target="_blank" rel="noopener">${esc(T('btn_wa'))}</a>`:`<button class="btn ghost" data-edit>${esc(T('btn_addphone'))}</button>`}<div class="gap"></div><button class="btn ghost" data-stmt>${esc(T('st_btn'))}</button>
  <details><summary>${esc(T('tx_title'))} (${c.tx.length})</summary>${c.tx.slice().sort((a,b)=>b.t-a.t).map(x=>`<div class="tx"><div class="w"><b class="num${lc()} ${x.k==='take'?'debt':'paid'}">${x.k==='take'?'+':'−'} ${fmt(x.a)}</b><small>${esc(T(x.k==='take'?'took':'paid'))}${x.oc?' '+esc(orig(x)):''}${x.n?' · '+esc(x.n):''}${x.by?' · '+esc(x.by):''} · ${new Date(x.t).toLocaleString('ar-LB',{dateStyle:'medium',timeStyle:'short'})}</small></div>${isStaff()?'':`<button data-rm="${esc(x.id)}" aria-label="✕">✕</button>`}</div>`).join('')||`<p class="empty" style="padding:12px">${esc(T('no_tx'))}</p>`}</details>
  <details><summary>${esc(T('more'))}</summary><div class="two"><button class="btn ghost" data-link>${esc(T('copy_link'))}</button><button class="btn ghost" data-stmt>${esc(T('st_btn'))}</button></div>${b>0?`<div class="gap"></div><button class="btn ghost" data-settle>${esc(T('settle'))}</button>`:''}</details>`;
  if(keep&&sheet.classList.contains('on')){sheet.onclick=null;sheet.innerHTML=h}else openSheet(h);
- setTimeout(()=>{const f=sheet.querySelector('#ea');f&&matchMedia('(pointer:fine)').matches&&f.focus()},80);
+ setTimeout(()=>{const f=sheet.querySelector('.lnn');f&&matchMedia('(pointer:fine)').matches&&f.focus()},80);
  const toBase=a=>rnd2(conv(a,cur,D.base,R()),D.base);
  const pv=()=>{const a=parseAmt($('#ea').value,cur);
   $('#pv').textContent=a>0?(cur===D.base?`= ${fmt(a)} · ${T('c_eq',{المبلغ:fmtO(a)})}`:T('conv_hint',{المبلغ:fmt(toBase(a))})):(cur==='LBP'?T('lbp_hint'):'')};
- $('#ea').oninput=pv;pv();
+ $('#ea').oninput=pv;LNC.wire();pv();
  let kind='take';sheet.querySelectorAll('[data-k]').forEach(btn=>btn.addEventListener('click',()=>kind=btn.dataset.k));
  sheet.querySelector('#ef').onsubmit=e=>{e.preventDefault();const a=parseAmt($('#ea').value,cur);
   if(!(a>0)){$('#ea').focus();toast(T('t_bad'));return}
   const lim=+(c.limit||D.limit||0),nb=bal(c)+(kind==='take'?toBase(a):0);const sb=sheet.querySelector('[data-k="take"]');
   if(kind==='take'&&lim>0&&nb>lim&&!sb.dataset.ok){sb.dataset.ok=1;$('#pv').textContent=T('limit_warn',{المبلغ:fmt(rnd2(nb,D.base)),السقف:fmt(lim)});$('#pv').style.color='var(--debt)';return}
-  const x={id:uid(),k:kind,a:toBase(a),c:D.base,r:R(),n:$('#en').value.trim(),t:Date.now()};if(cur!==D.base){x.oa=a;x.oc=cur}if(isStaff())x.by=STAFF;
+  const it=LNC.read();const x={id:uid(),k:kind,a:toBase(a),c:D.base,r:R(),n:$('#en').value.trim()||itemsText(it,cur),t:Date.now()};if(it.length)x.items=it;if(cur!==D.base){x.oa=a;x.oc=cur}if(isStaff())x.by=STAFF;
   c.tx.push(x);c.m=Date.now();save();render();openCustomer(c.id,true);
   toast(T(kind==='take'?'t_take':'t_pay',{الاسم:c.name,المبلغ:amt(x)}),()=>{c.tx=c.tx.filter(y=>y.id!==x.id);kill(x.id)})};
  sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.qi!==undefined){const it=D.items[+t.dataset.qi];if(it.c!==cur){cur=it.c;sheet.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x.dataset.cur===cur))}
-   const v=parseAmt($('#ea').value,cur);$('#ea').value=rnd2((v>0?v:0)+ +it.p,cur);const n=$('#en').value.trim();$('#en').value=n?n+'، '+it.n:it.n;pv();return}
+  if(LNC.click(t))return;
+  if(t.dataset.qi!==undefined){const it=D.items[+t.dataset.qi];if(it.c!==cur&&LNC.empty()){cur=it.c;sheet.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x.dataset.cur===cur))}
+   LNC.item(it.n,it.c===cur?+it.p:rnd2(conv(+it.p,it.c,cur,R()),cur));return}
   if(t.dataset.edit!==undefined)show(()=>customerForm(c));
-  else if(t.dataset.cur){cur=t.dataset.cur;sheet.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x===t));pv();$('#ea').focus()}
+  else if(t.dataset.cur){cur=t.dataset.cur;sheet.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x===t));$('#lns').dispatchEvent(new Event('input'));pv()}
   else if(t.dataset.rm){const i=c.tx.findIndex(y=>y.id===t.dataset.rm);const [x]=c.tx.splice(i,1);kill(x.id);c.m=Date.now();save();openCustomer(c.id,true);toast(T('t_deleted_tx'),()=>{revive(x.id);c.tx.splice(i,0,x)})}
   else if(t.dataset.link!==undefined){push();navigator.clipboard.writeText(SITE+'?s='+c.tok).then(()=>toast(T('t_copied'))).catch(()=>toast(SITE+'?s='+c.tok))}
   else if(t.dataset.stmt!==undefined){show(()=>stmtSheet(c))}
@@ -602,22 +625,43 @@ const supBal=s=>rnd2(s.tx.reduce((a,x)=>a+vB(x),0)-supPaid(s),D.base);
 const myDebt=()=>rnd2(D.sups.reduce((a,s)=>a+Math.max(0,supBal(s)),0),D.base);
 const supLast=s=>Math.max(0,...s.tx.map(x=>x.t),...bkAll('p').filter(x=>x.s===s.id).map(x=>x.t));
 
-// one amount box (amount + $/ل.ل + preview + details), shared by sales, payments and suppliers
-function amtUi(o){let cur=D.base;
+// rows of "item + price" that add up into the total; the total can still be typed alone
+function linesUi(getCur,pv){
+ const row=(n='',p='')=>`<div class="ln"><input class="in lnn" placeholder="${esc(T('ln_item'))}" aria-label="${esc(T('ln_item'))}" value="${esc(n)}" enterkeyhint="next"><input class="in lnp" inputmode="decimal" placeholder="${esc(T('ln_price'))}" aria-label="${esc(T('ln_price'))}" value="${esc(p)}" enterkeyhint="next"><button type="button" class="lnx" data-rml aria-label="✕">✕</button></div>`;
+ const rows=()=>[...sheet.querySelectorAll('#lns .ln')];
+ const sum=()=>{let s=0,any=false;for(const r of rows()){const p=parseAmt(r.querySelector('.lnp').value,getCur());if(p>0){s+=p;any=true}}return any?rnd2(s,getCur()):null};
+ const upd=()=>{const ea=$('#ea');const s=sum();if(ea.dataset.manual!=='1'||!ea.value){ea.value=s===null?'':s;ea.dataset.manual=''}$('#lnS').textContent=s===null?'':T('ln_sum',{عدد:rows().filter(r=>parseAmt(r.querySelector('.lnp').value,getCur())>0).length});pv()};
+ const add=(n='',p='',focus=true)=>{$('#lns').insertAdjacentHTML('beforeend',row(n,p));const r=rows().pop();if(focus)r.querySelector(n?'.lnp':'.lnn').focus();return r};
+ return{
+  html:()=>`<div class="lns" id="lns">${row()}</div><button type="button" class="addl" data-addl>${esc(T('ln_add'))}</button><label class="f" for="ea" style="margin-top:4px">${esc(T('ln_total'))} <small id="lnS" style="font-weight:500;color:var(--mute)"></small></label>`,
+  wire:()=>{const box=$('#lns');box.addEventListener('input',upd);$('#ea').addEventListener('input',()=>{$('#ea').dataset.manual='1'});
+   box.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const r=e.target.closest('.ln');if(e.target.classList.contains('lnn'))r.querySelector('.lnp').focus();else{const nx=r.nextElementSibling;nx?nx.querySelector('.lnn').focus():add()}})},
+  click:t=>{if(t.dataset.addl!==undefined){add();return true}
+   if(t.dataset.rml!==undefined){const r=t.closest('.ln');if(rows().length>1)r.remove();else r.querySelectorAll('input').forEach(i=>i.value='');upd();return true}return false},
+  item:(n,p)=>{const r=rows().find(r=>!r.querySelector('.lnn').value&&!r.querySelector('.lnp').value);if(r){r.querySelector('.lnn').value=n;r.querySelector('.lnp').value=p}else add(n,p,false);upd()},
+  empty:()=>sum()===null&&!rows().some(r=>r.querySelector('.lnn').value.trim()),
+  read:()=>rows().map(r=>({n:r.querySelector('.lnn').value.trim(),p:parseAmt(r.querySelector('.lnp').value,getCur())||0})).filter(i=>i.n||i.p>0),
+  reset:()=>{$('#lns').innerHTML=row();$('#ea').dataset.manual='';$('#lnS').textContent=''}}}
+const itemsText=(items,c)=>items.map(i=>(i.n||T('ln_item'))+(i.p?' '+(c==='USD'?fU(i.p):fL(i.p)):'')).join('، ');
+// one amount box (item rows + total + $/ل.ل + preview + details), shared by sales, payments and suppliers
+function amtUi(o){let cur=D.base;let LN;
  const toBase=a=>rnd2(conv(a,cur,D.base,R()),D.base);
  const pv=()=>{const a=parseAmt($('#ea').value,cur);$('#pv').textContent=a>0?(cur===D.base?`= ${fmt(a)} · ${T('c_eq',{المبلغ:fmtO(a)})}`:T('conv_hint',{المبلغ:fmt(toBase(a))})):(cur==='LBP'?T('lbp_hint'):'')};
  return{
-  html:()=>`<div class="amt"><input class="in" id="ea" inputmode="decimal" placeholder="${esc(T('amount_ph'))}" aria-label="${esc(T('amount_ph'))}" autocomplete="off"><div class="seg" role="group" aria-label="العملة"><button type="button" data-cur="USD" class="${cur==='USD'?'on':''}">$</button><button type="button" data-cur="LBP" class="${cur==='LBP'?'on':''}">ل.ل</button></div></div>
+  html:()=>`${(D.items||[]).length?`<div class="qi">${D.items.map((it,i)=>`<button type="button" data-qi="${i}">${esc(it.n)} · ${it.c==='USD'?fU(it.p):fL(it.p)}</button>`).join('')}</div>`:''}
+  ${(LN=linesUi(()=>cur,pv)).html()}
+  <div class="amt"><input class="in" id="ea" inputmode="decimal" placeholder="${esc(T('amount_ph'))}" aria-label="${esc(T('amount_ph'))}" autocomplete="off"><div class="seg" role="group" aria-label="العملة"><button type="button" data-cur="USD" class="${cur==='USD'?'on':''}">$</button><button type="button" data-cur="LBP" class="${cur==='LBP'?'on':''}">ل.ل</button></div></div>
   <div class="prev" id="pv"></div>
-  ${o.items&&(D.items||[]).length?`<div class="qi">${D.items.map((it,i)=>`<button type="button" data-qi="${i}">${esc(it.n)} · ${it.c==='USD'?fU(it.p):fL(it.p)}</button>`).join('')}</div>`:''}
   <input class="in" id="en" placeholder="${esc(o.ph||T('note_ph'))}" aria-label="${esc(o.ph||T('note_ph'))}">`,
-  wire:()=>{$('#ea').oninput=pv;pv();setTimeout(()=>{const f=$('#ea');f&&matchMedia('(pointer:fine)').matches&&f.focus()},80)},
-  click:t=>{if(t.dataset.qi!==undefined){const it=D.items[+t.dataset.qi];if(it.c!==cur){cur=it.c;sheet.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x.dataset.cur===cur))}
-    const v=parseAmt($('#ea').value,cur);$('#ea').value=rnd2((v>0?v:0)+ +it.p,cur);const n=$('#en').value.trim();$('#en').value=n?n+'، '+it.n:it.n;pv();return true}
-   if(t.dataset.cur){cur=t.dataset.cur;sheet.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x===t));pv();$('#ea').focus();return true}return false},
+  wire:()=>{$('#ea').oninput=pv;LN.wire();pv();setTimeout(()=>{const f=sheet.querySelector('.lnn');f&&matchMedia('(pointer:fine)').matches&&f.focus()},80)},
+  click:t=>{if(LN.click(t))return true;
+   if(t.dataset.qi!==undefined){const it=D.items[+t.dataset.qi];if(it.c!==cur&&LN.empty()){cur=it.c;sheet.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x.dataset.cur===cur))}
+    LN.item(it.n,it.c===cur?+it.p:rnd2(conv(+it.p,it.c,cur,R()),cur));return true}
+   if(t.dataset.cur){cur=t.dataset.cur;sheet.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x===t));$('#lns').dispatchEvent(new Event('input'));pv();return true}return false},
   read:()=>{const a=parseAmt($('#ea').value,cur);if(!(a>0)){$('#ea').focus();toast(T('t_bad'));return null}
-   const x={id:uid(),a:toBase(a),c:D.base,r:R(),n:$('#en').value.trim(),t:Date.now()};if(!x.n)delete x.n;if(cur!==D.base){x.oa=a;x.oc=cur}if(isStaff())x.by=STAFF;return x},
-  reset:()=>{$('#ea').value='';$('#en').value='';pv()}}}
+   const it=LN.read(),note=$('#en').value.trim();
+   const x={id:uid(),a:toBase(a),c:D.base,r:R(),n:note||itemsText(it,cur),t:Date.now()};if(it.length)x.items=it;if(!x.n)delete x.n;if(cur!==D.base){x.oa=a;x.oc=cur}if(isStaff())x.by=STAFF;return x},
+  reset:()=>{$('#ea').value='';$('#en').value='';LN.reset();pv()}}}
 let BKREDRAW=null;
 
 // sales of the day ('s') and payments of the day ('p')
@@ -734,11 +778,150 @@ function repSheet(){BKREDRAW=null;const now=new Date(),Y=now.getFullYear(),M=now
   catch(err){$('#rpst').textContent=T('rp_fail')}};
  draw()}
 
+// ---- عروضات اليوم: the shop owner writes offers, the app lays them out on a ready design, PDF or picture out ----
+const OFK='sajilha.offers';
+let OF=null;try{OF=JSON.parse(localStorage.getItem(OFK)||'null')}catch(e){}
+OF=Object.assign({kind:'day',title:'',from:'',to:'',tpl:'souq',cur:'',disc:true,addr:'',items:[]},OF||{});
+const ofKeep=()=>{try{localStorage.setItem(OFK,JSON.stringify(OF))}catch(e){toast(T('of_full'))}};
+const ofLatn=t=>new Date(t).toLocaleDateString('ar-LB-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+const ofNum=s=>{if(s===''||s==null)return null;const v=parseAmt(String(s),OF.cur||D.base);return v>0?v:null};
+const ofPrice=v=>{const c=OF.cur||D.base;if(c==='USD'){const t=(Math.round(v*100)/100).toFixed(2).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1');return`<span dir="ltr">${t}$</span>`}
+ return`<span dir="ltr">${Math.round(v).toLocaleString('en-US')}</span> <small>ل.ل</small>`};
+const ofPct=it=>{const a=ofNum(it.after),b=ofNum(it.before);return a&&b&&b>a?Math.round((b-a)/b*100):0};
+// read offers written as lines: "رز 5 كيلو 4.5$ بدل 6$"
+const ofParse=txt=>txt.split(/\n+/).map(l=>{l=l.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.').trim();if(!l)return null;
+ const P='(\\d[\\d.,]*)\\s*(\\$|دولار|ل\\.?\\s?ل\\.?|ليرة|ألف|الف)?';
+ const m=l.match(new RegExp('^(.*?)[\\s:،,\\-–]*'+P+'\\s*(?:(?:بدل|بدال|عوض|كان|كانت|بدلاً|بدلا|قبل)\\s*(?:من|عن|ما)?\\s*(?:كان)?\\s*'+P+')?\\s*$'));
+ if(!m||!m[1].trim())return{name:l,after:'',before:''};
+ const k=(n,u)=>n?String(/ألف|الف/.test(u||'')?parseFloat(n.replace(/,/g,''))*1000:n.replace(/,(?=\d{3}\b)/g,'')):'';
+ if(m[3]&&/ل|ليرة|ألف|الف/.test(m[3]))OF.cur='LBP';else if(m[3]&&/\$|دولار/.test(m[3]))OF.cur='USD';
+ return{name:m[1].trim(),after:k(m[2],m[3]),before:k(m[4],m[5])}}).filter(Boolean);
+
+// pictures: shrink on the phone, and cut the background with a small ai model that runs on the phone itself (free, nothing is uploaded)
+const ofImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+const ofShrink=async(file,max,type)=>{const u=URL.createObjectURL(file);try{const i=await ofImg(u);const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);const g=c.getContext('2d');if(type==='image/jpeg'){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(i,0,0,c.width,c.height);return c.toDataURL(type,0.86)}finally{URL.revokeObjectURL(u)}};
+let ofSess=null;
+const ofModel=()=>ofSess||(ofSess=loadJs('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js').then(()=>{ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';ort.env.wasm.numThreads=1;return ort.InferenceSession.create('u2netp.onnx',{executionProviders:['wasm']})}).catch(e=>{ofSess=null;throw e}));
+async function ofCut(src){const s=await ofModel(),img=await ofImg(src),S=320;
+ const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,S,S);const d=g.getImageData(0,0,S,S).data;
+ let mx=1;for(let i=0;i<d.length;i+=4)mx=Math.max(mx,d[i],d[i+1],d[i+2]);
+ const mean=[.485,.456,.406],sd=[.229,.224,.225],f=new Float32Array(3*S*S);
+ for(let i=0;i<S*S;i++)for(let ch=0;ch<3;ch++)f[ch*S*S+i]=(d[i*4+ch]/mx-mean[ch])/sd[ch];
+ const out=await s.run({[s.inputNames[0]]:new ort.Tensor('float32',f,[1,3,S,S])});const m=out[s.outputNames[0]].data;
+ let lo=Infinity,hi=-Infinity;for(const v of m){if(v<lo)lo=v;if(v>hi)hi=v}
+ const mc=document.createElement('canvas');mc.width=mc.height=S;const mg=mc.getContext('2d');const id=mg.createImageData(S,S);
+ for(let i=0;i<S*S;i++){let a=(m[i]-lo)/((hi-lo)||1);a=Math.min(1,Math.max(0,(a-.08)/.84));id.data[i*4+3]=Math.round(a*255)}mg.putImageData(id,0,0);
+ const W=img.naturalWidth,H=img.naturalHeight,oc=document.createElement('canvas');oc.width=W;oc.height=H;const og=oc.getContext('2d',{willReadFrequently:true});
+ og.drawImage(img,0,0);og.globalCompositeOperation='destination-in';og.imageSmoothingQuality='high';og.drawImage(mc,0,0,W,H);
+ // trim the empty edges so the product fills its place
+ const a=og.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)throw new Error('empty');const p=Math.round(Math.max(W,H)*.02);x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(W-1,x1+p);y1=Math.min(H-1,y1+p);
+ const tc=document.createElement('canvas');tc.width=x1-x0+1;tc.height=y1-y0+1;tc.getContext('2d').drawImage(oc,x0,y0,tc.width,tc.height,0,0,tc.width,tc.height);return tc.toDataURL('image/png')}
+
+// the designs: calm everyday looks, nothing tied to a holiday
+const OF_TPL={
+ souq:{bg:'#f4ecdc',hd:'#24473b',hdTx:'#fbf5e6',acc:'#c99a3e',card:'#fffdf8',cardTx:'#24311f',price:'#24473b',priceTx:'#fff',old:'#8a7f6a',badge:'#b5533a',line:'#e6dac2',stripes:['#c99a3e','#f1e8d4']},
+ sun:{bg:'#ffd23f',hd:'#111111',hdTx:'#ffd23f',acc:'#ffd23f',card:'#ffffff',cardTx:'#111',price:'#e63946',priceTx:'#fff',old:'#777',badge:'#111',line:'#f0c419'},
+ red:{bg:'#fff4e6',hd:'#c8102e',hdTx:'#fff',acc:'#ffba08',card:'#ffffff',cardTx:'#2b2b2b',price:'#ffba08',priceTx:'#2b1d00',old:'#8a8a8a',badge:'#c8102e',line:'#f3d9c4'},
+ clean:{bg:'#ffffff',hd:'#ffffff',hdTx:'#1d2b24',acc:'#4b7a58',card:'#ffffff',cardTx:'#1d2b24',price:'#1d2b24',priceTx:'#fff',old:'#8a8f8b',badge:'#4b7a58',line:'#dfe5e1',list:true},
+ navy:{bg:'#14213d',hd:'#0e1830',hdTx:'#fff',acc:'#fca311',card:'#1f2f56',cardTx:'#ffffff',price:'#fca311',priceTx:'#14213d',old:'#a9b4cc',badge:'#fca311',line:'#2c3e6b'}};
+const OF_W=1080,OF_H=1528;
+function ofHtml(){const t=OF_TPL[OF.tpl]||OF_TPL.souq,its=OF.items.filter(i=>i.name||ofNum(i.after));const n=Math.max(1,its.length);
+ const logo=D.brand&&D.brand.mode==='logo'&&D.brand.logo;const title=OF.kind==='custom'?(OF.title||T('of_k_custom')):T('of_k_'+OF.kind);
+ const f=OF.from||ymd(Date.now()),to=OF.to||f;const dates=f===to?T('of_on',{اليوم:ofLatn(pYmd(f))}):T('of_range',{من:ofLatn(pYmd(f)),لـ:ofLatn(pYmd(to))});
+ const HH=t.list?330:360,FH=96,pad=44,gap=22;const bodyH=OF_H-HH-FH-pad;
+ const [cols,rows]=t.list?[1,n]:n<=1?[1,1]:n<=3?[1,n]:n<=4?[2,2]:n<=6?[2,3]:n<=9?[3,3]:n<=12?[3,4]:[4,4];
+ const cw=(OF_W-pad*2-gap*(cols-1))/cols,ch=(bodyH-gap*(rows-1))/rows;const wide=cols===1;
+ const anyPh=its.some(i=>i.ph);const pf=Math.min(cw*(wide?.13:.2),ch*(wide?.36:.22),130);
+ const card=it=>{const ph=it.useCut&&it.cut?it.cut:it.ph,pc=OF.disc?ofPct(it):0,b=ofNum(it.before),a=ofNum(it.after);
+  const img=ph?`<div class="ofi" style="background-image:url('${ph}');background-size:${it.useCut&&it.cut?'contain':'cover'};${it.useCut&&it.cut?'':'border-radius:18px;'}"></div>`:'';
+  const price=`<div class="ofp">${a?`<b style="font-size:${pf}px">${ofPrice(a)}</b>`:''}${b&&b>(a||0)?`<s style="font-size:${pf*.42}px">${ofPrice(b)}</s>`:''}</div>`;
+  const bs=Math.min(cw,ch)*(wide?.3:.27);const badge=pc>0?`<div class="ofb" style="width:${bs}px;height:${bs}px;font-size:${bs*.3}px"><span dir="ltr">-${pc}%</span></div>`:'';
+  if(t.list)return`<div class="ofc ofl" style="height:${ch}px">${ph?`<div class="ofi" style="background-image:url('${ph}');background-size:contain;width:${ch*.86}px;height:${ch*.86}px;flex:none"></div>`:''}<div class="ofn" data-fit style="font-size:${Math.min(ch*.42,64)}px">${esc(it.name)}</div>${badge?`<div class="ofb ofbl" style="font-size:${Math.min(ch*.26,34)}px"><span dir="ltr">-${pc}%</span></div>`:''}<div class="ofp" style="flex-direction:row;align-items:baseline;gap:14px">${b&&b>(a||0)?`<s style="font-size:${Math.min(ch*.3,40)}px">${ofPrice(b)}</s>`:''}<b style="font-size:${Math.min(ch*.5,76)}px;padding:0 16px">${a?ofPrice(a):''}</b></div></div>`;
+  return`<div class="ofc ${wide?'ofw':''}" style="width:${cw}px;height:${ch}px">${badge}${wide?`${anyPh?`<div class="ofim" style="width:${ch*1.05}px">${img}</div>`:''}<div class="oft"><div class="ofn" data-fit style="font-size:${Math.min(pf*.72,84)}px">${esc(it.name)}</div>${price}</div>`
+   :`${anyPh?`<div class="ofim">${img}</div>`:''}<div class="ofn" data-fit style="font-size:${Math.min(pf*(anyPh?.64:.8),76)}px">${esc(it.name)}</div>${price}`}</div>`};
+ const stripes=t.stripes?`<div class="ofs">${Array.from({length:18},(_,i)=>`<i style="background:${t.stripes[i%2]}"></i>`).join('')}</div>`:'';
+ return`<div class="ofly" style="width:${OF_W}px;height:${OF_H}px;background:${t.bg};color:${t.cardTx};--acc:${t.acc};--card:${t.card};--price:${t.price};--priceTx:${t.priceTx};--old:${t.old};--badge:${t.badge};--line:${t.line}">
+ <div class="ofh" style="height:${HH}px;background:${t.hd};color:${t.hdTx};${t.list?`border-bottom:6px solid ${t.acc};`:''}">${stripes}
+  <div class="ofhb">${logo?`<img src="${logo}" alt="" style="max-height:${t.list?150:170}px;max-width:560px">`:`<div class="ofsn" data-fit style="font-size:96px">${esc(D.shop||'')}</div>`}
+  <div class="ofti" style="color:${t.acc}">${esc(title)}</div><div class="ofd">${esc(dates)}</div></div></div>
+ <div class="ofg" style="padding:${pad/2}px ${pad}px 0;gap:${gap}px">${its.map(card).join('')||`<div class="ofc" style="width:${cw}px;height:${ch}px;display:grid;place-items:center;font-size:44px;color:${t.old}">${esc(T('of_empty_card'))}</div>`}</div>
+ <div class="off" style="height:${FH}px;border-top:3px solid ${t.line}">${D.phone?`<b dir="ltr">☎ ${esc(D.phone)}</b>`:''}${OF.addr?`<span>${esc(OF.addr)}</span>`:''}${!D.phone&&!OF.addr&&logo?`<span>${esc(D.shop||'')}</span>`:''}</div></div>`}
+// shrink any text that does not fit its box
+function ofFit(root){root.querySelectorAll('[data-fit]').forEach(e=>{let s=parseFloat(e.style.fontSize),k=0;while((e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)&&s>14&&k++<40){s*=.92;e.style.fontSize=s+'px'}})}
+async function ofRender(){await loadLibs();let box=document.getElementById('ofbox');if(!box){box=document.createElement('div');box.id='ofbox';document.body.appendChild(box)}
+ box.innerHTML=ofHtml();await (document.fonts?document.fonts.ready:Promise.resolve());ofFit(box);await Promise.all([...box.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+ return html2canvas(box.firstElementChild,{scale:1,backgroundColor:null,useCORS:true})}
+const ofName=ext=>((OF.kind==='custom'?OF.title||T('of_k_custom'):T('of_k_'+OF.kind))+' '+(D.shop||'')+' '+(OF.from||ymd(Date.now()))).replace(/[\\/:*?"<>|#&']/g,'').replace(/\s+/g,' ').trim()+ext;
+
+function offersSheet(){BKREDRAW=null;if(!OF.cur)OF.cur=D.base;if(!OF.from){OF.from=ymd(Date.now());OF.to=OF.from}
+ const brand=D.brand||{};const kinds=['day','week','custom'];
+ const itemRow=(it,i)=>`<div class="ofr" data-i="${i}"><button type="button" class="ofph" data-ph="${i}" aria-label="${esc(T('of_photo'))}">${it.ph?`<img src="${esc(it.useCut&&it.cut?it.cut:it.ph)}" alt="">`:'📷'}</button>
+  <div class="ofrf"><input class="in" data-f="name" value="${esc(it.name)}" placeholder="${esc(T('of_name'))}" aria-label="${esc(T('of_name'))}">
+  <div class="two"><input class="in" data-f="after" inputmode="decimal" value="${esc(it.after)}" placeholder="${esc(T('of_after'))}" aria-label="${esc(T('of_after'))}"><input class="in" data-f="before" inputmode="decimal" value="${esc(it.before)}" placeholder="${esc(T('of_before'))}" aria-label="${esc(T('of_before'))}"></div>
+  ${it.ph?`<div class="ofcut"><button type="button" data-cut="${i}" class="${it.useCut?'on':''}">${esc(it.useCut?T('of_cut_on'):T('of_cut'))}</button><button type="button" data-rmph="${i}">${esc(T('of_rmph'))}</button><small data-pc="${i}">${ofPct(it)?esc(T('of_pct',{النسبة:ofPct(it)})):''}</small></div>`:`<small data-pc="${i}" style="color:var(--paid);font-weight:700">${ofPct(it)?esc(T('of_pct',{النسبة:ofPct(it)})):''}</small>`}</div>
+  <button type="button" class="lnx" data-rmi="${i}" aria-label="✕">✕</button></div>`;
+ openSheet(`${head(T('of_title'))}
+ <p style="color:var(--mute);margin:0 0 8px;font-size:15px">${esc(T('of_intro'))}</p>
+ <div class="chipr" role="group">${kinds.map(k=>`<button type="button" data-kind="${k}" class="${OF.kind===k?'on':''}">${esc(T('of_k_'+k))}</button>`).join('')}</div>
+ <input class="in" id="ofT" value="${esc(OF.title)}" placeholder="${esc(T('of_title_ph'))}" ${OF.kind==='custom'?'':'hidden'}>
+ <div class="two"><div><label class="f" for="ofF" style="margin-top:0">${esc(T('rp2_from'))}</label><input class="in" type="date" id="ofF" value="${esc(OF.from)}"></div><div><label class="f" for="ofTo" style="margin-top:0">${esc(T('rp2_to'))}</label><input class="in" type="date" id="ofTo" value="${esc(OF.to)}"></div></div>
+ <label class="f">${esc(T('of_top'))}</label><div class="chipr" role="group"><button type="button" data-bm="name" class="${brand.mode!=='logo'?'on':''}">${esc(T('of_use_name'))}</button><button type="button" data-bm="logo" class="${brand.mode==='logo'?'on':''}">${esc(brand.logo?T('of_use_logo'):T('of_up_logo'))}</button>${brand.logo?`<button type="button" data-newlogo>${esc(T('of_new_logo'))}</button>`:''}</div>
+ <label class="f" for="ofW">${esc(T('of_write'))}</label><textarea class="in" id="ofW" rows="3" placeholder="${esc(T('of_write_ph'))}" style="height:auto;padding:12px;line-height:1.6"></textarea>
+ <button type="button" class="btn ghost" data-parse>${esc(T('of_parse'))}</button>
+ <div class="chipr" role="group" style="margin-top:12px"><button type="button" data-oc="USD" class="${OF.cur==='USD'?'on':''}">$</button><button type="button" data-oc="LBP" class="${OF.cur==='LBP'?'on':''}">ل.ل</button><button type="button" data-disc class="${OF.disc?'on':''}">${esc(T('of_disc'))}</button></div>
+ <div id="ofList">${OF.items.map(itemRow).join('')}</div>
+ <button type="button" class="addl" data-addi>${esc(T('of_add'))}</button>
+ <input class="in" id="ofA" value="${esc(OF.addr)}" placeholder="${esc(T('of_addr_ph'))}" aria-label="${esc(T('of_addr_ph'))}">
+ <label class="f">${esc(T('of_design'))}</label><div class="chipr" role="group">${Object.keys(OF_TPL).map(k=>`<button type="button" data-tpl="${k}" class="${OF.tpl===k?'on':''}">${esc(T('of_t_'+k))}</button>`).join('')}</div>
+ <div id="ofPv" class="ofpv"></div>
+ <button class="btn" data-ofimg style="background:#25845a">${esc(T('of_share_img'))}</button><div class="gap"></div>
+ <div class="two"><button class="btn ghost" data-ofpdf>${esc(T('of_pdf'))}</button><button class="btn ghost" data-ofpdfs>${esc(T('of_share_pdf'))}</button></div>
+ <p id="ofSt" style="color:var(--mute);font-size:14px;text-align:center;min-height:20px;margin:8px 0 0"></p>
+ <input type="file" id="ofFile" accept="image/*" hidden><input type="file" id="ofLogo" accept="image/*" hidden>`);
+ let pvT=0;const prev=()=>{clearTimeout(pvT);pvT=setTimeout(()=>{const pv=$('#ofPv');if(!pv)return;const k=pv.clientWidth/OF_W;pv.style.height=OF_H*k+'px';pv.innerHTML=`<div style="transform:scale(${k});transform-origin:top right;width:${OF_W}px">${ofHtml()}</div>`;ofFit(pv);ofKeep()},120)};
+ const list=()=>{$('#ofList').innerHTML=OF.items.map(itemRow).join('');prev()};
+ const st=t=>{const e=$('#ofSt');if(e)e.textContent=t||''};
+ sheet.oninput=e=>{const r=e.target.closest('.ofr');
+  if(r&&e.target.dataset.f){const i=+r.dataset.i;OF.items[i][e.target.dataset.f]=e.target.value;const pc=sheet.querySelector(`[data-pc="${i}"]`);if(pc){const p=ofPct(OF.items[i]);pc.textContent=p?T('of_pct',{النسبة:p}):''}prev();return}
+  if(e.target.id==='ofT'){OF.title=e.target.value;prev()}else if(e.target.id==='ofA'){OF.addr=e.target.value;prev()}};
+ sheet.onchange=async e=>{const id=e.target.id;
+  if(id==='ofF'||id==='ofTo'){OF.from=$('#ofF').value||ymd(Date.now());OF.to=$('#ofTo').value||OF.from;if(OF.to<OF.from)[OF.from,OF.to]=[OF.to,OF.from];prev()}
+  else if(id==='ofFile'&&e.target.files[0]){const i=+e.target.dataset.i;st(T('of_working'));try{OF.items[i].ph=await ofShrink(e.target.files[0],900,'image/jpeg');OF.items[i].cut='';OF.items[i].useCut=false;st('');list()}catch(err){st(T('of_img_fail'))}e.target.value=''}
+  else if(id==='ofLogo'&&e.target.files[0]){try{D.brand={logo:await ofShrink(e.target.files[0],420,'image/png'),mode:'logo'};save();offersSheet()}catch(err){st(T('of_img_fail'))}e.target.value=''}};
+ const out=async(how)=>{const its=OF.items.filter(i=>i.name||ofNum(i.after));if(!its.length){st(T('of_need'));return}st(T('rp_preparing'));
+  try{const cv=await ofRender();st('');const dl=(b,n)=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+   let blob,name;if(how==='img'){blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));name=ofName('.jpg')}
+   else{const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'});const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();pdf.addImage(cv.toDataURL('image/jpeg',.94),'JPEG',0,0,W,H);blob=pdf.output('blob');name=ofName('.pdf')}
+   if(how==='pdf'){dl(blob,name);return}
+   const file=new File([blob],name,{type:blob.type});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(err){if(err&&err.name!=='AbortError')throw err}}else{dl(blob,name);toast(T('rp_downloaded'))}}
+  catch(err){st(T('rp_fail'))}};
+ sheet.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.kind){OF.kind=d.kind;sheet.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('on',x===b));$('#ofT').hidden=OF.kind!=='custom';
+   const t=ymd(Date.now());OF.from=t;OF.to=OF.kind==='week'?ymd(day0(-6)):t;$('#ofF').value=OF.from;$('#ofTo').value=OF.to;prev()}
+  else if(d.bm){if(d.bm==='logo'&&!(D.brand&&D.brand.logo)){$('#ofLogo').click();return}D.brand=Object.assign(D.brand||{},{mode:d.bm});save();sheet.querySelectorAll('[data-bm]').forEach(x=>x.classList.toggle('on',x===b));prev()}
+  else if(d.newlogo!==undefined)$('#ofLogo').click();
+  else if(d.parse!==undefined){const n=ofParse($('#ofW').value);if(!n.length){$('#ofW').focus();return}OF.items=OF.items.filter(i=>i.name||i.after||i.ph).concat(n.map(x=>({...x,ph:'',cut:'',useCut:false}))).slice(0,16);$('#ofW').value='';
+   sheet.querySelectorAll('[data-oc]').forEach(x=>x.classList.toggle('on',x.dataset.oc===OF.cur));list();toast(T('of_parsed',{عدد:n.length}))}
+  else if(d.oc){OF.cur=d.oc;sheet.querySelectorAll('[data-oc]').forEach(x=>x.classList.toggle('on',x===b));prev()}
+  else if(d.disc!==undefined){OF.disc=!OF.disc;b.classList.toggle('on',OF.disc);prev()}
+  else if(d.addi!==undefined){if(OF.items.length>=16){toast(T('of_max'));return}OF.items.push({name:'',after:'',before:'',ph:'',cut:'',useCut:false});list();const r=sheet.querySelectorAll('.ofr');r[r.length-1].querySelector('input').focus()}
+  else if(d.rmi!==undefined){OF.items.splice(+d.rmi,1);list()}
+  else if(d.ph!==undefined){const f=$('#ofFile');f.dataset.i=d.ph;f.click()}
+  else if(d.rmph!==undefined){Object.assign(OF.items[+d.rmph],{ph:'',cut:'',useCut:false});list()}
+  else if(d.cut!==undefined){const it=OF.items[+d.cut];if(it.useCut){it.useCut=false;list();return}
+   if(it.cut){it.useCut=true;list();return}b.disabled=true;b.textContent=T('of_cutting');
+   try{it.cut=await ofCut(it.ph);it.useCut=true;list()}catch(err){b.disabled=false;b.textContent=T('of_cut');st(T('of_cut_fail'))}}
+  else if(d.tpl){OF.tpl=d.tpl;sheet.querySelectorAll('[data-tpl]').forEach(x=>x.classList.toggle('on',x===b));prev()}
+  else if(d.ofimg!==undefined)out('img');else if(d.ofpdf!==undefined)out('pdf');else if(d.ofpdfs!==undefined)out('pdfs')};
+ if(!OF.items.length)OF.items.push({name:'',after:'',before:'',ph:'',cut:'',useCut:false});list()}
+
 // home: four big doors
 let APP='home';
 const applyApp=()=>{document.body.classList.toggle('cust',APP==='cust')};
 function openApp(a){if(a==='cust'){APP='cust';history.pushState({d:0,app:'cust'},'');applyApp();render();scrollTo(0,0);return}
- show(a==='sup'?supsSheet:()=>bookSheet(a==='sale'?'s':'p'))}
+ show(a==='sup'?supsSheet:a==='offers'?offersSheet:()=>bookSheet(a==='sale'?'s':'p'))}
 $('#home').onclick=e=>{const b=e.target.closest('[data-app]');if(b)openApp(b.dataset.app)};
 $('#crB').onclick=()=>history.back();
 function homeUi(S,n){
