@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سجّلها عالدفتر · الدفتر الضايع</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;700&display=block" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#f5f1e8}
+body{font-family:"IBM Plex Sans Arabic","DejaVu Sans",sans-serif;color:#1f2a24;position:relative}
+.abs{position:absolute}
+.awning{left:0;right:0;top:0;height:90px;background:repeating-linear-gradient(90deg,#c99a3e 0 90px,#f1e8d4 90px 180px);-webkit-mask:radial-gradient(45px at 45px 45px,#000 97%,#0000) 0 0/90px 90px repeat-x,linear-gradient(#000 0 0) 0 0/100% 45px no-repeat}
+.big{left:60px;right:60px;text-align:center;font-weight:700;font-size:96px;line-height:1.2}
+.mid{left:60px;right:60px;text-align:center;font-weight:700;font-size:72px;line-height:1.25}
+.small{left:60px;right:60px;text-align:center;font-weight:500;font-size:48px;color:#4a5a50}
+.paper{width:300px;height:390px;background:#fffdf8;border:6px solid #24473b;border-radius:22px;box-shadow:0 30px 60px rgba(0,0,0,.18)}
+.paper::before{content:"";position:absolute;top:0;bottom:0;right:58px;width:5px;background:#d6312b;opacity:.7}
+.paper i{position:absolute;left:36px;right:84px;height:6px;border-radius:3px;background:#d9cfb9}
+.sheet{width:240px;height:300px;background:#fffdf8;border:4px solid #c9bfa8;border-radius:12px}
+/* phone */
+.phone{left:190px;width:700px;height:1360px;border-radius:84px;background:#111;padding:22px;box-shadow:0 60px 120px rgba(0,0,0,.35)}
+.scr{position:relative;width:100%;height:100%;border-radius:64px;overflow:hidden;background:#f5f1e8}
+.aw2{position:absolute;left:0;right:0;top:0;height:44px;background:repeating-linear-gradient(90deg,#c99a3e 0 44px,#f1e8d4 44px 88px);-webkit-mask:radial-gradient(22px at 22px 22px,#000 97%,#0000) 0 0/44px 44px repeat-x,linear-gradient(#000 0 0) 0 0/100% 22px no-repeat}
+.hdr{position:absolute;left:0;right:0;top:22px;height:330px;background:#24473b;color:#f7f1e3;padding:44px 36px 0}
+.hdr .row{display:flex;align-items:center;gap:16px}
+.hdr .mk{width:82px;height:82px;background:#fff;border-radius:20px;padding:5px}
+.hdr .wm{height:68px}
+.hdr .shop{flex:1;text-align:left;font-weight:700;font-size:30px}
+.hdr .lbl{margin-top:34px;font-size:28px;opacity:.8}
+.hdr .tot{font-size:84px;font-weight:700;direction:ltr;text-align:right;line-height:1.1}
+.list{position:absolute;left:28px;right:28px;top:380px;background:#fffdf8;border-radius:30px;border:2px solid #e8e0cf}
+.it{display:flex;align-items:center;gap:20px;padding:26px 28px;border-bottom:2px solid #efe8da;font-size:34px;font-weight:500}
+.it:last-child{border:0}
+.av{width:68px;height:68px;border-radius:50%;background:#f1e8d4;color:#24473b;display:grid;place-items:center;font-weight:700}
+.it .n{flex:1}.it .n small{display:block;font-size:24px;color:#8a877c;font-weight:500}
+.it .v{font-weight:700;color:#b5533a;direction:ltr}
+.it .v.ok{color:#8a877c}
+.cs{position:absolute;left:0;right:0;bottom:0;height:900px;background:#fffdf8;border-radius:50px 50px 0 0;box-shadow:0 -20px 50px rgba(0,0,0,.15);padding:40px 36px}
+.cs h3{font-size:44px}
+.cs .lab{font-size:28px;color:#8a877c;margin-top:24px}
+.cs .owe{font-size:84px;font-weight:700;color:#b5533a;direction:ltr;text-align:right}
+.amt{margin-top:26px;height:110px;border:3px solid #e8e0cf;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:700;direction:rtl}
+.prev{font-size:30px;color:#4b7a58;text-align:center;margin-top:12px;height:40px}
+.btns{display:flex;gap:18px;margin-top:22px}.btns div{flex:1;height:110px;border-radius:26px;display:grid;place-items:center;color:#fff;font-size:36px;font-weight:700}
+.wa{margin-top:22px;height:110px;border-radius:26px;background:#25845a;color:#fff;display:grid;place-items:center;font-size:38px;font-weight:700}
+.tap{width:120px;height:120px;border-radius:50%;background:rgba(201,154,62,.45);border:6px solid #c99a3e}
+.bub{left:120px;right:120px;background:#dcf8c6;border-radius:34px 34px 8px 34px;padding:34px 40px;font-size:40px;line-height:1.5;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.bub small{display:block;color:#5c7a62;font-size:30px;margin-top:8px;direction:ltr;text-align:left}
+.cap{left:60px;right:60px;text-align:center;font-weight:700;font-size:64px;line-height:1.25;color:#24473b}
+.end{left:0;right:0;text-align:center}
+.lock{display:flex;justify-content:center;align-items:center;gap:30px}
+.pill{display:inline-block;background:#24473b;color:#fff;font-weight:700;font-size:60px;padding:22px 56px;border-radius:60px}
+.url{font-size:64px;font-weight:700;color:#24473b;direction:ltr}
+.waL{font-size:44px;color:#4a5a50;direction:ltr}
+</style>
+</head>
+<body>
+<div class="abs awning" id="awn"></div>
+
+<!-- scene 1: the lost notebook -->
+<div class="abs paper" id="pap"><i style="top:90px"></i><i style="top:150px"></i><i style="top:210px"></i><i style="top:270px"></i></div>
+<div class="abs sheet" id="sh1"></div><div class="abs sheet" id="sh2"></div><div class="abs sheet" id="sh3"></div>
+<div class="abs big" id="q1" style="top:300px">كم مرة ضاع الدفتر؟</div>
+<div class="abs mid" id="q2" style="top:1380px">ولّا صار خلاف<br>على رقم؟</div>
+
+<!-- scene 2+: the phone -->
+<div class="abs cap" id="cap" style="top:150px"></div>
+<div class="abs phone" id="ph"><div class="scr">
+ <div class="aw2"></div>
+ <div class="hdr"><div class="row"><img class="mk" src="../logo-mark.png"><img class="wm" src="../wordmark-light.png"><div class="shop">دكانة أبو أحمد</div></div>
+  <div class="lbl">إلك عالناس</div><div class="tot" id="tot">$294</div></div>
+ <div class="list">
+  <div class="it" id="row1"><div class="av">أ</div><div class="n">أبو علي<small>اليوم</small></div><div class="v">$18</div></div>
+  <div class="it"><div class="av">أ</div><div class="n">أم سامي<small>مبارح</small></div><div class="v">$42.5</div></div>
+  <div class="it"><div class="av">ج</div><div class="n">جاد<small>من 3 يوم</small></div><div class="v">$12</div></div>
+  <div class="it"><div class="av">ر</div><div class="n">ريما<small>من 5 يوم</small></div><div class="v">$27</div></div>
+  <div class="it"><div class="av">س</div><div class="n">سامر<small>من 9 يوم</small></div><div class="v ok">خالص</div></div>
+ </div>
+ <div class="cs" id="cs"><h3>أبو علي</h3><div class="lab">عليه</div><div class="owe">$18</div>
+  <div class="amt" id="amt"></div><div class="prev" id="pv"></div>
+  <div class="btns"><div style="background:#b5533a">عليه (سجّلها)</div><div style="background:#4b7a58">دفع</div></div>
+  <div class="wa">ذكّرو عالواتساب</div></div>
+</div></div>
+<div class="abs tap" id="tap"></div>
+<div class="abs bub" id="bub" style="top:620px">مرحبا أبو علي، حسابك عند دكانة أبو أحمد 18$. شكراً إلك 🙏<small>sajilha.wamdah.ca/?s=…</small></div>
+
+<!-- scene 5: end card -->
+<div class="abs end" id="endc" style="top:520px">
+ <div class="lock"><img src="../logo-mark.png" style="width:260px;height:260px"><img src="../wordmark-dark.png" style="height:220px"></div>
+ <div style="height:80px"></div>
+ <div class="pill" id="free">أول شهر مجاني</div>
+ <div style="height:70px"></div>
+ <div class="url">sajilha.wamdah.ca</div>
+ <div style="height:24px"></div>
+ <div class="waL">WhatsApp 81 571 456</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const p=(t,a,b)=>cl((t-a)/(b-a));                       // progress 0..1 between a and b
+const eo=x=>1-Math.pow(1-x,3);                           // ease out
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;        // ease in-out
+const bo=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}; // back out
+const set=(id,s)=>{const e=$(id);for(const k in s)e.style[k]=s[k]};
+const vis=(o)=>({opacity:o,visibility:o<=0.001?'hidden':'visible'});
+window.DURATION=20;
+window.render=t=>{
+ // scene 1 (0-4.2s): notebook drops in, wobbles, pages fly off, it falls away
+ const drop=eo(p(t,0,.8)),fall=eio(p(t,3.2,4.2));
+ set('pap',{left:'390px',top:(-450+1150*drop+900*fall)+'px',transform:`rotate(${(1-drop)*-25+Math.sin(t*5)*4*cl(1-fall)+fall*70}deg)`,...vis(1-p(t,3.8,4.2))});
+ [['sh1',1.0,-1],['sh2',1.35,1],['sh3',1.7,-1]].forEach(([id,s,d],i)=>{const k=p(t,s,s+1.6);
+  set(id,{left:(420+d*k*520)+'px',top:(760-k*400+k*k*1300)+'px',transform:`rotate(${d*k*260}deg) scale(${1-k*.3})`,...vis(k>0&&k<1?1-k*.6:0)})});
+ set('q1',{...vis(p(t,.5,.9)*(1-p(t,3.6,4.1))),transform:`scale(${.8+.2*bo(p(t,.5,1.1))})`});
+ set('q2',{...vis(p(t,1.8,2.2)*(1-p(t,3.6,4.1))),transform:`translateY(${(1-eo(p(t,1.8,2.4)))*60}px)`});
+ // phone slides up (4.2-5.2), stays until 17
+ const up=eo(p(t,4.2,5.3)),out=eio(p(t,16.4,17.2));
+ set('ph',{top:(1920-1500*up+1600*out)+'px',...vis(up>0?1:0)});
+ // captions
+ const caps=[[4.6,8.4,'سجّلها عالدفتر…<br>بس عالتلفون'],[8.6,13.4,'تذكير بكبسة<br>بلا إحراج'],[13.6,16.4,'دولار ولّا ليرة؟<br>بيحسبها عنك']];
+ let ci=caps.findIndex(c=>t>=c[0]&&t<c[1]);
+ if(ci>=0){const c=caps[ci];$('cap').innerHTML=c[2];set('cap',{...vis(p(t,c[0],c[0]+.35)*(1-p(t,c[1]-.3,c[1]))),transform:`translateY(${(1-eo(p(t,c[0],c[0]+.5)))*40}px)`})}else set('cap',vis(0));
+ // total counts up
+ $('tot').textContent='$'+Math.round(294*eo(p(t,5,6.6)));
+ // tap on first row (8.2), sheet opens (8.6)
+ const tap1=p(t,8.0,8.6),sheet=eo(p(t,8.5,9.2)),shOut=eio(p(t,16.2,16.6));
+ set('row1',{background:tap1>0&&tap1<1?'#f1e8d4':'transparent'});
+ set('cs',{transform:`translateY(${(1-sheet)*920}px)`});
+ // tap on whatsapp (10.2) → bubble (10.6-13.3)
+ const tap2=p(t,10.0,10.6);
+ let tx=null,ty=null,tk=0;
+ if(tap1>0&&tap1<1){tx=700;ty=610;tk=tap1}else if(tap2>0&&tap2<1){tx=540;ty=1450;tk=tap2}
+ if(tx){set('tap',{left:(tx-60)+'px',top:(ty-60)+'px',transform:`scale(${.6+tk*.8})`,...vis(1-tk)})}else set('tap',vis(0));
+ const b=p(t,10.5,11.1),bOut=p(t,13.0,13.4);
+ set('bub',{...vis(b*(1-bOut)),transform:`translateY(${(1-eo(b))*80-bOut*60}px) scale(${.9+.1*bo(b)})`});
+ // currency: type 500,000 LBP (13.9-15) → preview = $5.59
+ const typ=p(t,14.0,15.0);const full='500,000 ل.ل';const n=Math.floor(typ*7);
+ const digits='500,000'.slice(0,n===0?0:Math.min(7,n));
+ $('amt').textContent=digits?(typ>=1?full:digits):'';
+ $('pv').textContent=t>15.1?'يعني 5.59$ بسعر اليوم':'';
+ set('pv',vis(p(t,15.1,15.4)));
+ set('amt',{borderColor:t>13.9&&t<16.3?'#c99a3e':'#e8e0cf'});
+ // end card (17-20)
+ const e=p(t,17.0,17.8);
+ set('endc',{...vis(e),transform:`scale(${.85+.15*bo(e)})`});
+ set('free',{transform:`scale(${1+Math.sin(Math.max(0,t-18)*4)*.04*cl(t-18)})`});
+};
+window.render(0);
+</script>
+</body>
+</html>
