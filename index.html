@@ -59,8 +59,9 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .ofpick{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.ofpick[hidden]{display:none}.ofpick>div{width:100%;max-width:560px;margin:0 auto;background:var(--paper);border-radius:22px 22px 0 0;padding:16px;display:grid;gap:10px}
 .oflg{display:flex;align-items:center;gap:12px;margin:-2px 0 8px}.oflg img{height:64px;max-width:140px;object-fit:contain;border-radius:10px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px}
 .zbox{background:#fff4e0;border:1.5px solid var(--saffron);border-radius:16px;padding:12px 14px;margin:0 0 12px;color:#3b2f12}.zbox p{margin:0;font-weight:700}.zbox small{display:block;margin:4px 0 10px;color:#6b5a33}
+.tx.crd{opacity:.9}
 </style>
-<script src="texts.js?v=16"></script>
+<script src="texts.js?v=17"></script>
 </head>
 <body class="app">
 
@@ -651,6 +652,9 @@ function backupRestore(f){if(!f||f.app!=='sajilha'||!f.ledger||!Array.isArray(f.
  render();return Math.max(0,D.customers.length-before)}
 // moves of customers between two times, closed accounts included: [move, name, customer or null]
 const custMoves=(f,t)=>{const out=[];for(const c of D.customers)for(const x of c.tx)if(x.t>=f&&x.t<t)out.push([x,c.name,c]);for(const x of bkList('c',f,t))out.push([x,x.nm||'',null]);return out};
+// a debt written on a customer is a sale too: it counts in the day's sales, shown apart from cash
+const creditSum=(f,t)=>rnd2(custMoves(f,t).reduce((a,[x])=>x.k==='take'?a+vB(x):a,0),D.base);
+const salesAll=(f,t)=>rnd2(bkSum('s',f,t)+creditSum(f,t),D.base);
 function closeAccount(c){for(const x of c.tx){const y={...x,nm:c.name};delete y.items;bkM(mKey(x.t)).c.push(y);bkTouch(mKey(x.t))}D.customers=D.customers.filter(y=>y!==c);kill(c.id);save();render()}
 const supPaid=s=>bkAll('p').reduce((a,x)=>x.s===s.id?a+vB(x):a,0);
 const supBal=s=>rnd2(s.tx.reduce((a,x)=>a+vB(x),0)-supPaid(s),D.base);
@@ -709,10 +713,12 @@ function bookSheet(k){const P=k==='s'?'sl':'py';let off=0,pk='buy';const am=amtU
  am.wire();
  const draw=()=>{if(!$('#bkList'))return;const f=day0(off),t=day0(off-1);
   sheet.querySelectorAll('[data-d]').forEach(b=>b.classList.toggle('on',+b.dataset.d===off));
-  const rows=bkList(k,f,t).sort((a,b)=>b.t-a.t);
-  $('#bkL').textContent=T(P+'_total',{اليوم:dayLbl(off)});$('#bkT').textContent=fmt(bkSum(k,f,t));$('#bkN').textContent=T('bk_count',{عدد:rows.length});
+  const rows=bkList(k,f,t).sort((a,b)=>b.t-a.t);const cr=k==='s'?custMoves(f,t).filter(([x])=>x.k==='take'):[];
+  $('#bkL').textContent=T(P+'_total',{اليوم:dayLbl(off)});$('#bkT').textContent=fmt(k==='s'?salesAll(f,t):bkSum(k,f,t));
+  $('#bkN').textContent=k==='s'?T('sl_split',{كاش:fmt(bkSum('s',f,t)),دين:fmt(creditSum(f,t)),عدد:rows.length+cr.length}):T('bk_count',{عدد:rows.length});
+  const crHtml=cr.sort((a,b)=>b[0].t-a[0].t).map(([x,nm])=>`<div class="tx crd"><div class="w"><b>📒 ${esc(nm)}</b><small>${esc(T('sl_credit'))} · ${hm(x.t)}${x.n?' · '+esc(x.n):''}${x.by?' · '+esc(x.by):''}</small></div><b class="num${lc()} debt">${fmt(vB(x))}</b></div>`).join('');
   $('#bkList').innerHTML=rows.map(x=>{const s=x.s&&D.sups.find(y=>y.id===x.s);
-   return`<div class="tx"><div class="w"><b>${esc(x.n||T(k==='s'?'sl_item':'pk_'+(x.k||'other')))}</b><small>${hm(x.t)}${k==='p'&&x.n?' · '+esc(T('pk_'+(x.k||'other'))):''}${s?' · '+esc(s.name):''}${x.oc?' · '+esc(orig(x)):''}${x.by?' · '+esc(x.by):''}</small></div><b class="num${lc()}">${fmt(vB(x))}</b>${isStaff()?'':`<button data-rm="${esc(x.id)}" aria-label="✕">✕</button>`}</div>`}).join('')||`<p class="empty">${esc(T(P+'_none'))}</p>`};
+   return`<div class="tx"><div class="w"><b>${esc(x.n||T(k==='s'?'sl_item':'pk_'+(x.k||'other')))}</b><small>${hm(x.t)}${k==='p'&&x.n?' · '+esc(T('pk_'+(x.k||'other'))):''}${s?' · '+esc(s.name):''}${x.oc?' · '+esc(orig(x)):''}${x.by?' · '+esc(x.by):''}</small></div><b class="num${lc()}">${fmt(vB(x))}</b>${isStaff()?'':`<button data-rm="${esc(x.id)}" aria-label="✕">✕</button>`}</div>`}).join('')+crHtml||`<p class="empty">${esc(T(P+'_none'))}</p>`};
  BKREDRAW=draw;
  sheet.querySelector('#bf').onsubmit=e=>{e.preventDefault();const x=am.read();if(!x)return;if(off>0)x.t=day0(off)+Math.min(DAY-1,Date.now()-day0(0));
   if(k==='p'){x.k=pk;const s=$('#bs');if(s&&s.value)x.s=s.value}
@@ -763,12 +769,12 @@ function repSheet(){BKREDRAW=null;const now=new Date(),Y=now.getFullYear(),M=now
  const P={today:[day0(0),day0(-1)],month:[new Date(Y,M,1).getTime(),new Date(Y,M+1,1).getTime()],lastm:[new Date(Y,M-1,1).getTime(),new Date(Y,M,1).getTime()],year:[new Date(Y,0,1).getTime(),new Date(Y+1,0,1).getTime()],lasty:[new Date(Y-1,0,1).getTime(),new Date(Y,0,1).getTime()]};
  let pr='month',[f,t]=P.month;
  const label=()=>{const a=new Date(f).toLocaleDateString('ar-LB',{dateStyle:'medium'}),b=new Date(t-1).toLocaleDateString('ar-LB',{dateStyle:'medium'});return(pr!=='custom'?T('rp2_'+pr)+' · ':'')+(a===b?a:a+' – '+b)};
- const calc=()=>{const S=bkSum('s',f,t),pays={};let PT=0;for(const k of PK){pays[k]=bkSum('p',f,t,x=>(x.k||'other')===k);PT+=pays[k]}PT=rnd2(PT,D.base);
+ const calc=()=>{const SC=bkSum('s',f,t),SD=creditSum(f,t),S=rnd2(SC+SD,D.base),pays={};let PT=0;for(const k of PK){pays[k]=bkSum('p',f,t,x=>(x.k||'other')===k);PT+=pays[k]}PT=rnd2(PT,D.base);
   let ct=0,cp=0;for(const [x] of custMoves(f,t)){if(x.k==='take')ct+=vB(x);else cp+=vB(x)}
-  const months=[];if(t-f>40*DAY){let m=mKey(f);const end=mKey(t-1);while(m<=end){const a=Math.max(f,mStart(m)),b=Math.min(t,mEnd(m)+1);const s=bkSum('s',a,b),p=bkSum('p',a,b);months.push([m,s,p,rnd2(s-p,D.base)]);m=addM(m,1)}}
-  return{S,pays,PT,net:rnd2(S-PT,D.base),ct:rnd2(ct,D.base),cp:rnd2(cp,D.base),my:myDebt(),months}};
+  const months=[];if(t-f>40*DAY){let m=mKey(f);const end=mKey(t-1);while(m<=end){const a=Math.max(f,mStart(m)),b=Math.min(t,mEnd(m)+1);const s=salesAll(a,b),p=bkSum('p',a,b);months.push([m,s,p,rnd2(s-p,D.base)]);m=addM(m,1)}}
+  return{S,SC,SD,pays,PT,net:rnd2(S-PT,D.base),ct:rnd2(ct,D.base),cp:rnd2(cp,D.base),my:myDebt(),months}};
  const html=r=>`<div class="rep"><div class="rh"><img src="logo-mark.png" alt=""><img class="rw" src="wordmark-dark.png" alt=""><div><b>${esc(D.shop)}</b>${D.phone?`<small class="num">${esc(D.phone)}</small>`:''}</div><div class="rt">${esc(T('rp2_title'))}<small>${esc(label())}</small></div></div>
- <table class="rp2"><tbody><tr><td>${esc(T('rp2_sales'))}</td><td class="n pd">${fmt(r.S)}</td></tr>
+ <table class="rp2"><tbody><tr><td>${esc(T('rp2_sales'))} · ${esc(T('rp2_cash'))}</td><td class="n">${fmt(r.SC)}</td></tr><tr><td>${esc(T('rp2_sales'))} · ${esc(T('rp2_credit'))}</td><td class="n">${fmt(r.SD)}</td></tr><tr><td><b>${esc(T('rp2_sales'))}</b></td><td class="n pd"><b>${fmt(r.S)}</b></td></tr>
  ${PK.map(k=>`<tr><td>${esc(T('rp2_pays'))} · ${esc(T('pk_'+k))}</td><td class="n">${fmt(r.pays[k])}</td></tr>`).join('')}
  <tr><td><b>${esc(T('rp2_pays'))}</b></td><td class="n tk"><b>${fmt(r.PT)}</b></td></tr></tbody>
  <tfoot><tr><td>${esc(T('rp2_net'))}</td><td class="n ${r.net<0?'tk':'pd'}">${fmt(r.net)}</td></tr></tfoot></table>
@@ -784,7 +790,7 @@ function repSheet(){BKREDRAW=null;const now=new Date(),Y=now.getFullYear(),M=now
  <p id="rpst" style="color:var(--mute);font-size:14px;text-align:center;min-height:20px;margin:8px 0 0"></p>`);
  const card=(l,v,c)=>`<div><span>${esc(l)}</span><b class="num${lc()} ${c||''}">${fmt(v)}</b></div>`;
  const draw=()=>{$('#rf').value=ymd(f);$('#rt').value=ymd(t-1);sheet.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===pr));const r=calc();
-  $('#rbox').innerHTML=`<p style="color:var(--mute);margin:10px 2px 6px;font-size:15px">${esc(label())}</p><div class="bk2">${card(T('rp2_sales'),r.S,'paid')}${card(T('rp2_pays'),r.PT,'debt')}</div>
+  $('#rbox').innerHTML=`<p style="color:var(--mute);margin:10px 2px 6px;font-size:15px">${esc(label())}</p><div class="bk2">${card(T('rp2_sales'),r.S,'paid').replace('</div>',`<small style="display:block;color:var(--mute);font-size:13px">${esc(T('rp2_cash'))} ${fmt(r.SC)} · ${esc(T('rp2_credit'))} ${fmt(r.SD)}</small></div>`)}${card(T('rp2_pays'),r.PT,'debt')}</div>
   <div class="bk2 one">${card(T('rp2_net'),r.net,r.net<0?'debt':'paid')}</div>
   <div class="lst"><span>${PK.map(k=>esc(T('pk_'+k))+' '+`<span class="num${lc()}">${fmt(r.pays[k])}</span>`).join(' · ')}</span></div>
   <div class="lst"><span>${esc(T('rp2_cust_take'))}</span><b class="num${lc()}">${fmt(r.ct)}</b></div><div class="lst"><span>${esc(T('rp2_cust_pay'))}</span><b class="num${lc()}">${fmt(r.cp)}</b></div><div class="lst"><span>${esc(T('rp2_my'))}</span><b class="num${lc()} debt">${fmt(r.my)}</b></div>
@@ -970,7 +976,7 @@ $('#crB').onclick=()=>history.back();
 function homeUi(S,n){
  $('#tlC').innerHTML=isStaff()?esc(T('ap_cust_n',{عدد:D.customers.length})):`<span class="num${lc()}">${fmt(S)}</span>`;
  $('#tlCs').textContent=isStaff()?'':T('ap_cust_s',{عدد:n});
- $('#tlS').innerHTML=`<span class="num${lc()}">${fmt(bkSum('s',day0(0),day0(-1)))}</span>`;
+ $('#tlS').innerHTML=`<span class="num${lc()}">${fmt(salesAll(day0(0),day0(-1)))}</span>`;
  $('#tlP').innerHTML=`<span class="num${lc()}">${fmt(bkSum('p',day0(0),day0(-1)))}</span>`;
  const sp=$('[data-app="sup"]');sp.hidden=isStaff();if(!isStaff())$('#tlD').innerHTML=`<span class="num${lc()}">${fmt(myDebt())}</span>`}
 
