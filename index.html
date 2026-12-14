@@ -58,8 +58,9 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .off{flex:none;display:flex;align-items:center;justify-content:center;gap:40px;font-size:38px;margin:0 44px}
 .ofpick{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.ofpick[hidden]{display:none}.ofpick>div{width:100%;max-width:560px;margin:0 auto;background:var(--paper);border-radius:22px 22px 0 0;padding:16px;display:grid;gap:10px}
 .oflg{display:flex;align-items:center;gap:12px;margin:-2px 0 8px}.oflg img{height:64px;max-width:140px;object-fit:contain;border-radius:10px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px}
+.zbox{background:#fff4e0;border:1.5px solid var(--saffron);border-radius:16px;padding:12px 14px;margin:0 0 12px;color:#3b2f12}.zbox p{margin:0;font-weight:700}.zbox small{display:block;margin:4px 0 10px;color:#6b5a33}
 </style>
-<script src="texts.js?v=15"></script>
+<script src="texts.js?v=16"></script>
 </head>
 <body class="app">
 
@@ -333,11 +334,11 @@ function lateSheet(){const l=lateList();
  sheet.onclick=e=>{const a=e.target.closest('[data-sent]');if(a)setTimeout(()=>{a.textContent=T('late_sent');a.style.background='var(--rule)';a.style.color='var(--ink)'},300)}}
 // ---- day summary ----
 function daySheet(off){const d0=new Date();d0.setHours(0,0,0,0);const from=d0.getTime()-off*86400000,to=from+86400000;let tk=0,pd=0,n=0;const rows=[];
- for(const c of D.customers)for(const x of c.tx)if(x.t>=from&&x.t<to){n++;if(x.k==='take')tk+=x.a;else pd+=x.a;rows.push([x,c])}
+ for(const [x,nm] of custMoves(from,to)){n++;if(x.k==='take')tk+=vB(x);else pd+=vB(x);rows.push([x,{name:nm}])}
  rows.sort((a,b)=>b[0].t-a[0].t);
  openSheet(`${head(T('day_title'))}<div class="chipr">${[0,1,2,3,4,5,6].map(i=>{const d=new Date(from+(off-i)*86400000);return`<button data-d="${i}" class="${i===off?'on':''}">${i===0?esc(T('today')):i===1?esc(T('yesterday')):d.toLocaleDateString('ar-LB',{weekday:'short',day:'numeric'})}</button>`}).join('')}</div>
  <div class="stat3"><div><b class="num${lc()} debt">${fmt(rnd2(tk,D.base))}</b><span>${esc(T('day_took'))}</span></div><div><b class="num${lc()} paid">${fmt(rnd2(pd,D.base))}</b><span>${esc(T('day_paid'))}</span></div><div><b>${n}</b><span>${esc(T('day_count'))}</span></div></div>
- ${rows.map(([x,c])=>`<div class="tx"><div class="w"><b>${esc(c.name)}</b><small>${esc(T(x.k==='take'?'took':'paid'))}${x.n?' · '+esc(x.n):''}${x.by?' · '+esc(x.by):''} · ${new Date(x.t).toLocaleTimeString('ar-LB',{hour:'2-digit',minute:'2-digit'})}</small></div><b class="num${lc()} ${x.k==='take'?'debt':'paid'}">${fmt(x.a)}</b></div>`).join('')||`<p class="empty">${esc(T('day_none'))}</p>`}`);
+ ${rows.map(([x,c])=>`<div class="tx"><div class="w"><b>${esc(c.name)}</b><small>${esc(T(x.k==='take'?'took':'paid'))}${x.n?' · '+esc(x.n):''}${x.by?' · '+esc(x.by):''} · ${new Date(x.t).toLocaleTimeString('ar-LB',{hour:'2-digit',minute:'2-digit'})}</small></div><b class="num${lc()} ${x.k==='take'?'debt':'paid'}">${fmt(vB(x))}</b></div>`).join('')||`<p class="empty">${esc(T('day_none'))}</p>`}`);
  sheet.onclick=e=>{const b=e.target.closest('[data-d]');if(b){stack[stack.length-1]=()=>daySheet(+b.dataset.d);daySheet(+b.dataset.d)}}}
 // ---- ads ----
 function adsUi(){const box=$('#adBox');if(!box)return;
@@ -443,7 +444,9 @@ function openCustomer(id,keep){
   if(kind==='take'&&lim>0&&nb>lim&&!sb.dataset.ok){sb.dataset.ok=1;$('#pv').textContent=T('limit_warn',{المبلغ:fmt(rnd2(nb,D.base)),السقف:fmt(lim)});$('#pv').style.color='var(--debt)';return}
   const it=LNC.read();const x={id:uid(),k:kind,a:toBase(a),c:D.base,r:R(),n:$('#en').value.trim()||itemsText(it,cur),t:Date.now()};if(it.length)x.items=it;if(cur!==D.base){x.oa=a;x.oc=cur}if(isStaff())x.by=STAFF;
   c.tx.push(x);c.m=Date.now();save();render();openCustomer(c.id,true);
-  toast(T(kind==='take'?'t_take':'t_pay',{الاسم:c.name,المبلغ:amt(x)}),()=>{c.tx=c.tx.filter(y=>y.id!==x.id);kill(x.id)})};
+  toast(T(kind==='take'?'t_take':'t_pay',{الاسم:c.name,المبلغ:amt(x)}),()=>{c.tx=c.tx.filter(y=>y.id!==x.id);kill(x.id)});
+  if(kind==='pay')if(bal(c)===0&&!isStaff()){const box=document.createElement('div');box.className='zbox';box.innerHTML=`<p>${esc(T('z_ask',{الاسم:c.name}))}</p><small>${esc(T('z_note'))}</small><div class="two"><button type="button" class="btn red" data-zyes>${esc(T('z_yes'))}</button><button type="button" class="btn ghost" data-zno>${esc(T('z_no'))}</button></div>`;const o=sheet.querySelector('.owe');o&&o.after(box);
+   box.querySelector('[data-zno]').onclick=()=>box.remove();box.querySelector('[data-zyes]').onclick=()=>{closeAccount(c);closeSheet();toast(T('z_done',{الاسم:c.name}))}}};
  sheet.onclick=e=>{const t=e.target.closest('button');if(!t)return;
   if(LNC.click(t))return;
   if(t.dataset.qi!==undefined){const it=D.items[+t.dataset.qi];if(it.c!==cur&&LNC.empty()){cur=it.c;sheet.querySelectorAll('[data-cur]').forEach(x=>x.classList.toggle('on',x.dataset.cur===cur))}
@@ -453,7 +456,8 @@ function openCustomer(id,keep){
   else if(t.dataset.rm){const i=c.tx.findIndex(y=>y.id===t.dataset.rm);const [x]=c.tx.splice(i,1);kill(x.id);c.m=Date.now();save();openCustomer(c.id,true);toast(T('t_deleted_tx'),()=>{revive(x.id);c.tx.splice(i,0,x)})}
   else if(t.dataset.link!==undefined){push();navigator.clipboard.writeText(SITE+'?s='+c.tok).then(()=>toast(T('t_copied'))).catch(()=>toast(SITE+'?s='+c.tok))}
   else if(t.dataset.stmt!==undefined){show(()=>stmtSheet(c))}
-  else if(t.dataset.settle!==undefined){const bb=bal(c);if(bb<=0)return;const x={id:uid(),k:'pay',a:bb,c:D.base,r:R(),n:T('settle_note'),t:Date.now()};c.tx.push(x);c.m=Date.now();save();render();openCustomer(c.id,true);toast(T('t_settled',{الاسم:c.name}),()=>{c.tx=c.tx.filter(y=>y!==x);kill(x.id)})}};
+  else if(t.dataset.settle!==undefined){const bb=bal(c);if(bb<=0)return;const x={id:uid(),k:'pay',a:bb,c:D.base,r:R(),n:T('settle_note'),t:Date.now()};c.tx.push(x);c.m=Date.now();save();render();openCustomer(c.id,true);toast(T('t_settled',{الاسم:c.name}),()=>{c.tx=c.tx.filter(y=>y!==x);kill(x.id)});if(bal(c)===0&&!isStaff()){const box=document.createElement('div');box.className='zbox';box.innerHTML=`<p>${esc(T('z_ask',{الاسم:c.name}))}</p><small>${esc(T('z_note'))}</small><div class="two"><button type="button" class="btn red" data-zyes>${esc(T('z_yes'))}</button><button type="button" class="btn ghost" data-zno>${esc(T('z_no'))}</button></div>`;const o=sheet.querySelector('.owe');o&&o.after(box);
+   box.querySelector('[data-zno]').onclick=()=>box.remove();box.querySelector('[data-zyes]').onclick=()=>{closeAccount(c);closeSheet();toast(T('z_done',{الاسم:c.name}))}}}};
 }
 
 // ---- statement by period, PDF and sharing ----
@@ -537,7 +541,7 @@ function setBase(nb){if(nb===D.base)return;for(const c of D.customers){for(const
  // keep the original amount visible for entries that were made in the old base
  const cv=x=>{if(x.c!==nb){x.a=rnd2(conv(x.a,x.c,nb,x.r||R()),nb);x.c=nb}if(x.oc===nb){delete x.oa;delete x.oc}};
  for(const s of D.sups){s.tx.forEach(cv);s.m=Date.now()}
- for(const m in BK){BK[m].s.forEach(cv);BK[m].p.forEach(cv);BK[m].dirty=true}bkSaveLocal();clearTimeout(bkT);bkT=setTimeout(bkPush,1500);
+ for(const m in BK){BK[m].s.forEach(cv);BK[m].p.forEach(cv);(BK[m].c||[]).forEach(cv);BK[m].dirty=true}bkSaveLocal();clearTimeout(bkT);bkT=setTimeout(bkPush,1500);
  D.base=nb}
 function settings(){
  const out=`<div class="gap"></div><button class="btn ghost" data-out style="color:var(--debt)">${esc(T('set_logout'))}</button>`;
@@ -560,7 +564,11 @@ function settings(){
  <div class="two"><input class="in" id="stn" placeholder="${esc(T('staff_name'))}"><input class="in" id="stp" placeholder="${esc(T('staff_pass'))}" style="direction:ltr"></div><p class="obe" id="ste"></p><button type="button" class="btn ghost" data-addst>${esc(T('staff_add'))}</button>
  <label class="f">${esc(T('set_changepass'))}</label><p style="margin:0 0 8px;font-size:15px;color:var(--mute)">${esc(T('set_login'))}</p>
  <form id="cpf"><div class="two"><input class="in" id="cp1" type="password" autocomplete="new-password" placeholder="${esc(T('np_pass'))}"><input class="in" id="cp2" type="password" autocomplete="new-password" placeholder="${esc(T('np_pass2'))}"></div><p class="obe" id="cpe"></p><button class="btn ghost">${esc(T('set_changepass'))}</button></form>
+ <label class="f">${esc(T('bk_title'))}</label><p style="margin:0 0 8px;font-size:15px;color:var(--mute)">${esc(T('bk_hint'))}</p>
+ <div class="two"><button type="button" class="btn ghost" data-bkdl>${esc(T('bk_dl'))}</button><button type="button" class="btn ghost" data-bkup>${esc(T('bk_up'))}</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><p class="obe" id="bke"></p>
  ${out}`);
+ sheet.querySelector('[data-bkdl]').onclick=backupDownload;sheet.querySelector('[data-bkup]').onclick=()=>$('#bkf').click();
+ $('#bkf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=backupRestore(JSON.parse(await f.text()));$('#bke').style.color='var(--paid)';$('#bke').textContent=T('bk_done',{عدد:n})}catch(err){$('#bke').style.color='';$('#bke').textContent=T('bk_bad')}e.target.value=''};
  let nb=D.base,ic='USD';
  const loadStaff=()=>rpc('sj_staff_list',{p_key:KEYV}).then(l=>{$('#stl').innerHTML=(l||[]).map(x=>`<div class="lst"><span>${esc(x.name)}</span><button type="button" data-offst="${esc(x.id)}">${esc(T('staff_remove'))}</button></div>`).join('')}).catch(()=>{$('#stl').innerHTML=`<p class="obe">${esc(T('lg_offline'))}</p>`});
  loadStaff();
@@ -592,11 +600,11 @@ const kill=id=>{(D.del=D.del||{})[id]=Date.now()};const revive=id=>{if(D.del)del
 const PK=['buy','bill','other'];
 const BKEY='sajilha.books';let BK={};try{BK=JSON.parse(localStorage.getItem(BKEY)||'{}')||{}}catch(e){}
 const bkSaveLocal=()=>{try{localStorage.setItem(BKEY,JSON.stringify(BK))}catch(e){}};
-const bkM=m=>BK[m]||(BK[m]={s:[],p:[],del:{},at:null,dirty:false});
+const bkM=m=>BK[m]||(BK[m]={s:[],p:[],c:[],del:{},at:null,dirty:false});
 const bkTouch=m=>{bkM(m).dirty=true;bkSaveLocal();clearTimeout(bkT);bkT=setTimeout(bkPush,1200);setSync('wait')};
 let bkT,bkBusy=false;
-const bkList=(k,f,t)=>{const out=[];const a=mKey(f),b=mKey(Math.max(f,t-1));for(const m in BK)if(m>=a&&m<=b)for(const x of BK[m][k])if(x.t>=f&&x.t<t)out.push(x);return out};
-const bkAll=k=>{const out=[];for(const m in BK)out.push(...BK[m][k]);return out};
+const bkList=(k,f,t)=>{const out=[];const a=mKey(f),b=mKey(Math.max(f,t-1));for(const m in BK)if(m>=a&&m<=b)for(const x of BK[m][k]||[])if(x.t>=f&&x.t<t)out.push(x);return out};
+const bkAll=k=>{const out=[];for(const m in BK)out.push(...(BK[m][k]||[]));return out};
 const bkSum=(k,f,t,p)=>rnd2(bkList(k,f,t).reduce((s,x)=>!p||p(x)?s+vB(x):s,0),D.base);
 const bkAdd=(k,x)=>{const m=mKey(x.t);bkM(m)[k].push(x);bkTouch(m)};
 const bkFind=id=>{for(const m in BK)for(const k of ['s','p']){const i=BK[m][k].findIndex(x=>x.id===id);if(i>=0)return{m,k,i,x:BK[m][k][i]}}return null};
@@ -605,19 +613,19 @@ const bkBack=f=>{const b=bkM(f.m);delete b.del[f.x.id];b[f.k].splice(f.i,0,f.x);
 const bkEdit=(x)=>{x.e=Date.now();const f=bkFind(x.id);if(f)bkTouch(f.m)};
 // union by id; for the same entry the later edit wins; deleted ids stay deleted
 const unite=(a,b,del)=>{const m=new Map();for(const x of [...(b||[]),...(a||[])]){if(del[x.id])continue;const y=m.get(x.id);if(!y||(x.e||x.t)>=(y.e||y.t))m.set(x.id,x)}return[...m.values()]};
-const bkMerge=(L,Rm)=>{const del={...(Rm.del||{}),...(L.del||{})};const lim=Date.now()-120*DAY;for(const k in del)if(del[k]<lim)delete del[k];return{s:unite(L.s,Rm.s,del),p:unite(L.p,Rm.p,del),del}};
+const bkMerge=(L,Rm)=>{const del={...(Rm.del||{}),...(L.del||{})};const lim=Date.now()-120*DAY;for(const k in del)if(del[k]<lim)delete del[k];return{s:unite(L.s,Rm.s,del),p:unite(L.p,Rm.p,del),c:unite(L.c,Rm.c,del),del}};
 async function bkPull(){if(!AUTH||!D.setup)return;
  let since=null;for(const m in BK)if(BK[m].at&&(!since||BK[m].at>since))since=BK[m].at;
  const rows=await rpc('sj_book_load',{p_key:KEYV,p_since:since});let ch=false;
  for(const r of rows||[]){const b=bkM(r.m);const d=r.data||{};if(b.at===r.at)continue;
-  if(b.dirty){const mg=bkMerge(b,d);b.s=mg.s;b.p=mg.p;b.del=mg.del}else{b.s=d.s||[];b.p=d.p||[];b.del=d.del||{}}b.at=r.at;ch=true}
+  if(b.dirty){const mg=bkMerge(b,d);b.s=mg.s;b.p=mg.p;b.c=mg.c;b.del=mg.del}else{b.s=d.s||[];b.p=d.p||[];b.c=d.c||[];b.del=d.del||{}}b.at=r.at;ch=true}
  if(ch){bkSaveLocal();render();if(typeof BKREDRAW==='function')BKREDRAW()}
  if(Object.values(BK).some(b=>b.dirty))bkPush()}
 async function bkPush(){if(!AUTH||!D.setup||bkBusy)return;bkBusy=true;
  try{for(const m of Object.keys(BK)){const b=BK[m];if(!b.dirty)continue;
-   for(let i=0;i<3;i++){try{b.dirty=false;const at=await rpc('sj_book_save',{p_key:KEYV,p_month:m,p_data:{s:b.s,p:b.p,del:b.del},p_base:b.at});b.at=at;break}
+   for(let i=0;i<3;i++){try{b.dirty=false;const at=await rpc('sj_book_save',{p_key:KEYV,p_month:m,p_data:{s:b.s,p:b.p,c:b.c||[],del:b.del},p_base:b.at});b.at=at;break}
     catch(e){if(!String(e.message).includes('conflict')){b.dirty=true;throw e}
-     const r=await rpc('sj_book_load',{p_key:KEYV,p_since:null,p_month:m});const d=(r&&r[0])||{data:{},at:null};const mg=bkMerge(b,d.data||{});b.s=mg.s;b.p=mg.p;b.del=mg.del;b.at=d.at;b.dirty=true}}
+     const r=await rpc('sj_book_load',{p_key:KEYV,p_since:null,p_month:m});const d=(r&&r[0])||{data:{},at:null};const mg=bkMerge(b,d.data||{});b.s=mg.s;b.p=mg.p;b.c=mg.c;b.del=mg.del;b.at=d.at;b.dirty=true}}
    bkSaveLocal()}
   setSync('ok');if(typeof BKREDRAW==='function')BKREDRAW()}
  catch(e){authErr(e)}finally{bkBusy=false}}
@@ -630,6 +638,20 @@ function mergeD(A,B){const nw=(A.t||0)>=(B.t||0)?A:B,ol=nw===A?B:A;
  return{...nw,del,customers:ent(nw.customers,ol.customers),sups:ent(nw.sups,ol.sups)}}
 
 // suppliers: what I took on credit minus what I paid them (payments are entries in "payments of the day" linked by x.s)
+// backup: one file with the whole ledger and the sales/payments books; restoring only adds what is missing, it never deletes
+function backupDownload(){const books={};for(const m in BK){const b=BK[m];books[m]={s:b.s,p:b.p,c:b.c||[],del:b.del}}
+ const data={app:'sajilha',v:1,at:new Date().toISOString(),shop:D.shop,ledger:D,books};
+ const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const n=(T('bk_file')+' '+(D.shop||'')+' '+ymd(Date.now())).replace(/[\\/:*?"<>|#&']/g,'').replace(/\s+/g,' ').trim()+'.json';
+ const file=new File([blob],n,{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:n}).catch(()=>{})}
+ else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}
+function backupRestore(f){if(!f||f.app!=='sajilha'||!f.ledger||!Array.isArray(f.ledger.customers))throw new Error('bad');
+ const before=D.customers.length;const L=f.ledger;L.t=0;D=mergeD(D,L);migrate();D.t=Date.now();save();
+ for(const m in f.books||{}){const b=bkM(m),mg=bkMerge(b,f.books[m]);b.s=mg.s;b.p=mg.p;b.c=mg.c;b.del=mg.del;bkTouch(m)}
+ render();return Math.max(0,D.customers.length-before)}
+// moves of customers between two times, closed accounts included: [move, name, customer or null]
+const custMoves=(f,t)=>{const out=[];for(const c of D.customers)for(const x of c.tx)if(x.t>=f&&x.t<t)out.push([x,c.name,c]);for(const x of bkList('c',f,t))out.push([x,x.nm||'',null]);return out};
+function closeAccount(c){for(const x of c.tx){const y={...x,nm:c.name};delete y.items;bkM(mKey(x.t)).c.push(y);bkTouch(mKey(x.t))}D.customers=D.customers.filter(y=>y!==c);kill(c.id);save();render()}
 const supPaid=s=>bkAll('p').reduce((a,x)=>x.s===s.id?a+vB(x):a,0);
 const supBal=s=>rnd2(s.tx.reduce((a,x)=>a+vB(x),0)-supPaid(s),D.base);
 const myDebt=()=>rnd2(D.sups.reduce((a,s)=>a+Math.max(0,supBal(s)),0),D.base);
@@ -742,7 +764,7 @@ function repSheet(){BKREDRAW=null;const now=new Date(),Y=now.getFullYear(),M=now
  let pr='month',[f,t]=P.month;
  const label=()=>{const a=new Date(f).toLocaleDateString('ar-LB',{dateStyle:'medium'}),b=new Date(t-1).toLocaleDateString('ar-LB',{dateStyle:'medium'});return(pr!=='custom'?T('rp2_'+pr)+' · ':'')+(a===b?a:a+' – '+b)};
  const calc=()=>{const S=bkSum('s',f,t),pays={};let PT=0;for(const k of PK){pays[k]=bkSum('p',f,t,x=>(x.k||'other')===k);PT+=pays[k]}PT=rnd2(PT,D.base);
-  let ct=0,cp=0;for(const c of D.customers)for(const x of c.tx)if(x.t>=f&&x.t<t){if(x.k==='take')ct+=vB(x);else cp+=vB(x)}
+  let ct=0,cp=0;for(const [x] of custMoves(f,t)){if(x.k==='take')ct+=vB(x);else cp+=vB(x)}
   const months=[];if(t-f>40*DAY){let m=mKey(f);const end=mKey(t-1);while(m<=end){const a=Math.max(f,mStart(m)),b=Math.min(t,mEnd(m)+1);const s=bkSum('s',a,b),p=bkSum('p',a,b);months.push([m,s,p,rnd2(s-p,D.base)]);m=addM(m,1)}}
   return{S,pays,PT,net:rnd2(S-PT,D.base),ct:rnd2(ct,D.base),cp:rnd2(cp,D.base),my:myDebt(),months}};
  const html=r=>`<div class="rep"><div class="rh"><img src="logo-mark.png" alt=""><img class="rw" src="wordmark-dark.png" alt=""><div><b>${esc(D.shop)}</b>${D.phone?`<small class="num">${esc(D.phone)}</small>`:''}</div><div class="rt">${esc(T('rp2_title'))}<small>${esc(label())}</small></div></div>
@@ -775,7 +797,7 @@ function repSheet(){BKREDRAW=null;const now=new Date(),Y=now.getFullYear(),M=now
   for(const x of bkList('s',f,t))add(x,T('rp2_k_sale'));
   for(const x of bkList('p',f,t)){const s=x.s&&D.sups.find(y=>y.id===x.s);add(x,T('rp2_pays')+' · '+T('pk_'+(x.k||'other')),s&&s.name)}
   for(const s of D.sups)for(const x of s.tx)if(x.t>=f&&x.t<t)add(x,T('rp2_k_supdebt'),s.name);
-  for(const c of D.customers)for(const x of c.tx)if(x.t>=f&&x.t<t)add(x,T(x.k==='take'?'took':'paid'),c.name);
+  for(const [x,nm] of custMoves(f,t))add(x,T(x.k==='take'?'took':'paid'),nm);
   const [hd,...body]=rows;body.sort((a,b)=>(a[0]+a[1]).localeCompare(b[0]+b[1]));
   return new Blob(['﻿'+[hd,...body].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})};
  sheet.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
