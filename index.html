@@ -56,8 +56,10 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .ofb{position:absolute;top:14px;left:14px;border-radius:50%;background:var(--badge);color:#fff;display:grid;place-items:center;font-weight:700;transform:rotate(-12deg);z-index:2}
 .ofl{flex-direction:row;width:100%;border-radius:0;box-shadow:none;background:transparent;border-bottom:2px dashed var(--line);padding:0 6px;gap:20px;align-items:center}.ofl .ofn{flex:1;text-align:start}.ofbl{position:static;border-radius:14px;padding:4px 12px;transform:none}
 .off{flex:none;display:flex;align-items:center;justify-content:center;gap:40px;font-size:38px;margin:0 44px}
+.ofpick{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.ofpick[hidden]{display:none}.ofpick>div{width:100%;max-width:560px;margin:0 auto;background:var(--paper);border-radius:22px 22px 0 0;padding:16px;display:grid;gap:10px}
+.oflg{display:flex;align-items:center;gap:12px;margin:-2px 0 8px}.oflg img{height:64px;max-width:140px;object-fit:contain;border-radius:10px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px}
 </style>
-<script src="texts.js?v=14"></script>
+<script src="texts.js?v=15"></script>
 </head>
 <body class="app">
 
@@ -827,7 +829,7 @@ const OF_TPL={
  navy:{bg:'#14213d',hd:'#0e1830',hdTx:'#fff',acc:'#fca311',card:'#1f2f56',cardTx:'#ffffff',price:'#fca311',priceTx:'#14213d',old:'#a9b4cc',badge:'#fca311',line:'#2c3e6b'}};
 const OF_W=1080,OF_H=1528;
 function ofHtml(){const t=OF_TPL[OF.tpl]||OF_TPL.souq,its=OF.items.filter(i=>i.name||ofNum(i.after));const n=Math.max(1,its.length);
- const logo=D.brand&&D.brand.mode==='logo'&&D.brand.logo;const title=OF.kind==='custom'?(OF.title||T('of_k_custom')):T('of_k_'+OF.kind);
+ const logo=D.brand&&D.brand.mode==='logo'&&D.brand.logo&&(D.brand.useCut&&D.brand.cut?D.brand.cut:D.brand.logo);const title=OF.kind==='custom'?(OF.title||T('of_k_custom')):T('of_k_'+OF.kind);
  const f=OF.from||ymd(Date.now()),to=OF.to||f;const dates=f===to?T('of_on',{اليوم:ofLatn(pYmd(f))}):T('of_range',{من:ofLatn(pYmd(f)),لـ:ofLatn(pYmd(to))});
  const HH=t.list?330:360,FH=96,pad=44,gap=22;const bodyH=OF_H-HH-FH-pad;
  const [cols,rows]=t.list?[1,n]:n<=1?[1,1]:n<=3?[1,n]:n<=4?[2,2]:n<=6?[2,3]:n<=9?[3,3]:n<=12?[3,4]:[4,4];
@@ -867,6 +869,7 @@ function offersSheet(){BKREDRAW=null;if(!OF.cur)OF.cur=D.base;if(!OF.from){OF.fr
  <input class="in" id="ofT" value="${esc(OF.title)}" placeholder="${esc(T('of_title_ph'))}" ${OF.kind==='custom'?'':'hidden'}>
  <div class="two"><div><label class="f" for="ofF" style="margin-top:0">${esc(T('rp2_from'))}</label><input class="in" type="date" id="ofF" value="${esc(OF.from)}"></div><div><label class="f" for="ofTo" style="margin-top:0">${esc(T('rp2_to'))}</label><input class="in" type="date" id="ofTo" value="${esc(OF.to)}"></div></div>
  <label class="f">${esc(T('of_top'))}</label><div class="chipr" role="group"><button type="button" data-bm="name" class="${brand.mode!=='logo'?'on':''}">${esc(T('of_use_name'))}</button><button type="button" data-bm="logo" class="${brand.mode==='logo'?'on':''}">${esc(brand.logo?T('of_use_logo'):T('of_up_logo'))}</button>${brand.logo?`<button type="button" data-newlogo>${esc(T('of_new_logo'))}</button>`:''}</div>
+ ${brand.logo&&brand.mode==='logo'?`<div class="oflg"><img src="${esc(brand.useCut&&brand.cut?brand.cut:brand.logo)}" alt=""><div class="ofcut"><button type="button" data-lcut class="${brand.useCut?'on':''}">${esc(brand.useCut?T('of_cut_on'):T('of_cut'))}</button></div></div>`:''}
  <label class="f" for="ofW">${esc(T('of_write'))}</label><textarea class="in" id="ofW" rows="3" placeholder="${esc(T('of_write_ph'))}" style="height:auto;padding:12px;line-height:1.6"></textarea>
  <button type="button" class="btn ghost" data-parse>${esc(T('of_parse'))}</button>
  <div class="chipr" role="group" style="margin-top:12px"><button type="button" data-oc="USD" class="${OF.cur==='USD'?'on':''}">$</button><button type="button" data-oc="LBP" class="${OF.cur==='LBP'?'on':''}">ل.ل</button><button type="button" data-disc class="${OF.disc?'on':''}">${esc(T('of_disc'))}</button></div>
@@ -878,7 +881,9 @@ function offersSheet(){BKREDRAW=null;if(!OF.cur)OF.cur=D.base;if(!OF.from){OF.fr
  <button class="btn" data-ofimg style="background:#25845a">${esc(T('of_share_img'))}</button><div class="gap"></div>
  <div class="two"><button class="btn ghost" data-ofpdf>${esc(T('of_pdf'))}</button><button class="btn ghost" data-ofpdfs>${esc(T('of_share_pdf'))}</button></div>
  <p id="ofSt" style="color:var(--mute);font-size:14px;text-align:center;min-height:20px;margin:8px 0 0"></p>
- <input type="file" id="ofFile" accept="image/*" hidden><input type="file" id="ofLogo" accept="image/*" hidden>`);
+ <input type="file" id="ofCam" accept="image/*" capture="environment" hidden><input type="file" id="ofGal" accept="image/*" hidden>
+ <div id="ofPick" class="ofpick" hidden><div><button type="button" class="btn" data-pick="ofCam">📷 ${esc(T('of_pick_cam'))}</button><button type="button" class="btn ghost" data-pick="ofGal">🖼️ ${esc(T('of_pick_gal'))}</button><button type="button" class="btn ghost" data-pick="">${esc(T('cancel'))}</button></div></div>`);
+ let pickFor=null;const pick=what=>{pickFor=what;$('#ofPick').hidden=false};
  let pvT=0;const prev=()=>{clearTimeout(pvT);pvT=setTimeout(()=>{const pv=$('#ofPv');if(!pv)return;const k=pv.clientWidth/OF_W;pv.style.height=OF_H*k+'px';pv.innerHTML=`<div style="transform:scale(${k});transform-origin:top right;width:${OF_W}px">${ofHtml()}</div>`;ofFit(pv);ofKeep()},120)};
  const list=()=>{$('#ofList').innerHTML=OF.items.map(itemRow).join('');prev()};
  const st=t=>{const e=$('#ofSt');if(e)e.textContent=t||''};
@@ -887,8 +892,9 @@ function offersSheet(){BKREDRAW=null;if(!OF.cur)OF.cur=D.base;if(!OF.from){OF.fr
   if(e.target.id==='ofT'){OF.title=e.target.value;prev()}else if(e.target.id==='ofA'){OF.addr=e.target.value;prev()}};
  sheet.onchange=async e=>{const id=e.target.id;
   if(id==='ofF'||id==='ofTo'){OF.from=$('#ofF').value||ymd(Date.now());OF.to=$('#ofTo').value||OF.from;if(OF.to<OF.from)[OF.from,OF.to]=[OF.to,OF.from];prev()}
-  else if(id==='ofFile'&&e.target.files[0]){const i=+e.target.dataset.i;st(T('of_working'));try{OF.items[i].ph=await ofShrink(e.target.files[0],900,'image/jpeg');OF.items[i].cut='';OF.items[i].useCut=false;st('');list()}catch(err){st(T('of_img_fail'))}e.target.value=''}
-  else if(id==='ofLogo'&&e.target.files[0]){try{D.brand={logo:await ofShrink(e.target.files[0],420,'image/png'),mode:'logo'};save();offersSheet()}catch(err){st(T('of_img_fail'))}e.target.value=''}};
+  else if((id==='ofCam'||id==='ofGal')&&e.target.files[0]&&pickFor==='logo'){try{D.brand={logo:await ofShrink(e.target.files[0],420,'image/png'),mode:'logo',cut:'',useCut:false};save();offersSheet()}catch(err){st(T('of_img_fail'))}e.target.value=''}
+  else if((id==='ofCam'||id==='ofGal')&&e.target.files[0]&&pickFor!==null){const i=+pickFor;st(T('of_working'));try{OF.items[i].ph=await ofShrink(e.target.files[0],900,'image/jpeg');OF.items[i].cut='';OF.items[i].useCut=false;st('');list()}catch(err){st(T('of_img_fail'))}e.target.value=''}
+};
  const out=async(how)=>{const its=OF.items.filter(i=>i.name||ofNum(i.after));if(!its.length){st(T('of_need'));return}st(T('rp_preparing'));
   try{const cv=await ofRender();st('');const dl=(b,n)=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
    let blob,name;if(how==='img'){blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));name=ofName('.jpg')}
@@ -900,15 +906,18 @@ function offersSheet(){BKREDRAW=null;if(!OF.cur)OF.cur=D.base;if(!OF.from){OF.fr
  sheet.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.kind){OF.kind=d.kind;sheet.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('on',x===b));$('#ofT').hidden=OF.kind!=='custom';
    const t=ymd(Date.now());OF.from=t;OF.to=OF.kind==='week'?ymd(day0(-6)):t;$('#ofF').value=OF.from;$('#ofTo').value=OF.to;prev()}
-  else if(d.bm){if(d.bm==='logo'&&!(D.brand&&D.brand.logo)){$('#ofLogo').click();return}D.brand=Object.assign(D.brand||{},{mode:d.bm});save();sheet.querySelectorAll('[data-bm]').forEach(x=>x.classList.toggle('on',x===b));prev()}
-  else if(d.newlogo!==undefined)$('#ofLogo').click();
+  else if(d.pick!==undefined){$('#ofPick').hidden=true;if(d.pick)$('#'+d.pick).click()}
+  else if(d.bm){if(d.bm==='logo'&&!(D.brand&&D.brand.logo)){pick('logo');return}D.brand=Object.assign(D.brand||{},{mode:d.bm});save();offersSheet()}
+  else if(d.newlogo!==undefined)pick('logo');
+  else if(d.lcut!==undefined){const br=D.brand;if(br.useCut){br.useCut=false;save();offersSheet();return}if(br.cut){br.useCut=true;save();offersSheet();return}
+   b.disabled=true;b.textContent=T('of_cutting');try{br.cut=await ofCut(br.logo);br.useCut=true;save();offersSheet()}catch(err){b.disabled=false;b.textContent=T('of_cut');st(T('of_cut_fail'))}}
   else if(d.parse!==undefined){const n=ofParse($('#ofW').value);if(!n.length){$('#ofW').focus();return}OF.items=OF.items.filter(i=>i.name||i.after||i.ph).concat(n.map(x=>({...x,ph:'',cut:'',useCut:false}))).slice(0,16);$('#ofW').value='';
    sheet.querySelectorAll('[data-oc]').forEach(x=>x.classList.toggle('on',x.dataset.oc===OF.cur));list();toast(T('of_parsed',{عدد:n.length}))}
   else if(d.oc){OF.cur=d.oc;sheet.querySelectorAll('[data-oc]').forEach(x=>x.classList.toggle('on',x===b));prev()}
   else if(d.disc!==undefined){OF.disc=!OF.disc;b.classList.toggle('on',OF.disc);prev()}
   else if(d.addi!==undefined){if(OF.items.length>=16){toast(T('of_max'));return}OF.items.push({name:'',after:'',before:'',ph:'',cut:'',useCut:false});list();const r=sheet.querySelectorAll('.ofr');r[r.length-1].querySelector('input').focus()}
   else if(d.rmi!==undefined){OF.items.splice(+d.rmi,1);list()}
-  else if(d.ph!==undefined){const f=$('#ofFile');f.dataset.i=d.ph;f.click()}
+  else if(d.ph!==undefined)pick(d.ph);
   else if(d.rmph!==undefined){Object.assign(OF.items[+d.rmph],{ph:'',cut:'',useCut:false});list()}
   else if(d.cut!==undefined){const it=OF.items[+d.cut];if(it.useCut){it.useCut=false;list();return}
    if(it.cut){it.useCut=true;list();return}b.disabled=true;b.textContent=T('of_cutting');
