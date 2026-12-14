@@ -289,9 +289,9 @@ function shopForm(id){const s=id?DATA.shops.find(x=>x.id===id):{};
  $('#f_plan').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;if(b.dataset.pl!==pl){pl=b.dataset.pl;$('#f_price').value='';$('#f_in').value='';$('#f_ip').value=''}drawPlan()};
  ['f_price','f_in','f_ip'].forEach(k=>$('#'+k).addEventListener('input',drawPlan));drawPlan();
  $('#sf').onsubmit=async e=>{e.preventDefault();const p={id:id||'',shop_name:$('#f_shop').value,owner_name:$('#f_owner').value,phone:$('#f_phone').value,note:$('#f_note').value,region:$('#f_reg').value,...sub()};
-  if(+p.intro_n>120||+p.intro_n<0){$('#ferr').textContent='المدة بالبداية لازم تكون بين 0 و120';return}
+  if(+p.intro_n>120||+p.intro_n<0){$('#ferr').textContent='المدة بالبداية ينبغي تكون بين 0 و120';return}
   if(ROLE==='admin'){p.agent_id=$('#f_agent').value;const on=$('#f_on');if(on)p.active=on.checked}
-  const pw=$('#f_pass').value.trim();p.password=pw;if(pw&&pw.length<4){$('#ferr').textContent='كلمة السر لازم تكون 4 حروف أو أكتر';return}
+  const pw=$('#f_pass').value.trim();p.password=pw;if(pw&&pw.length<4){$('#ferr').textContent='كلمة السر ينبغي تكون 4 حروف أو أكتر';return}
   try{const nid=await rpc('sj_shop_save',{p_token:TOK,p});await reload();
    if(pw){const w=wa(p.phone,T('m_shop_welcome',{الاسم:p.owner_name||p.shop_name,الرابط:SITE,المحل:p.shop_name,كلمة_السر:pw}));stack[stack.length-1]=()=>done('انحفظ ✓ · اسم المحل: '+p.shop_name+' · كلمة السر: '+pw,w,'ابعتلو معلومات الدخول عالواتساب',()=>shopView(nid));stack[stack.length-1]()}
    else if(id)history.back();else{stack[stack.length-1]=()=>shopView(nid);shopView(nid)}}
@@ -360,7 +360,7 @@ function agentForm(id){const a=id?agent(id):{commission:S().commission,active:tr
  ${id?`<label class="ck"><input type="checkbox" id="a_act" ${a.active?'checked':''}> شغّال (إذا شلتها ما بيقدر يفوت)</label>`:''}
  <p class="err" id="aerr"></p><button class="btn w">حفظ</button></form></div>`);
  $('#af').onsubmit=async e=>{e.preventDefault();const pw=$('#a_pass').value;const p={id:id||'',name:$('#a_name').value,phone:$('#a_phone').value,email:$('#a_email').value,password:pw,commission:$('#a_com').value,active:id?$('#a_act').checked:true};
-  if(!p.phone&&!p.email){$('#aerr').textContent='لازم رقم أو جيميل ليفوت فيهم';return}
+  if(!p.phone&&!p.email){$('#aerr').textContent='ينبغي رقم أو جيميل ليفوت فيهم';return}
   try{const nid=await rpc('sj_agent_save',{p_token:TOK,p});await reload();
    if(pw){const w=wa(p.phone,T('m_agent_welcome',{الاسم:p.name,الرابط:SITE+'admin.html',الدخول:p.phone||p.email,كلمة_السر:pw}));stack[stack.length-1]=()=>done('انحفظ ✓',w,'ابعتلو معلومات الدخول عالواتساب',()=>agentView(nid));stack[stack.length-1]()}
    else{stack[stack.length-1]=()=>agentView(nid);agentView(nid)}}catch(err){$('#aerr').textContent=String(err.message).includes('short')?'كلمة السر قصيرة':'ما انحفظ، جرّب كمان مرة'}}}
@@ -418,7 +418,7 @@ function viewSettings(){const s=S();
  <div class="savebar"><button class="btn">حفظ النصوص</button><span id="tmsg"></span></div></form>`);
  $('#setF').onsubmit=async e=>{e.preventDefault();const raw=digits($('#s_rate').value).replace(/[^0-9]/g,'');
   const p={price:$('#s_price').value,price_year:$('#s_py').value,free_months:$('#s_free').value,commission:$('#s_com').value,lock_days:$('#s_lock').value,rate:raw,admin_ids:$('#s_ids').value.trim(),password:$('#s_pw').value};
-  if(p.password&&p.password.length<8){$('#smsg').className='err';$('#smsg').textContent='كلمة السر لازم تكون 8 حروف أو أكتر';return}
+  if(p.password&&p.password.length<8){$('#smsg').className='err';$('#smsg').textContent='كلمة السر ينبغي تكون 8 حروف أو أكتر';return}
   try{await rpc('sj_settings_save',{p_token:TOK,p});await reload();$('#s_pw').value='';$('#smsg').className='okm';$('#smsg').textContent='انحفظ ✓'}catch(err){$('#smsg').className='err';$('#smsg').textContent='ما انحفظ، جرّب كمان مرة'}};
  $('#wabiz').onchange=e=>{try{localStorage.setItem('sj.wabiz',e.target.checked?'1':'0')}catch(err){}};
  $('#tpl').onclick=e=>{const b=e.target.closest('[data-reset]');if(b)$('#t_'+b.dataset.reset).value=DEF[b.dataset.reset]};
