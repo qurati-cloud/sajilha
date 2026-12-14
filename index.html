@@ -60,8 +60,13 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .oflg{display:flex;align-items:center;gap:12px;margin:-2px 0 8px}.oflg img{height:64px;max-width:140px;object-fit:contain;border-radius:10px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px}
 .zbox{background:#fff4e0;border:1.5px solid var(--saffron);border-radius:16px;padding:12px 14px;margin:0 0 12px;color:#3b2f12}.zbox p{margin:0;font-weight:700}.zbox small{display:block;margin:4px 0 10px;color:#6b5a33}
 .tx.crd{opacity:.9}
+.imph{margin:8px 0}.imph img{display:block;width:100%;max-height:230px;object-fit:contain;border-radius:12px;background:#000;cursor:zoom-in}.imph img.big{max-height:none;cursor:zoom-out}.imphb{margin-top:6px}
+.imst{color:var(--mute);font-size:14px;min-height:18px;margin:6px 0}.imun{color:#8a5a00;font-weight:700;font-size:14px;margin:4px 0}
+.imr{display:grid;grid-template-columns:1fr 96px 44px 30px;gap:6px;padding:6px;margin:0 -6px 4px;border-radius:12px}.imr .in{height:46px;font-size:16px;padding:0 10px}.imr [data-f="amount"]{direction:ltr;text-align:right}
+.imr.unsure{background:#fff1c2;box-shadow:inset 0 0 0 2px #e0b23a}.imc{border:1.5px solid var(--rule);border-radius:12px;background:var(--paper);font:inherit;font-weight:700;color:inherit}
+.imx{grid-column:1/-1;display:grid;grid-template-columns:auto 140px 1fr;gap:6px}.imk{border:0;border-radius:12px;padding:0 10px;font:inherit;font-weight:700;background:var(--debt);color:#fff}.imk.pay{background:var(--paid)}
 </style>
-<script src="texts.js?v=18"></script>
+<script src="texts.js?v=19"></script>
 </head>
 <body class="app">
 
@@ -309,7 +314,7 @@ function render(){
  $('#shopName').textContent=D.shop||T('app_name');$('#subName').textContent=isStaff()?T('staff_badge',{الاسم:STAFF}):'';
  $('.sum').hidden=isStaff();
  const lateN=lateList().length;
- $('#tools').innerHTML=isStaff()?'':`<button data-tool="late" class="${lateN?'hot':''}">${esc(T('late_btn',{عدد:lateN}))}</button><button data-tool="day">${esc(T('day_btn'))}</button>`;
+ $('#tools').innerHTML=isStaff()?'':`<button data-tool="late" class="${lateN?'hot':''}">${esc(T('late_btn',{عدد:lateN}))}</button><button data-tool="day">${esc(T('day_btn'))}</button><button data-tool="imp">${esc(T('imp_btn'))}</button>`;
  subUi();
  let S=0,n=0;for(const c of D.customers){const b=bal(c);if(b>0){S+=b;n++}}
  S=rnd2(S,D.base);
@@ -324,7 +329,7 @@ function render(){
   return`<button class="row" data-c="${esc(c.id)}"><span class="av">${esc(c.name.trim()[0]||'؟')}</span><span class="nm">${esc(c.name)}<small>${esc(ago(last(c)))}</small></span><span class="bal ${cls}">${b?`<span class="num${lc()}">${fmt(Math.abs(b))}</span>`:esc(T('settled_word'))}</span></button>`}).join('')||`<div class="empty">${esc(q?T('no_match'):T('empty'))}</div>`;
 }
 $('#q').oninput=render;
-$('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;if(b.dataset.tool==='late')show(lateSheet);else show(()=>daySheet(0))};
+$('#tools').onclick=e=>{const b=e.target.closest('[data-tool]');if(!b)return;if(b.dataset.tool==='late')show(lateSheet);else if(b.dataset.tool==='imp')show(importSheet);else show(()=>daySheet(0))};
 // ---- late payers ----
 function lateList(){const days=+(D.lateDays||30),lim=Date.now()-days*86400000;
  return D.customers.filter(c=>{if(bal(c)<=0)return false;const pays=c.tx.filter(x=>x.k==='pay');const lp=pays.length?Math.max(...pays.map(x=>x.t)):0;
@@ -966,6 +971,78 @@ function offersSheet(){BKREDRAW=null;if(!OF.cur)OF.cur=D.base;if(!OF.from){OF.fr
   else if(d.tpl){OF.tpl=d.tpl;sheet.querySelectorAll('[data-tpl]').forEach(x=>x.classList.toggle('on',x===b));prev()}
   else if(d.ofimg!==undefined)out('img');else if(d.ofpdf!==undefined)out('pdf');else if(d.ofpdfs!==undefined)out('pdfs')};
  if(!OF.items.length)OF.items.push({name:'',after:'',before:'',ph:'',cut:'',useCut:false});list()}
+
+// ---- bring in the old paper book: photo on top, rows below; the ai can fill the rows, the owner checks and saves ----
+const FN=SB+'/functions/v1/sj-read-page';
+function importSheet(){BKREDRAW=null;let mode='balance',photo='',rows=[{}];const today=ymd(Date.now());
+ const names=()=>D.customers.map(c=>c.name);
+ const row=(r,i)=>`<div class="imr${r.sure!=null&&r.sure<.7?' unsure':''}" data-i="${i}">
+  <input class="in" data-f="name" list="imN" value="${esc(r.name||'')}" placeholder="${esc(T('imp_name'))}" aria-label="${esc(T('imp_name'))}" enterkeyhint="next">
+  <input class="in" data-f="amount" inputmode="decimal" value="${r.amount!=null&&r.amount!==''?esc(r.amount):''}" placeholder="${esc(T('ln_price'))}" aria-label="${esc(T('ln_price'))}" enterkeyhint="next">
+  <button type="button" class="imc" data-cur="${i}">${(r.currency||D.base)==='LBP'?'ل.ل':'$'}</button>
+  <button type="button" class="lnx" data-rmr="${i}" aria-label="✕">✕</button>
+  ${mode==='detail'?`<div class="imx"><button type="button" class="imk ${r.kind==='pay'?'pay':''}" data-kind="${i}">${esc(T(r.kind==='pay'?'paid':'took'))}</button><input class="in" type="date" data-f="date" value="${esc(r.date||'')}" max="${today}" aria-label="${esc(T('imp_date'))}"><input class="in" data-f="note" value="${esc(r.note||'')}" placeholder="${esc(T('imp_note_ph'))}" aria-label="${esc(T('imp_note_ph'))}"></div>`:''}</div>`;
+ const draw=()=>{$('#imRows').innerHTML=rows.map(row).join('');sum()};
+ const amt=r=>{const a=parseAmt(String(r.amount??''),r.currency||D.base);return a>0?rnd2(conv(a,r.currency||D.base,D.base,R()),D.base):0};
+ const sum=()=>{const ok=rows.filter(r=>(r.name||'').trim()&&amt(r)>0);const ppl=new Set(ok.map(r=>N(r.name)));let t=0;for(const r of ok)t+=(r.kind==='pay'?-1:1)*amt(r);
+  $('#imSum').textContent=ok.length?T('imp_sum',{عدد:ppl.size,المبلغ:fmt(rnd2(t,D.base))}):'';$('#imSave').disabled=!ok.length;
+  const un=rows.filter(r=>r.sure!=null&&r.sure<.7).length;$('#imUn').textContent=un?T('imp_unsure',{عدد:un}):''};
+ const last=D.lastImp&&D.customers.some(c=>c.tx.some(x=>x.imp===D.lastImp));
+ openSheet(`${head(T('imp_title'))}
+ <p style="color:var(--mute);margin:0 0 8px;font-size:15px">${esc(T('imp_intro'))}</p>
+ <div class="chipr" role="group"><button type="button" data-mode="balance" class="on">${esc(T('imp_m_bal'))}</button><button type="button" data-mode="detail">${esc(T('imp_m_det'))}</button></div>
+ <div id="imPh" class="imph"><button type="button" class="btn ghost" data-pick>📷 ${esc(T('imp_photo'))}</button></div>
+ <button type="button" class="btn" data-ai id="imAi" hidden>✨ ${esc(T('imp_ai'))}</button><p id="imSt" class="imst"></p>
+ <datalist id="imN">${names().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <p id="imUn" class="imun"></p>
+ <div id="imRows"></div>
+ <button type="button" class="addl" data-addr>${esc(T('imp_add_row'))}</button>
+ <p id="imSum" style="font-weight:700;margin:8px 0"></p>
+ <button type="button" class="btn big green" id="imSave" data-save disabled>${esc(T('imp_save'))}</button>
+ ${last?`<div class="gap"></div><button type="button" class="btn ghost" data-undo style="color:var(--debt)">${esc(T('imp_undo'))}</button>`:''}
+ <input type="file" id="imCam" accept="image/*" capture="environment" hidden><input type="file" id="imGal" accept="image/*" hidden>
+ <div id="imPick" class="ofpick" hidden><div><button type="button" class="btn" data-pk="imCam">📷 ${esc(T('of_pick_cam'))}</button><button type="button" class="btn ghost" data-pk="imGal">🖼️ ${esc(T('of_pick_gal'))}</button><button type="button" class="btn ghost" data-pk="">${esc(T('cancel'))}</button></div></div>`);
+ draw();
+ const st=(t,bad)=>{const e=$('#imSt');e.textContent=t||'';e.style.color=bad?'var(--debt)':''};
+ const showPhoto=()=>{$('#imPh').innerHTML=photo?`<img src="${photo}" alt="" data-zoom><div class="imphb"><button type="button" class="btn ghost" data-pick>${esc(T('imp_photo_new'))}</button></div>`:`<button type="button" class="btn ghost" data-pick>📷 ${esc(T('imp_photo'))}</button>`;$('#imAi').hidden=!photo};
+ sheet.oninput=e=>{const r=e.target.closest('.imr');if(!r||!e.target.dataset.f)return;const x=rows[+r.dataset.i];x[e.target.dataset.f]=e.target.value;if(x.sure!=null&&x.sure<.7&&(e.target.dataset.f==='name'||e.target.dataset.f==='amount')){x.sure=1;r.classList.remove('unsure')}sum()};
+ sheet.onkeydown=e=>{if(e.key!=='Enter'||!e.target.dataset.f)return;e.preventDefault();const r=e.target.closest('.imr');const ins=[...r.querySelectorAll('input')];const k=ins.indexOf(e.target);
+  if(k<ins.length-1&&e.target.dataset.f!=='amount')ins[k+1].focus();else{const nx=r.nextElementSibling;if(nx)nx.querySelector('input').focus();else{rows.push({currency:rows.length?rows[rows.length-1].currency:''});draw();sheet.querySelector('.imr:last-child input').focus()}}};
+ sheet.onchange=async e=>{if((e.target.id==='imCam'||e.target.id==='imGal')&&e.target.files[0]){st(T('of_working'));try{photo=await ofShrink(e.target.files[0],1600,'image/jpeg');showPhoto();st('')}catch(err){st(T('of_img_fail'),1)}e.target.value=''}};
+ sheet.onclick=async e=>{const b=e.target.closest('button,img');if(!b)return;const d=b.dataset;
+  if(d.zoom!==undefined){b.classList.toggle('big');return}
+  if(d.mode){mode=d.mode;sheet.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));draw();return}
+  if(d.pick!==undefined){$('#imPick').hidden=false;return}
+  if(d.pk!==undefined){$('#imPick').hidden=true;if(d.pk)$('#'+d.pk).click();return}
+  if(d.cur!==undefined){const r=rows[+d.cur];r.currency=(r.currency||D.base)==='LBP'?'USD':'LBP';b.textContent=r.currency==='LBP'?'ل.ل':'$';sum();return}
+  if(d.kind!==undefined){const r=rows[+d.kind];r.kind=r.kind==='pay'?'take':'pay';b.classList.toggle('pay',r.kind==='pay');b.textContent=T(r.kind==='pay'?'paid':'took');sum();return}
+  if(d.rmr!==undefined){rows.splice(+d.rmr,1);if(!rows.length)rows=[{}];draw();return}
+  if(d.addr!==undefined){rows.push({currency:rows.length?rows[rows.length-1].currency:''});draw();sheet.querySelector('.imr:last-child input').focus();return}
+  if(d.ai!==undefined){
+   if(!localStorage.getItem('sj.aiok')){if(!b.dataset.sure){b.dataset.sure=1;st(T('imp_consent'));b.textContent='✨ '+T('imp_consent_ok');return}try{localStorage.setItem('sj.aiok','1')}catch(_){}}
+   if(navigator.onLine===false){st(T('imp_offline'),1);return}
+   b.disabled=true;b.textContent='✨ '+T('imp_reading');st('');
+   try{const r=await fetch(FN,{method:'POST',signal:AbortSignal.timeout?AbortSignal.timeout(90000):undefined,headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify({key:KEYV,image:photo,mode,base:D.base,names:names()})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'ai_failed');
+    const got=(j.rows||[]).map(x=>({name:x.name||'',amount:x.amount||'',currency:x.currency||'',kind:x.kind==='pay'?'pay':'take',date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')&&x.date<=today?x.date:'',note:x.note||'',sure:typeof x.sure==='number'?x.sure:1}));
+    if(!got.length){st(T('imp_none'),1)}else{rows=rows.filter(r=>(r.name||'').trim()||r.amount).concat(got);draw();st(T('imp_read',{عدد:got.length}))}}
+   catch(err){const m=String(err.message);st(T(m==='quota'?'imp_quota':m==='sub_locked'?'imp_locked':'imp_fail'),1)}
+   finally{b.disabled=false;b.textContent='✨ '+T('imp_ai')}return}
+  if(d.save!==undefined){const ok=rows.filter(r=>(r.name||'').trim()&&amt(r)>0);if(!ok.length)return;
+   const batch=uid(),made=[];const now=Date.now();
+   for(const r of ok){const nm=r.name.trim();let c=D.customers.find(x=>N(x.name)===N(nm));
+    if(!c){c={id:uid(),name:nm,phone:'',tx:[],tok:rnd(20),m:now};D.customers.push(c);made.push(c.id)}
+    const cur=r.currency||D.base,a=parseAmt(String(r.amount),cur);
+    const x={id:uid(),k:r.kind==='pay'?'pay':'take',a:rnd2(conv(a,cur,D.base,R()),D.base),c:D.base,r:R(),n:(r.note||'').trim()||T('imp_tx_note'),t:r.date?pYmd(r.date)+12*3600000:now,imp:batch};
+    if(cur!==D.base){x.oa=a;x.oc=cur}if(isStaff())x.by=STAFF;c.tx.push(x);c.m=now}
+   D.lastImp=batch;D.lastImpMade=made;save();render();
+   toast(T('imp_done',{عدد:new Set(ok.map(r=>N(r.name))).size}));photo='';rows=[{}];showPhoto();draw();st(T('imp_next'));
+   if(!sheet.querySelector('[data-undo]'))$('#imSave').insertAdjacentHTML('afterend',`<div class="gap"></div><button type="button" class="btn ghost" data-undo style="color:var(--debt)">${esc(T('imp_undo'))}</button>`);return}
+  if(d.undo!==undefined){if(!d.sure){d.sure=1;b.textContent=T('sure');return}
+   const bt=D.lastImp;for(const c of D.customers){const k=c.tx.filter(x=>x.imp===bt);if(k.length){k.forEach(x=>kill(x.id));c.tx=c.tx.filter(x=>x.imp!==bt);c.m=Date.now()}}
+   const made=new Set(D.lastImpMade||[]);D.customers=D.customers.filter(c=>{if(made.has(c.id)&&!c.tx.length){kill(c.id);return false}return true});
+   delete D.lastImp;delete D.lastImpMade;save();render();b.remove();toast(T('imp_undone'))}}}
 
 // home: four big doors
 let APP='home';
