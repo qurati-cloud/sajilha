@@ -22,7 +22,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1080, "height": 1920})
-        page.goto((HERE / "video.html").as_uri())
+        page.goto((HERE / __import__("os").environ.get("PAGE","video.html")).as_uri())
         page.wait_for_timeout(500)
         page.evaluate("document.fonts.ready")
         dur = page.evaluate("window.DURATION")
