@@ -61,7 +61,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .zbox{background:#fff4e0;border:1.5px solid var(--saffron);border-radius:16px;padding:12px 14px;margin:0 0 12px;color:#3b2f12}.zbox p{margin:0;font-weight:700}.zbox small{display:block;margin:4px 0 10px;color:#6b5a33}
 .tx.crd{opacity:.9}
 </style>
-<script src="texts.js?v=17"></script>
+<script src="texts.js?v=18"></script>
 </head>
 <body class="app">
 
@@ -232,7 +232,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SB='https://hbphgrwtepxlcloudvpm.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhicGhncnd0ZXB4bGNsb3VkdnBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODk0NjEsImV4cCI6MjExMjU2NTQ2MX0.LqaGunO1eK5WZVRHZL3YTVVgfTu8uh6nFIUJjlA5BwM';
 const SITE='https://sajilha.wamdah.ca/';
-const rpc=(fn,body)=>fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(async r=>{if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null});
+// a call that hangs (no internet, or WhatsApp-only bundles) gives up after 12 s, so the app never waits on the network
+const rpc=(fn,body)=>fetch(SB+'/rest/v1/rpc/'+fn,{signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined,method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(async r=>{if(!r.ok)throw new Error(await r.text());const t=await r.text();return t?JSON.parse(t):null});
 const rnd=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',b=new Uint8Array(n);crypto.getRandomValues(b);return[...b].map(x=>a[x%a.length]).join('')};
 const fU=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2});
 const fL=n=>(n<0?'-':'')+Math.round(Math.abs(n)).toLocaleString('en-US')+' ل.ل';
@@ -1001,6 +1002,8 @@ pull();
 rpc('sajilha_config').then(t=>{if(t&&typeof t==='object'){if(t.__rate>0)CFG_RATE=+t.__rate;delete t.__rate;ADS=Array.isArray(t.__ads)?t.__ads:[];delete t.__ads;adsUi();OV=t;try{localStorage.setItem('sajilha.tpl',JSON.stringify(t))}catch(e){}applyTexts();document.title=T('app_name');syncRate();adsLink();joinLink();installUi();render()}
  if(!CFG_RATE)fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>{const v=j&&j.rates&&j.rates.LBP;if(v>1000){D.autoRate=Math.round(v);syncRate();save(true);render()}}).catch(()=>{})}).catch(()=>{});
 addEventListener('online',pull);
+// work saved on the phone while offline goes up by itself as soon as a connection works again
+setInterval(()=>{if(AUTH&&navigator.onLine!==false&&((D.t||0)>(D.syncedAt||0)||Object.values(BK).some(b=>b.dirty)))pull()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 }
 
