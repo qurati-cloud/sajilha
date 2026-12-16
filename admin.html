@@ -142,7 +142,7 @@ function plan(sh){const y=sh.plan==='y',L=y?12:1;return{y,L,price:+(sh.price??(y
 const priceAt=(P,i)=>i<P.inn?P.ip:P.price;
 function planText(sh){const P=plan(sh),u=P.y?'سنة':'شهر';const pu=n=>P.y?(n===1?'أول سنة':n===2?'أول سنتين':'أول '+n+' سنين'):(n===1?'أول شهر':n===2?'أول شهرين':'أول '+n+' أشهر');
  return(P.inn>0?pu(P.inn)+' '+(P.ip>0?fU(P.ip)+' بال'+u:'ببلاش')+'، بعدين ':'')+fU(P.price)+' بال'+u}
-function bill(sh){const P=plan(sh);const paid=r2(pays(sh.id).reduce((a,p)=>a+ +p.amount,0));
+function bill(sh){const P=plan(sh);const paid=r2(pays(sh.id).reduce((a,p)=>a+ +p.amount,0)+(+sh.credit_months||0)*(P.y?P.price/12:P.price));
  if(!sh.joined)return{P,price:P.price,paid,joined:false,balance:0,until:mIdx(Date.now())-1,idx:0};
  const j=mIdx(sh.joined),now=mIdx(Date.now()),n=now<j?0:Math.floor((now-j)/P.L)+1;
  const tot=Math.min(n,P.inn)*P.ip+Math.max(0,n-P.inn)*P.price;let rem=paid,i=0;
@@ -268,6 +268,7 @@ function shopForm(id){const s=id?DATA.shops.find(x=>x.id===id):{};
  <label class="f">المنطقة</label>${regionSelect('f_reg',s.region||'','اختار المنطقة')}
  ${ROLE==='admin'?`<label class="f">المندوب</label><select class="in" id="f_agent"><option value="">بلا مندوب</option>${DATA.agents.map(a=>`<option value="${a.id}" ${a.id===s.agent_id?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
  `:''}
+ ${id?'':`<label class="f">كود دعوة من محل تاني (إذا في)</label><input class="in" id="f_ref" style="direction:ltr;text-align:right;text-transform:uppercase" placeholder="مثلاً FQT34"><p class="hint">المحلين بياخدو شهر ببلاش.</p>`}
  <fieldset class="sub"><legend>الاشتراك</legend>
  <div class="chips" id="f_plan"><button type="button" data-pl="m">شهري</button><button type="button" data-pl="y">سنوي</button></div>
  <label class="f" id="l_price"></label><input class="in" id="f_price" inputmode="decimal" value="${s.price??''}" style="direction:ltr;text-align:right">
@@ -288,14 +289,14 @@ function shopForm(id){const s=id?DATA.shops.find(x=>x.id===id):{};
   const q=sub();$('#f_sum').textContent='الخلاصة: '+planText({plan:pl,price:q.price===''?null:+q.price,intro_n:q.intro_n===''?null:+q.intro_n,intro_price:q.intro_price===''?null:+q.intro_price})};
  $('#f_plan').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;if(b.dataset.pl!==pl){pl=b.dataset.pl;$('#f_price').value='';$('#f_in').value='';$('#f_ip').value=''}drawPlan()};
  ['f_price','f_in','f_ip'].forEach(k=>$('#'+k).addEventListener('input',drawPlan));drawPlan();
- $('#sf').onsubmit=async e=>{e.preventDefault();const p={id:id||'',shop_name:$('#f_shop').value,owner_name:$('#f_owner').value,phone:$('#f_phone').value,note:$('#f_note').value,region:$('#f_reg').value,...sub()};
+ $('#sf').onsubmit=async e=>{e.preventDefault();const p={id:id||'',shop_name:$('#f_shop').value,owner_name:$('#f_owner').value,phone:$('#f_phone').value,note:$('#f_note').value,region:$('#f_reg').value,...sub()};const rf=$('#f_ref');if(rf&&rf.value.trim())p.ref=rf.value.trim();
   if(+p.intro_n>120||+p.intro_n<0){$('#ferr').textContent='المدة بالبداية ينبغي تكون بين 0 و120';return}
   if(ROLE==='admin'){p.agent_id=$('#f_agent').value;const on=$('#f_on');if(on)p.active=on.checked}
   const pw=$('#f_pass').value.trim();p.password=pw;if(pw&&pw.length<4){$('#ferr').textContent='كلمة السر ينبغي تكون 4 حروف أو أكتر';return}
   try{const nid=await rpc('sj_shop_save',{p_token:TOK,p});await reload();
    if(pw){const w=wa(p.phone,T('m_shop_welcome',{الاسم:p.owner_name||p.shop_name,الرابط:SITE,المحل:p.shop_name,كلمة_السر:pw}));stack[stack.length-1]=()=>done('انحفظ ✓ · اسم المحل: '+p.shop_name+' · كلمة السر: '+pw,w,'ابعتلو معلومات الدخول عالواتساب',()=>shopView(nid));stack[stack.length-1]()}
    else if(id)history.back();else{stack[stack.length-1]=()=>shopView(nid);shopView(nid)}}
-  catch(err){const m=String(err.message);$('#ferr').textContent=m.includes('name_taken')?'في محل بنفس الاسم، زيد شي يميّزو (متل المنطقة)':m.includes('short')?'كلمة السر قصيرة':'ما انحفظ، جرّب كمان مرة'}};
+  catch(err){const m=String(err.message);$('#ferr').textContent=m.includes('name_taken')?'في محل بنفس الاسم، زيد شي يميّزو (متل المنطقة)':m.includes('short')?'كلمة السر قصيرة':m.includes('bad_ref')?'كود الدعوة غلط':'ما انحفظ، جرّب كمان مرة'}};
  const d=$('#delShop');if(d)d.onclick=async()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent='متأكد؟ المحل بينمسح من اللائحة وما بيعود يقدر يفوت. كبوس كمان مرة';return}await rpc('sj_shop_delete',{p_token:TOK,p_id:id});await reload();home()}}
 function shopView(id){const s=DATA.shops.find(x=>x.id===id);if(!s){home();return}const b=bill(s);const ps=pays(id).slice().reverse();
  const inv=wa(s.phone,T('m_invite',{الاسم:s.owner_name||shopName(s),الرابط:SITE+'?r='+s.id}));
@@ -305,6 +306,7 @@ function shopView(id){const s=DATA.shops.find(x=>x.id===id);if(!s){home();return
  <div class="row2"><span>المنطقة</span><span>${s.region?esc(s.region)+(govOf(s.region)&&govOf(s.region)!==s.region?' · '+esc(govOf(s.region)):''):'<span class="pill no">ما في منطقة</span>'}</span></div>
  ${ROLE==='admin'?`<div class="row2"><span>المندوب</span><span>${esc(agent(s.agent_id)?.name||'—')}</span></div>`:''}
  <div class="row2"><span>الاشتراك</span><span>${esc(planText(s))}</span></div>
+ ${s.ref_code?`<div class="row2"><span>كود الدعوة تبعو</span><span dir="ltr">${esc(s.ref_code)}</span></div>`:''}${s.referred_by?`<div class="row2"><span>جابو</span><span>${esc(s.referred_by)}</span></div>`:''}${s.credit_months?`<div class="row2"><span>أشهر ببلاش من الدعوات</span><span>${s.credit_months}</span></div>`:''}
  <div class="row2"><span>فات عالتطبيق</span><span>${s.joined?dt(s.joined):'لأ بعد'}</span></div>
  ${s.staff?`<div class="row2"><span>موظفين</span><span>${s.staff}</span></div>`:''}
  <div class="row2"><span>الدخول</span><span>${!s.has_pass?'ما إلو كلمة سر بعد (عطيه وحدة من تعديل المحل)':s.must_change?'لسا ما اختار كلمة سرّو':'عندو كلمة سرّو'}</span></div>
