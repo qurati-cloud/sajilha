@@ -80,7 +80,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .ordc{border:1px solid var(--rule);border-radius:16px;padding:12px;margin-bottom:12px}.ordc .lst small{color:var(--mute)}
 #lbbox{position:fixed;left:-20000px;top:0}.lbp{width:794px;height:1123px;padding:22px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(8,1fr);gap:8px;background:#fff;color:#111;direction:rtl;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
 .lb{border:2px dashed #9a9a9a;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;overflow:hidden}.lb .l1{font-size:11px;color:#777}.lb .l2{width:100%;max-height:2.5em;line-height:1.2;overflow:hidden}.lb .l3{font-weight:800;font-size:27px;line-height:1.1}.lb .l3 small{font-size:13px}.lb .l4{font-size:11px;color:#555}
-.lnb{display:flex;gap:6px}.lnb .addl{flex:1}.addl.scan{flex:0 0 auto;padding:0 14px}
+.lnb{display:flex;gap:6px}.lnb .addl{flex:1;width:auto;min-width:0}.addl.scan{flex:0 0 auto;width:auto;padding:0 16px;white-space:nowrap}
 .bcov{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}.bcov video{width:100%;max-width:520px;border-radius:16px}.bcov .bcbox{position:absolute;width:70%;max-width:360px;height:120px;border:3px solid var(--saffron);border-radius:14px;top:40%}.bcov p{color:#fff;margin:0;text-align:center;font-size:16px;font-weight:600}.bcov .bcadd{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;background:var(--paper,#fff);color:var(--ink,#222);border-radius:18px;padding:14px;display:grid;gap:8px;max-width:520px;margin:0 auto}.bcov .bcadd[hidden]{display:none}.bcov .bcadd .btn{max-width:none}.bcov .bcadd .in{margin:0}.bcov .bcadd .seg{display:flex;height:46px;width:100%}.bcov .bcadd .seg button{flex:1;font-size:18px}.bcov .btn{max-width:320px}
 .ask{display:flex;gap:8px;margin:0 0 10px}.ask[hidden]{display:none}.ask .in{flex:1}.ask .btn{width:auto;padding:0 16px}
 .askA{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:10px 14px;margin:0 0 12px;font-size:15px}.askA[hidden]{display:none}.askq{color:var(--mute);margin:0 0 4px}.aska{margin:0;line-height:1.7}
@@ -90,7 +90,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;background:#fff;border-radius:18px}.qrbox b{font-size:40px;letter-spacing:6px;color:#111}
 body.attonly #home .tile:not([data-app="att"]),body.attonly #news,body.attonly #ask,body.attonly #askA{display:none}
 </style>
-<script src="texts.js?v=25"></script>
+<script src="texts.js?v=26"></script>
 </head>
 <body class="app">
 
@@ -310,6 +310,7 @@ const setSync=st=>{syncSt=st;$('#sync').textContent=st?T('sync_'+st):''};
 const save=remote=>{if(!remote){D.t=Date.now();clearTimeout(pushT);pushT=setTimeout(push,1200);setSync('wait')}try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 // Arabic number + noun: صنف واحد، صنفان، ٣–١٠ أصناف، ١١–٩٩ صنف، ١٠٠ صنف
 const nN=(n,one,two,few,many)=>n===1?one:n===2?two:(n%100>=3&&n%100<=10)?n+' '+few:n+' '+many;
+const nCust=n=>nN(n,'زبون واحد','زبونان','زباين','زبون'),nDays=n=>nN(n,'يوم واحد','يومان','أيام','يوم');
 const nItems=n=>nN(n,'صنف واحد','صنفان','أصناف','صنف'),nPages=n=>nN(n,'صفحة واحدة','صفحتان','صفحات','صفحة');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmt=n=>D.base==='USD'?fU(n):fL(n);
@@ -318,7 +319,7 @@ const lc=()=>D.base==='LBP'?' l':'';
 const bal=c=>{let s=0;for(const x of c.tx){const a=x.c===D.base?x.a:conv(x.a,x.c,D.base,x.r||R());s+=(x.k==='take'?1:-1)*a}return rnd2(s,D.base)};
 const owesText=b=>b>0?fmt(b):'';
 const last=c=>c.tx.reduce((m,x)=>Math.max(m,x.t),0);
-const ago=t=>{if(!t)return T('is_new');const d=Math.floor((Date.now()-t)/86400000);return d<1?T('today'):d===1?T('yesterday'):d<30?T('days_ago',{عدد:d}):new Date(t).toLocaleDateString('ar-LB')};
+const ago=t=>{if(!t)return T('is_new');const d=Math.floor((Date.now()-t)/86400000);return d<1?T('today'):d===1?T('yesterday'):d<30?T('days_ago',{عدد:nDays(d)}):new Date(t).toLocaleDateString('ar-LB')};
 const orig=x=>x.oc?(x.oc==='USD'?fU(x.oa):fL(x.oa)):'';
 const amt=x=>fmt(x.a)+(x.oc?` (${orig(x)})`:'');
 const stData=c=>({shop:D.shop,name:c.name,base:D.base,b:bal(c),tx:c.tx.slice().sort((a,b)=>b.t-a.t).slice(0,300)});
@@ -356,7 +357,7 @@ function render(){
  S=rnd2(S,D.base);
  applyApp();homeUi(S,n);
  $('#tAll').textContent=fmt(S);$('#tAll').className='num'+lc();
- $('#tParts').textContent=S?`${T('sum_eq',{المبلغ:fmtO(S)})} · ${T('sum_at',{عدد:n})}`:T('sum_none');
+ $('#tParts').textContent=S?`${T('sum_eq',{المبلغ:fmtO(S)})} · ${T('sum_at',{عدد:nCust(n)})}`:T('sum_none');
  $('#rateB').textContent=T('rate_chip',{سعر:R().toLocaleString('en-US'),نوع:T(D.rateManual?'rate_manual':'rate_auto')});
  if(syncSt)setSync(syncSt);
  const q=N($('#q').value);
@@ -371,7 +372,7 @@ function lateList(){const days=+(D.lateDays||30),lim=Date.now()-days*86400000;
  return D.customers.filter(c=>{if(bal(c)<=0)return false;const pays=c.tx.filter(x=>x.k==='pay');const lp=pays.length?Math.max(...pays.map(x=>x.t)):0;
   const ref=lp||Math.min(...c.tx.filter(x=>x.k==='take').map(x=>x.t));return ref<lim}).sort((a,b)=>bal(b)-bal(a))}
 function lateSheet(){const l=lateList();
- openSheet(`${head(T('late_title'))}<p style="color:var(--mute);font-size:15px;margin:0 0 8px">${esc(T('late_hint',{أيام:+(D.lateDays||30)}))}</p>
+ openSheet(`${head(T('late_title'))}<p style="color:var(--mute);font-size:15px;margin:0 0 8px">${esc(T('late_hint',{أيام:nDays(+(D.lateDays||30))}))}</p>
  ${l.map(c=>{const pays=c.tx.filter(x=>x.k==='pay');const lp=pays.length?Math.max(...pays.map(x=>x.t)):0;const w=waLink(c);
   return`<div class="lst"><span><b>${esc(c.name)}</b> <span class="num${lc()} debt">${fmt(bal(c))}</span><br><small style="color:var(--mute)">${esc(lp?T('late_last',{المدة:ago(lp)}):T('late_never'))}</small></span>${w?`<a class="wa" style="height:42px;padding:0 14px" data-sent href="${esc(w)}" target="_blank" rel="noopener">${esc(T('late_wa'))}</a>`:''}</div>`}).join('')||`<p class="empty">${esc(T('late_none'))}</p>`}`);
  sheet.onclick=e=>{const a=e.target.closest('[data-sent]');if(a)setTimeout(()=>{a.textContent=T('late_sent');a.style.background='var(--rule)';a.style.color='var(--ink)'},300)}}
@@ -402,7 +403,7 @@ const setSub=sb=>{SUB=sb||null;try{localStorage.setItem('sajilha.sub',JSON.strin
 const joinNum=()=>String(T('join_number')).replace(/\D/g,'');
 function subUi(){const bar=$('#subBar'),lk=$('#lock');if(!bar)return;const st=SUB&&SUB.state;const amt=SUB?fU(+SUB.balance||0):'';
  const w=`https://wa.me/${joinNum()}?text=${encodeURIComponent(T('sub_wa_msg',{المحل:D.shop,المبلغ:amt}))}`;
- if(st==='due'&&!isStaff()){const left=Math.max(0,(+SUB.lock_days||0)-(+SUB.overdue_days||0));bar.innerHTML=`${esc(T('sub_due',{المبلغ:amt,أيام:left}))}<br><a href="${esc(w)}" target="_blank" rel="noopener">${esc(T('sub_due_btn'))}</a>`;bar.hidden=false}else bar.hidden=true;
+ if(st==='due'&&!isStaff()){const left=Math.max(0,(+SUB.lock_days||0)-(+SUB.overdue_days||0));bar.innerHTML=`${esc(T('sub_due',{المبلغ:amt,أيام:nDays(left)}))}<br><a href="${esc(w)}" target="_blank" rel="noopener">${esc(T('sub_due_btn'))}</a>`;bar.hidden=false}else bar.hidden=true;
  if(st==='locked'&&AUTH){$('#lockT').textContent=T('sub_locked_title');$('#lockM').textContent=T('sub_locked_msg',{المبلغ:amt});$('#lockW').textContent=T('sub_pay_btn');$('#lockW').href=w;lk.hidden=false}else lk.hidden=true}
 if(!AUTH&&D.setup&&D.srv){AUTH=true;try{localStorage.setItem('sajilha.auth','1')}catch(e){}}
 const joinLink=()=>{const n=String(T('join_number')).replace(/\D/g,'');let rc='';try{rc=(new URLSearchParams(location.search).get('ref')||localStorage.getItem('sj.refin')||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}catch(e){}
@@ -1057,7 +1058,7 @@ function importSheet(){BKREDRAW=null;let mode='balance',photo='',rows=[{}];const
  const draw=()=>{$('#imRows').innerHTML=rows.map(row).join('');sum()};
  const amt=r=>{const a=parseAmt(String(r.amount??''),r.currency||D.base);return a>0?rnd2(conv(a,r.currency||D.base,D.base,R()),D.base):0};
  const sum=()=>{const ok=rows.filter(r=>(r.name||'').trim()&&amt(r)>0);const ppl=new Set(ok.map(r=>N(r.name)));let t=0;for(const r of ok)t+=(r.kind==='pay'?-1:1)*amt(r);
-  $('#imSum').textContent=ok.length?T('imp_sum',{عدد:ppl.size,المبلغ:fmt(rnd2(t,D.base))}):'';$('#imSave').disabled=!ok.length;
+  $('#imSum').textContent=ok.length?T('imp_sum',{عدد:nCust(ppl.size),المبلغ:fmt(rnd2(t,D.base))}):'';$('#imSave').disabled=!ok.length;
   const un=rows.filter(r=>r.sure!=null&&r.sure<.7).length;$('#imUn').textContent=un?T('imp_unsure',{عدد:un}):''};
  const last=D.lastImp&&D.customers.some(c=>c.tx.some(x=>x.imp===D.lastImp));
  openSheet(`${head(T('imp_title'))}
@@ -1109,7 +1110,7 @@ function importSheet(){BKREDRAW=null;let mode='balance',photo='',rows=[{}];const
     const x={id:uid(),k:r.kind==='pay'?'pay':'take',a:rnd2(conv(a,cur,D.base,R()),D.base),c:D.base,r:R(),n:(r.note||'').trim()||T('imp_tx_note'),t:r.date?pYmd(r.date)+12*3600000:now,imp:batch};
     if(cur!==D.base){x.oa=a;x.oc=cur}if(isStaff())x.by=STAFF;c.tx.push(x);c.m=now}
    D.lastImp=batch;D.lastImpMade=made;save();render();
-   toast(T('imp_done',{عدد:new Set(ok.map(r=>N(r.name))).size}));photo='';rows=[{}];showPhoto();draw();st(T('imp_next'));
+   toast(T('imp_done',{عدد:nCust(new Set(ok.map(r=>N(r.name))).size)}));photo='';rows=[{}];showPhoto();draw();st(T('imp_next'));
    if(!sheet.querySelector('[data-undo]'))$('#imSave').insertAdjacentHTML('afterend',`<div class="gap"></div><button type="button" class="btn ghost" data-undo style="color:var(--debt)">${esc(T('imp_undo'))}</button>`);return}
   if(d.undo!==undefined){if(!d.sure){d.sure=1;b.textContent=T('sure');return}
    const bt=D.lastImp;for(const c of D.customers){const k=c.tx.filter(x=>x.imp===bt);if(k.length){k.forEach(x=>kill(x.id));c.tx=c.tx.filter(x=>x.imp!==bt);c.m=Date.now()}}
@@ -1159,7 +1160,7 @@ function newsList(){if(isStaff())return[];const out=[],now=new Date(),Y=now.getF
  const lm=mKey(new Date(Y,M-1,15).getTime());const lmF=new Date(Y,M-1,1).getTime(),lmT=new Date(Y,M,1).getTime();
  if(now.getDate()<=10&&D.repSeen!==lm&&(salesAll(lmF,lmT)>0||bkSum('p',lmF,lmT)>0||custMoves(lmF,lmT).length))out.push({k:'rep_m',ic:'📊',t:T('nw_rep_m',{الشهر:mLabel(lm)})});
  if(M===0&&now.getDate()<=20&&D.yrSeen!==Y-1&&custMoves(new Date(Y-1,0,1).getTime(),new Date(Y,0,1).getTime()).length)out.push({k:'rep_y',ic:'📊',t:T('nw_rep_y',{السنة:Y-1})});
- const late=lateList();if(late.length)out.push({k:'late',ic:'⏰',t:T('nw_late',{عدد:late.length,أيام:+(D.lateDays||30),المبلغ:fmt(rnd2(late.reduce((s,c)=>s+bal(c),0),D.base))})});
+ const late=lateList();if(late.length)out.push({k:'late',ic:'⏰',t:T('nw_late',{عدد:nCust(late.length),أيام:nDays(+(D.lateDays||30)),المبلغ:fmt(rnd2(late.reduce((s,c)=>s+bal(c),0),D.base))})});
  const lim=D.customers.filter(c=>{const l=+(c.limit||D.limit||0);return l>0&&bal(c)>=l*.9});if(lim.length)out.push({k:'limit',ic:'⚠️',c:lim[0].id,t:lim.length===1?T('nw_limit1',{الاسم:lim[0].name}):T('nw_limit',{الاسم:lim[0].name,عدد:lim.length-1})});
  // the team
  out.push(...attNews());
@@ -1673,8 +1674,8 @@ function openApp(a){if(a==='cust'){APP='cust';history.pushState({d:0,app:'cust'}
 $('#home').onclick=e=>{const b=e.target.closest('[data-app]');if(b)openApp(b.dataset.app)};
 $('#crB').onclick=()=>history.back();
 function homeUi(S,n){
- $('#tlC').innerHTML=isStaff()?esc(T('ap_cust_n',{عدد:D.customers.length})):`<span class="num${lc()}">${fmt(S)}</span>`;
- $('#tlCs').textContent=isStaff()?'':T('ap_cust_s',{عدد:n});
+ $('#tlC').innerHTML=isStaff()?esc(T('ap_cust_n',{عدد:nCust(D.customers.length)})):`<span class="num${lc()}">${fmt(S)}</span>`;
+ $('#tlCs').textContent=isStaff()?'':T('ap_cust_s',{عدد:nCust(n)});
  $('#tlS').innerHTML=`<span class="num${lc()}">${fmt(salesAll(day0(0),day0(-1)))}</span>`;
  $('#tlP').innerHTML=`<span class="num${lc()}">${fmt(bkSum('p',day0(0),day0(-1)))}</span>`;
  newsUi();askUi();{const me=myEmp(),A=AT();const tl=$('[data-app="att"]');tl.hidden=isStaff()?!me:false;$('#tlAt').textContent=T(isStaff()?'at_me':'at_title');
