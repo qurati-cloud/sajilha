@@ -730,10 +730,10 @@ function linesUi(getCur,pv,buy){
    box.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();hideSug();const r=e.target.closest('.ln');if(e.target.classList.contains('lnn'))r.querySelector('.lnp').focus();else{const nx=r.nextElementSibling;nx?nx.querySelector('.lnn').focus():add()}})},
   click:t=>{if(t.dataset.sg!==undefined&&sgRow){const o=SG[+t.dataset.sg],r=sgRow;r.querySelector('.lnn').value=o.n;if(o.p>0)r.querySelector('.lnp').value=o.c===getCur()?o.p:rnd2(conv(o.p,o.c,getCur(),R()),getCur());hideSug();r.querySelector('.lnp').focus();upd();return true}
    if(t.dataset.addl!==undefined){add();return true}
-   if(t.dataset.scan!==undefined){scanLoop(async(code,ui)=>{let g=goods().find(x=>x.bc===code);
+   if(t.dataset.scan!==undefined){scanLoop(async(code,ui)=>{let g=bcFind(code);
      if(!g){g=await ui.ask(code,getCur());if(!g)return}
      const u=buy&&g.b>0?+g.b:+g.p||0,pc=u>0?(g.c===getCur()?u:rnd2(conv(u,g.c,getCur(),R()),getCur())):0;
-     let r=rows().find(x=>x.dataset.bc===code);
+     let r=rows().find(x=>x.dataset.bc&&bcKey(x.dataset.bc)===bcKey(code));
      if(r){const q=(+r.dataset.q||1)+1;r.dataset.q=q;r.querySelector('.lnn').value=q+'× '+g.n;if(pc)r.querySelector('.lnp').value=rnd2(pc*q,getCur())}
      else{r=rows().find(x=>!x.querySelector('.lnn').value&&!x.querySelector('.lnp').value);if(r){r.querySelector('.lnn').value=g.n;r.querySelector('.lnp').value=pc||'';r.dataset.bc=code}else r=add(g.n,pc||'',false,code);r.dataset.q=1}
      upd();const sm=sum();ui.msg(T(pc?'bc_added':'bc_added_np',{الصنف:g.n,المجموع:sm?(getCur()==='USD'?fU(sm):fL(sm)):''}))});return true}
@@ -1201,6 +1201,9 @@ $('#news').onclick=e=>{const b=e.target.closest('[data-nw]');if(!b)return;const 
 
 // ---- البضاعة: goods with prices (dollar and lira), stock that moves by itself, shelf labels, orders to suppliers ----
 const goods=()=>D.goods||(D.goods=[]);
+// the same barcode can come typed with Arabic digits, with spaces, or read as EAN-13 with a leading 0 (UPC-A): compare one clean key
+const bcKey=c=>{let t=String(c==null?'':c).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\s+/g,'').trim();return/^\d+$/.test(t)?t.replace(/^0+(?=\d)/,''):t.toUpperCase()};
+const bcFind=c=>{const k=bcKey(c);return k?goods().find(g=>g.bc&&bcKey(g.bc)===k):null};
 const waNum=ph=>{let p=digits(ph||'').replace(/\D/g,'');if(!p)return'';if(p.startsWith('00'))p=p.slice(2);else if(p.startsWith('0'))p='961'+p.slice(1);else if(p.length<=8)p='961'+p;return p};
 // "3× رز" or "رز ×3" means three of them
 const qtyName=s=>{s=String(s||'').trim();let m=s.match(/^(\d+(?:[.,]\d+)?)\s*[x×*]\s*(.+)$/i);if(m)return{q:+m[1].replace(',','.'),n:m[2].trim()};m=s.match(/^(.+?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)$/i);if(m)return{q:+m[2].replace(',','.'),n:m[1].trim()};return{q:1,n:s}};
@@ -1208,9 +1211,9 @@ const tracked=g=>g.q0!=null&&g.q0!=='';
 const fmtQ=v=>String(Math.round(v*100)/100);
 // stock now = what was counted + goods that came in since - goods that went out since (from the item rows already being written)
 function stockMap(){const st=new Map(),keys=new Map(),bcs=new Map();
- for(const g of goods())if(tracked(g)){st.set(g.id,+g.q0);keys.set(N(g.n),g);if(g.bc)bcs.set(g.bc,g)}
+ for(const g of goods())if(tracked(g)){st.set(g.id,+g.q0);keys.set(N(g.n),g);if(g.bc)bcs.set(bcKey(g.bc),g)}
  if(!st.size)return st;
- const mv=(x,sign)=>{if(!x.items)return;for(const i of x.items){const o=qtyName(i.n);const g=(i.bc&&bcs.get(i.bc))||keys.get(N(o.n));if(!g||x.t<=(g.t0||0))continue;st.set(g.id,st.get(g.id)+sign*(+i.q||o.q))}};
+ const mv=(x,sign)=>{if(!x.items)return;for(const i of x.items){const o=qtyName(i.n);const g=(i.bc&&bcs.get(bcKey(i.bc)))||keys.get(N(o.n));if(!g||x.t<=(g.t0||0))continue;st.set(g.id,st.get(g.id)+sign*(+i.q||o.q))}};
  bkAll('s').forEach(x=>mv(x,-1));for(const c of D.customers)for(const x of c.tx)if(x.k==='take')mv(x,-1);
  bkAll('c').forEach(x=>{if(x.k==='take')mv(x,-1)});for(const s of D.sups)s.tx.forEach(x=>mv(x,1));
  bkAll('p').forEach(x=>{if((x.k||'other')==='buy'&&!x.s)mv(x,1)});return st}
@@ -1230,7 +1233,7 @@ function goodsSheet(pre){BKREDRAW=null;let filt=pre==='low'?'low':'all',q='';
  <div class="two"><button class="btn ghost" data-glab>${esc(T('gd_labels'))}</button><button class="btn ghost" data-glist>${esc(T('gd_share'))}</button></div>
  <p id="gdSt" class="imst"></p>`);
  const draw=()=>{const st=stockMap(),lw=new Set(lowGoods(st).map(g=>g.id));let l=goods().slice();
-  if(q)l=l.filter(g=>N(g.n).includes(N(q))||(g.bc||'')===q.trim());if(filt==='low')l=l.filter(g=>lw.has(g.id));l.sort((a,b)=>a.n.localeCompare(b.n,'ar'));
+  if(q)l=l.filter(g=>N(g.n).includes(N(q))||(!!g.bc&&bcKey(g.bc)===bcKey(q)));if(filt==='low')l=l.filter(g=>lw.has(g.id));l.sort((a,b)=>a.n.localeCompare(b.n,'ar'));
   sheet.querySelectorAll('[data-gf]').forEach(b=>b.classList.toggle('on',b.dataset.gf===filt));sheet.querySelector('[data-gf="low"]').textContent=T('gd_low')+(lw.size?` (${lw.size})`:'');
   $('#gdL').innerHTML=l.map(g=>{const v=tracked(g)?st.get(g.id):null;return`<button class="row" data-g="${esc(g.id)}"><span class="nm">${esc(g.n)}<small>${gPriceText(g)}</small></span>${v!=null?`<span class="gq ${v<=0?'out':lw.has(g.id)?'low':''}">${esc(T('gd_left',{عدد:fmtQ(v)}))}</span>`:''}</button>`}).join('')||`<p class="empty">${esc(T(goods().length?'gd_none_f':'gd_none'))}</p>`};
  draw();$('#gdQ').oninput=e=>{q=e.target.value;draw()};
@@ -1239,7 +1242,7 @@ function goodsSheet(pre){BKREDRAW=null;let filt=pre==='low'?'low':'all',q='';
   if(d.gf){filt=d.gf;draw()}
   else if(d.g)show(()=>goodForm(goods().find(x=>x.id===d.g)));
   else if(d.gnew!==undefined)show(()=>goodForm(null));
-  else if(d.gscan!==undefined){const c=await scanCode();if(!c)return;const g=goods().find(x=>x.bc===c);if(g)show(()=>goodForm(g));else show(()=>goodForm(null,c))}
+  else if(d.gscan!==undefined){const c=await scanCode();if(!c)return;const g=bcFind(c);if(g)show(()=>goodForm(g));else show(()=>goodForm(null,c))}
   else if(d.gord!==undefined)show(orderSheet);
   else if(d.glist!==undefined){if(!goods().some(g=>g.p>0)){st(T('gd_none'),1);return}show(plSheet)}
   else if(d.glab!==undefined){const l=goods().filter(g=>g.p>0).sort((a,b)=>a.n.localeCompare(b.n,'ar'));if(!l.length){st(T('gd_none'),1);return}st(T('rp_preparing'));
@@ -1263,7 +1266,7 @@ function goodForm(g,bc0){BKREDRAW=null;const st=stockMap();const now=g&&tracked(
  const pv=()=>{const p=parseAmt($('#gP').value,c);$('#gPv').textContent=p>0?(c==='USD'?T('gd_lbp',{المبلغ:fL(lbpRound(conv(p,'USD','LBP',R())))}):''):'';
   const b=parseAmt($('#gBy').value,c);$('#gBv').textContent=p>0&&b>0?T(p>=b?'gd_profit':'gd_loss',{المبلغ:c==='USD'?fU(rnd2(Math.abs(p-b),'USD')):fL(Math.abs(p-b)),النسبة:Math.round(Math.abs(p-b)/b*100)}):''};$('#gP').oninput=pv;$('#gBy').oninput=pv;pv();
  sheet.querySelector('#gf').onsubmit=e=>{e.preventDefault();const n=$('#gN').value.trim();if(!n)return;const p=parseAmt($('#gP').value,c)||0;
-  const x=g||{id:uid()};Object.assign(x,{n,p,b:parseAmt($('#gBy').value,c)||0,c,bc:$('#gB').value.trim(),m:Date.now()});const sp=$('#gS');x.sup=sp?sp.value:'';
+  const x=g||{id:uid()};Object.assign(x,{n,p,b:parseAmt($('#gBy').value,c)||0,c,bc:bcClean($('#gB').value),m:Date.now()});const sp=$('#gS');x.sup=sp?sp.value:'';
   const mn=$('#gM').value.trim();x.min=mn===''?null:+digits(mn).replace(',','.');
   const qv=$('#gQ').value.trim();if(qv===''){x.q0=null;x.t0=null}else{const qn=+digits(qv).replace(',','.');if(now==null||Math.abs(qn-now)>1e-9){x.q0=qn;x.t0=Date.now()}}
   if(!g)goods().push(x);save();render();history.back();toast(T('gd_saved',{الصنف:n}))};
@@ -1341,29 +1344,36 @@ function plSheet(){BKREDRAW=null;const its=catItems(),nOut=its.filter(i=>i.out).
    try{const cvs=await pagesRender(pages.map((p,i)=>plHtml(p,i,pages.length)));st('');await pagesOut(cvs,base,d.plimg!==undefined?'img':d.plpdf!==undefined?'pdf':'pdfs')}catch(err){st(T('rp_fail'),1)}}}}
 
 // ---- barcode with the phone camera (Chrome on Android); nothing is sent anywhere ----
+const bcClean=c=>String(c==null?'':c).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\s+/g,'').trim();
+// shop barcodes only (the other kinds read noise as numbers)
+const BC_FMT=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','qr_code'];
+async function bcDetector(){let fm=[];try{fm=await BarcodeDetector.getSupportedFormats()}catch(e){}const use=fm.filter(f=>BC_FMT.includes(f));return new BarcodeDetector(use.length?{formats:use}:undefined)}
+// EAN-8 / UPC-A / EAN-13 carry a check digit: a misread fails it
+const bcOk=(c,f)=>{if(!/^(ean_13|ean_8|upc_a)$/.test(f||'')||!/^\d+$/.test(c))return c.length>=3;const d=c.split('').map(Number),k=d.pop();let s=0;d.reverse().forEach((v,i)=>{s+=v*(i%2===0?3:1)});return(10-s%10)%10===k};
+// one reading = the same good code seen in two frames in a row
+function bcReader(det,v){let prev='';return async()=>{let r=[];try{r=await det.detect(v)}catch(e){return null}
+ const x=(r||[]).find(o=>o&&o.rawValue&&bcOk(bcClean(o.rawValue),o.format));if(!x){prev='';return null}const c=bcClean(x.rawValue);if(c===prev){prev='';return c}prev=c;return null}}
 async function scanCode(){if(!('BarcodeDetector' in window)){toast(T('bc_unsup'));return null}
- let fm=[];try{fm=await BarcodeDetector.getSupportedFormats()}catch(e){}
- const det=new BarcodeDetector(fm.length?{formats:fm}:undefined);
+ const det=await bcDetector();
  const ov=document.createElement('div');ov.className='bcov';ov.innerHTML=`<video playsinline muted></video><div class="bcbox"></div><p>${esc(T('bc_hint'))}</p><button type="button" class="btn ghost">${esc(T('cancel'))}</button>`;document.body.appendChild(ov);
- let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){ov.remove();toast(T('bc_nocam'));return null}
- const v=ov.querySelector('video');v.srcObject=stream;await v.play().catch(()=>{});
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}})}catch(e){ov.remove();toast(T('bc_nocam'));return null}
+ const v=ov.querySelector('video');v.srcObject=stream;await v.play().catch(()=>{});const read=bcReader(det,v);
  return new Promise(res=>{let done=false;const end=c=>{if(done)return;done=true;stream.getTracks().forEach(t=>t.stop());ov.remove();res(c)};
   ov.querySelector('button').onclick=()=>end(null);
-  const tick=async()=>{if(done)return;try{const r=await det.detect(v);if(r&&r[0]&&r[0].rawValue){navigator.vibrate&&navigator.vibrate(60);return end(r[0].rawValue)}}catch(e){}setTimeout(tick,250)};tick()})}
+  const tick=async()=>{if(done)return;const c=await read();if(c){navigator.vibrate&&navigator.vibrate(60);return end(c)}setTimeout(tick,150)};tick()})}
 
 // keep the camera open and read one barcode after another; a code we don't know opens a small form right there
 async function scanLoop(onCode){if(!('BarcodeDetector' in window)){toast(T('bc_unsup'));return}
- let fm=[];try{fm=await BarcodeDetector.getSupportedFormats()}catch(e){}
- const det=new BarcodeDetector(fm.length?{formats:fm}:undefined);
+ const det=await bcDetector();
  const ov=document.createElement('div');ov.className='bcov';ov.innerHTML=`<video playsinline muted></video><div class="bcbox"></div><p class="bcmsg">${esc(T('bc_hint_many'))}</p><div class="bcadd" hidden></div><button type="button" class="btn" data-bcdone>${esc(T('bc_done'))}</button>`;document.body.appendChild(ov);
- let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){ov.remove();toast(T('bc_nocam'));return}
- const v=ov.querySelector('video');v.srcObject=stream;await v.play().catch(()=>{});
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}})}catch(e){ov.remove();toast(T('bc_nocam'));return}
+ const v=ov.querySelector('video');v.srcObject=stream;await v.play().catch(()=>{});const read=bcReader(det,v);
  let done=false,busy=false,lastC='',lastT=0,fin;const p=new Promise(r=>fin=r);
  const end=()=>{if(done)return;done=true;stream.getTracks().forEach(t=>t.stop());ov.remove();fin()};
  ov.querySelector('[data-bcdone]').onclick=end;
  const ui={msg:t=>{ov.querySelector('.bcmsg').textContent=t},ask:(code,cur)=>bcNew(ov,code,cur)};
- const tick=async()=>{if(done)return;if(!busy){try{const r=await det.detect(v);const c=r&&r[0]&&r[0].rawValue;
-  if(c&&!(c===lastC&&Date.now()-lastT<1800)){lastC=c;busy=true;navigator.vibrate&&navigator.vibrate(60);try{await onCode(c,ui)}catch(e){}finally{busy=false;lastT=Date.now()}}}catch(e){}}setTimeout(tick,250)};tick();
+ const tick=async()=>{if(done)return;if(!busy){try{const c=await read();
+  if(c&&!(c===lastC&&Date.now()-lastT<1800)){lastC=c;busy=true;navigator.vibrate&&navigator.vibrate(60);try{await onCode(c,ui)}catch(e){}finally{busy=false;lastT=Date.now()}}}catch(e){}}setTimeout(tick,150)};tick();
  return p}
 // a new barcode: name, buy price, sell price, saved once in «البضاعة والأسعار»
 function bcNew(ov,code,cur){return new Promise(res=>{const box=ov.querySelector('.bcadd');let c=cur||D.base;
@@ -1375,7 +1385,7 @@ function bcNew(ov,code,cur){return new Promise(res=>{const box=ov.querySelector(
  box.hidden=false;const f=k=>box.querySelector(`[data-bn="${k}"]`);const segs=()=>box.querySelectorAll('[data-bnc]').forEach(b=>b.classList.toggle('on',b.dataset.bnc===c));segs();setTimeout(()=>f('n').focus(),60);
  const close=g=>{box.hidden=true;box.innerHTML='';res(g)};
  const ok=()=>{const n=f('n').value.trim();if(!n){f('n').focus();return}
-  const g={id:uid(),n,p:parseAmt(f('p').value,c)||0,b:parseAmt(f('b').value,c)||0,c,bc:code,m:Date.now()};goods().push(g);save();close(g)};
+  const g={id:uid(),n,p:parseAmt(f('p').value,c)||0,b:parseAmt(f('b').value,c)||0,c,bc:bcClean(code),m:Date.now()};goods().push(g);save();close(g)};
  box.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const k=e.target.dataset.bn;if(k==='n')f('b').focus();else if(k==='b')f('p').focus();else ok()};
  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.bnc){c=b.dataset.bnc;segs()}else if(b.dataset.bnno!==undefined)close(null);else if(b.dataset.bnok!==undefined)ok()}})}
 
@@ -1440,6 +1450,8 @@ const devId=()=>{let d='';try{d=localStorage.getItem('sj.dev')||'';if(!d){d=uid(
 const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const dailyCode=async(off=0)=>{const h=await sha(KEYV+'|'+ymd(day0(off)));return parseInt(h.slice(0,8),16).toString(36).toUpperCase().padStart(6,'0').slice(-6)};
 const fmtC=(v,c)=>c==='LBP'?fL(rnd2(v,'LBP')):fU(rnd2(v,'USD'));
+// net pay; when the transport is in the other currency it is paid next to it, not converted
+const netTxt=P=>fmtC(P.net,P.cur)+(P.tc!==P.cur&&P.trans>0?' + '+fmtC(P.trans,P.tc):'');
 const minTxt=m=>T('at_min',{عدد:Math.round(m)});
 const evOf=(e,f,t)=>bkList('a',f,t).filter(x=>x.w===e.id).sort((a,b)=>a.t-b.t);
 
@@ -1464,9 +1476,9 @@ function payMonth(e,m){const A=AT(),y=+m.slice(0,4),mo=+m.slice(5)-1,nd=new Date
   if(wv)r.ded=0;
   if((r.in&&r.in.why&&!A.dec[r.in.id]||r.out&&r.out.why&&!A.dec[r.out.id])&&!wv)R0.pending++;
   R0.ded+=r.ded;R0.late+=r.late;R0.early+=r.early;R0.ot+=r.ot;if(r.abs)R0.abs++;R0.rows.push(r)}
- R0.trans=R0.att*(+e.trans||0);
+ R0.tc=e.tc||e.cur||'USD';R0.trans=R0.att*(+e.trans||0);const trIn=R0.tc===(e.cur||'USD')?R0.trans:0;
  R0.adv=A.adv.filter(a=>a.e===e.id&&mKey(a.t)===m).reduce((s,a)=>s+conv(+a.a,a.c||e.cur||'USD',e.cur||'USD',R()),0);
- R0.net=sal+R0.trans+R0.otPay-R0.ded-R0.adv;R0.sal=sal;R0.cur=e.cur||'USD';return R0}
+ R0.net=sal+trIn+R0.otPay-R0.ded-R0.adv;R0.sal=sal;R0.cur=e.cur||'USD';return R0}
 
 // where the phone is: inside the shop (GPS), or the shop's code of the day
 const distM=(a,b)=>{const r=6371000,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*r*Math.asin(Math.sqrt(h))};
@@ -1502,7 +1514,7 @@ function attMe(){BKREDRAW=null;const e=myEmp();if(!e){openSheet(`${head(T('at_me
  <h3 class="ath">${esc(T('at_today'))}</h3>${ev.map(x=>`<div class="lst"><span>${esc(T(x.k==='in'?'at_ev_in':'at_ev_out'))}${x.why?' · '+esc(x.why):''}</span><b dir="ltr">${tHM(x.t)}</b></div>`).join('')||`<p class="empty" style="padding:8px">${esc(T('at_none_today'))}</p>`}
  <h3 class="ath">${esc(T('at_month'))}</h3>
  <div class="bk2"><div><span>${esc(T('at_late_total'))}</span><b>${esc(minTxt(P.late+P.early))}</b></div><div><span>${esc(T('at_days_in'))}</span><b>${P.att}</b></div></div>
- ${e.show!==false?`<div class="bk2"><div><span>${esc(T('at_ded'))}</span><b class="debt">${fmtC(P.ded+P.adv,P.cur)}</b></div><div><span>${esc(T('at_net_now'))}</span><b class="paid">${fmtC(P.net,P.cur)}</b></div></div>`:''}`);
+ ${e.show!==false?`<div class="bk2"><div><span>${esc(T('at_ded'))}</span><b class="debt">${fmtC(P.ded+P.adv,P.cur)}</b></div><div><span>${esc(T('at_net_now'))}</span><b class="paid">${netTxt(P)}</b></div></div>`:''}`);
  const st=(t,bad)=>{const x=$('#atSt');if(x){x.textContent=t||'';x.style.color=bad?'var(--debt)':''}};let pend=null;
  const finish=async(kind,place)=>{let t=Date.now(),off=0;try{const s=await rpc('sj_now',{});const v=Date.parse(s);if(v>0)t=v;else off=1}catch(err){off=1}
   const x={id:uid(),w:e.id,k:kind,t,dt:Date.now(),how:place.how};if(off)x.off=1;if(place.d!=null){x.d=Math.round(place.d);x.acc=Math.round(place.acc||0)}
@@ -1546,11 +1558,11 @@ function attSheet(){BKREDRAW=null;const A=AT(),today=day0(0),m=mKey(Date.now());
   else if(d.waive){const [eid,dy,xid]=d.waive.split('|');A.waive[eid+'_'+dy]=1;A.dec[xid]='waive';save();attSheet()}
   else if(d.keep){A.dec[d.keep]='keep';save();attSheet()}}}
 
-function empForm(e){BKREDRAW=null;const x=e||{days:DEF_DAYS.slice(),start:'08:00',end:'17:00',cur:D.base,show:true};const DN=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];let days=(x.days||DEF_DAYS).slice(),cur=x.cur||'USD';
+function empForm(e){BKREDRAW=null;const x=e||{days:DEF_DAYS.slice(),start:'08:00',end:'17:00',cur:D.base,show:true};const DN=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];let days=(x.days||DEF_DAYS).slice(),cur=x.cur||'USD',tc=x.tc||cur;
  openSheet(`${head(e?T('at_edit_emp'):T('at_add_emp'))}<form id="ef2">
  <label class="f" for="emN">${esc(T('at_emp_name'))}</label><input class="in" id="emN" list="emL" required value="${esc(x.n)}"><datalist id="emL"></datalist><p class="hint">${esc(T('at_emp_name_hint'))}</p>
  <label class="f" for="emS">${esc(T('at_sal'))}</label><div class="amt"><input class="in" id="emS" inputmode="decimal" value="${x.sal?esc(x.sal):''}"><div class="seg" role="group"><button type="button" data-ec="USD" class="${cur==='USD'?'on':''}">$</button><button type="button" data-ec="LBP" class="${cur==='LBP'?'on':''}">ل.ل</button></div></div>
- <label class="f" for="emT">${esc(T('at_trans'))}</label><input class="in" id="emT" inputmode="decimal" value="${x.trans?esc(x.trans):''}" style="direction:ltr;text-align:right">
+ <label class="f" for="emT">${esc(T('at_trans'))}</label><div class="amt"><input class="in" id="emT" inputmode="decimal" value="${x.trans?esc(x.trans):''}"><div class="seg" role="group"><button type="button" data-etc="USD" class="${tc==='USD'?'on':''}">$</button><button type="button" data-etc="LBP" class="${tc==='LBP'?'on':''}">ل.ل</button></div></div>
  <label class="f">${esc(T('at_days'))}</label><div class="chipr" role="group">${DN.map((n,i)=>`<button type="button" data-wd="${i}" class="${days.includes(i)?'on':''}">${n}</button>`).join('')}</div>
  <div class="two"><div><label class="f" for="emA">${esc(T('at_start'))}</label><input class="in" type="time" id="emA" value="${esc(x.start||'08:00')}"></div><div><label class="f" for="emB">${esc(T('at_end'))}</label><input class="in" type="time" id="emB" value="${esc(x.end||'17:00')}"></div></div>
  <label class="ck"><input type="checkbox" id="emO" ${x.ot?'checked':''}> ${esc(T('at_ot'))}</label>
@@ -1562,10 +1574,11 @@ function empForm(e){BKREDRAW=null;const x=e||{days:DEF_DAYS.slice(),start:'08:00
  ${e?`<div class="gap"></div><button type="button" class="btn ghost" data-delemp style="color:var(--debt)">${esc(T('at_del_emp'))}</button>`:''}</form>`);
  rpc('sj_staff_list',{p_key:KEYV}).then(l=>{const dl=$('#emL');if(dl)dl.innerHTML=(l||[]).map(s=>`<option value="${esc(s.name)}">`).join('')}).catch(()=>{});
  sheet.querySelector('#ef2').onsubmit=ev=>{ev.preventDefault();const n=$('#emN').value.trim();if(!n)return;const y=e||{id:uid(),from:day0(0)};
-  Object.assign(y,{n,sal:parseAmt($('#emS').value,cur)||0,cur,trans:parseAmt($('#emT').value,cur)||0,days:days.slice().sort(),start:$('#emA').value||'08:00',end:$('#emB').value||'17:00',ot:$('#emO').checked,show:$('#emV').checked,only:$('#emY').checked,phone:$('#emP').value.trim(),m:Date.now()});
+  Object.assign(y,{n,sal:parseAmt($('#emS').value,cur)||0,cur,trans:parseAmt($('#emT').value,tc)||0,tc,days:days.slice().sort(),start:$('#emA').value||'08:00',end:$('#emB').value||'17:00',ot:$('#emO').checked,show:$('#emV').checked,only:$('#emY').checked,phone:$('#emP').value.trim(),m:Date.now()});
   if(!e)AT().emps.push(y);save();render();history.back();toast(T('gd_saved',{الصنف:n}))};
  sheet.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.ec){cur=d.ec;sheet.querySelectorAll('[data-ec]').forEach(z=>z.classList.toggle('on',z===b))}
+  else if(d.etc){tc=d.etc;sheet.querySelectorAll('[data-etc]').forEach(z=>z.classList.toggle('on',z===b))}
   else if(d.wd!==undefined){const i=+d.wd;days=days.includes(i)?days.filter(z=>z!==i):[...days,i];b.classList.toggle('on')}
   else if(d.redev!==undefined){delete e.dev;delete e.pin;e.m=Date.now();save();toast(T('at_reset_done'));b.remove()}
   else if(d.delemp!==undefined){if(!d.sure){d.sure=1;b.textContent=T('sure');return}AT().emps=AT().emps.filter(z=>z!==e);kill(e.id);save();render();history.go(-2)}}}
@@ -1580,9 +1593,9 @@ function empSheet(id,m){BKREDRAW=null;const A=AT(),e=A.emps.find(x=>x.id===id);i
  const adv=A.adv.filter(a=>a.e===e.id&&mKey(a.t)===m);
  openSheet(`${head(e.n)}
  <div class="chipr" role="group"><button type="button" data-mm="${addM(m,-1)}">→ ${esc(mName(addM(m,-1)))}</button><button type="button" class="on">${esc(mName(m))}</button>${m<mKey(Date.now())?`<button type="button" data-mm="${addM(m,1)}">${esc(mName(addM(m,1)))} ←</button>`:''}</div>
- <div class="bk2"><div><span>${esc(T('at_sal'))}</span><b>${fmtC(P.sal,c)}</b></div><div><span>${esc(T('at_trans_total',{عدد:P.att}))}</span><b>${fmtC(P.trans,c)}</b></div></div>
+ <div class="bk2"><div><span>${esc(T('at_sal'))}</span><b>${fmtC(P.sal,c)}</b></div><div><span>${esc(T('at_trans_total',{عدد:P.att}))}</span><b>${fmtC(P.trans,P.tc)}</b></div></div>
  <div class="bk2"><div><span>${esc(T('at_ded'))} · ${esc(minTxt(P.late+P.early))}${P.abs?' · '+esc(T('at_abs_n',{عدد:P.abs})):''}</span><b class="debt">${fmtC(P.ded,c)}</b></div><div><span>${esc(T('at_otpay'))}</span><b class="paid">${fmtC(P.otPay,c)}</b></div></div>
- <div class="bk2"><div><span>${esc(T('at_adv'))}</span><b class="debt">${fmtC(P.adv,c)}</b></div><div><span>${esc(T('at_net'))}</span><b class="paid">${fmtC(P.net,c)}</b></div></div>
+ <div class="bk2"><div><span>${esc(T('at_adv'))}</span><b class="debt">${fmtC(P.adv,c)}</b></div><div><span>${esc(T('at_net'))}</span><b class="paid">${netTxt(P)}</b></div></div>
  <p class="mut">${esc(T('at_rate',{المبلغ:fmtC(P.rate*60,c),عدد:P.wd}))}</p>
  <div class="list" style="margin-top:0">${P.rows.slice().reverse().map(row).join('')||`<p class="empty">${esc(T('at_none_month'))}</p>`}</div>
  <h3 class="ath">${esc(T('at_adv'))}</h3>${adv.map(a=>`<div class="lst"><span>${esc(a.note||T('at_adv1'))} · ${new Date(a.t).toLocaleDateString('ar-LB-u-nu-latn',{day:'numeric',month:'numeric'})}</span><b>${fmtC(+a.a,a.c||c)}</b><button type="button" data-rmadv="${esc(a.id)}">✕</button></div>`).join('')}
@@ -1595,10 +1608,10 @@ function empSheet(id,m){BKREDRAW=null;const A=AT(),e=A.emps.find(x=>x.id===id);i
   else if(d.editemp!==undefined)show(()=>empForm(e));
   else if(d.addadv!==undefined){const a=parseAmt($('#avA').value,c);if(!(a>0)){$('#avA').focus();return}const t=m===mKey(Date.now())?Date.now():new Date(+m.slice(0,4),+m.slice(5)-1,15).getTime();A.adv.push({id:uid(),e:e.id,a,c,t,note:$('#avN').value.trim()});save();empSheet(id,m)}
   else if(d.rmadv){A.adv=A.adv.filter(a=>a.id!==d.rmadv);kill(d.rmadv);save();empSheet(id,m)}
-  else if(d.slip!==undefined){const txt=T('at_slip_msg',{الاسم:e.n,الشهر:mName(m),المعاش:fmtC(P.sal,c),المواصلات:fmtC(P.trans,c),الإضافي:fmtC(P.otPay,c),الخسومات:fmtC(P.ded,c),السلف:fmtC(P.adv,c),الصافي:fmtC(P.net,c),المحل:D.shop||''});
+  else if(d.slip!==undefined){const txt=T('at_slip_msg',{الاسم:e.n,الشهر:mName(m),المعاش:fmtC(P.sal,c),المواصلات:fmtC(P.trans,P.tc),الإضافي:fmtC(P.otPay,c),الخسومات:fmtC(P.ded,c),السلف:fmtC(P.adv,c),الصافي:netTxt(P),المحل:D.shop||''});
    $('#slSt').textContent=T('rp_preparing');
    try{const html=`<div class="rep"><div class="rh"><img src="logo-mark.png" alt=""><img class="rw" src="wordmark-dark.png" alt=""><div><b>${esc(D.shop)}</b></div><div class="rt">${esc(T('at_slip_title'))}<small>${esc(e.n)} · ${esc(mName(m))}</small></div></div>
-     <table class="rp2"><tbody>${[[T('at_sal'),P.sal],[T('at_trans_total',{عدد:P.att}),P.trans],[T('at_otpay'),P.otPay],[T('at_ded')+' · '+minTxt(P.late+P.early)+(P.abs?' · '+T('at_abs_n',{عدد:P.abs}):''),-P.ded],[T('at_adv'),-P.adv]].map(([l,v])=>`<tr><td>${esc(l)}</td><td class="n ${v<0?'tk':''}">${fmtC(v,c)}</td></tr>`).join('')}</tbody><tfoot><tr><td>${esc(T('at_net'))}</td><td class="n pd">${fmtC(P.net,c)}</td></tr></tfoot></table>
+     <table class="rp2"><tbody>${[[T('at_sal'),P.sal],[T('at_trans_total',{عدد:P.att}),P.trans,P.tc],[T('at_otpay'),P.otPay],[T('at_ded')+' · '+minTxt(P.late+P.early)+(P.abs?' · '+T('at_abs_n',{عدد:P.abs}):''),-P.ded],[T('at_adv'),-P.adv]].map(([l,v,vc])=>`<tr><td>${esc(l)}</td><td class="n ${v<0?'tk':''}">${fmtC(v,vc||c)}</td></tr>`).join('')}</tbody><tfoot><tr><td>${esc(T('at_net'))}</td><td class="n pd">${netTxt(P)}</td></tr></tfoot></table>
      <div class="gap"></div><table class="rp2"><thead><tr><th>${esc(T('at_day'))}</th><th>${esc(T('at_ev_in'))}</th><th>${esc(T('at_ev_out'))}</th><th class="n">${esc(T('at_ded'))}</th></tr></thead><tbody>${P.rows.map(r=>`<tr><td>${esc(new Date(r.f).toLocaleDateString('ar-LB-u-nu-latn',{weekday:'short',day:'numeric'}))}</td><td>${r.lv?esc(LV[r.lv.k]):r.abs?esc(T('at_absent')):tHM(r.in&&r.in.t)}</td><td>${r.lv||r.abs?'':tHM(r.out&&r.out.t)}</td><td class="n">${r.ded>0?fmtC(r.ded,c):''}</td></tr>`).join('')}</tbody></table>
      <div class="rf"><span>${esc(T('rp_issued'))}: ${new Date().toLocaleDateString('ar-LB',{dateStyle:'long'})}</span><span>${esc(T('rp_footer'))}</span></div></div>`;
     const blob=await makePdf(html);const name=(T('at_slip_title')+' '+e.n+' '+m).replace(/[\\/:*?"<>|#&']/g,'').trim()+'.pdf';const file=new File([blob],name,{type:'application/pdf'});$('#slSt').textContent='';
