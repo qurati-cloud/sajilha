@@ -1350,30 +1350,36 @@ const BC_FMT=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','q
 async function bcDetector(){let fm=[];try{fm=await BarcodeDetector.getSupportedFormats()}catch(e){}const use=fm.filter(f=>BC_FMT.includes(f));return new BarcodeDetector(use.length?{formats:use}:undefined)}
 // EAN-8 / UPC-A / EAN-13 carry a check digit: a misread fails it
 const bcOk=(c,f)=>{if(!/^(ean_13|ean_8|upc_a)$/.test(f||'')||!/^\d+$/.test(c))return c.length>=3;const d=c.split('').map(Number),k=d.pop();let s=0;d.reverse().forEach((v,i)=>{s+=v*(i%2===0?3:1)});return(10-s%10)%10===k};
-// one reading = the same good code seen in two frames in a row
-function bcReader(det,v){let prev='';return async()=>{let r=[];try{r=await det.detect(v)}catch(e){return null}
- const x=(r||[]).find(o=>o&&o.rawValue&&bcOk(bcClean(o.rawValue),o.format));if(!x){prev='';return null}const c=bcClean(x.rawValue);if(c===prev){prev='';return c}prev=c;return null}}
+// codes that check themselves (EAN/UPC check digit, Code 128, QR) count at the first frame; the others only when seen twice in a row
+const BC_SAFE=['ean_13','ean_8','upc_a','upc_e','code_128','qr_code'];
+function bcReader(det,v){let prev='';return async()=>{if(v.readyState<2)return null;let r=[];try{r=await det.detect(v)}catch(e){return null}
+ const x=(r||[]).find(o=>o&&o.rawValue&&bcOk(bcClean(o.rawValue),o.format));if(!x){prev='';return null}const c=bcClean(x.rawValue);
+ if(BC_SAFE.includes(x.format)||c===prev){prev='';return c}prev=c;return null}}
+// sharp picture sooner: ask the camera to keep focusing by itself (where the phone allows it)
+const bcFocus=stream=>{try{const t=stream.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};const a={};
+ if(c.focusMode&&c.focusMode.includes('continuous'))a.focusMode='continuous';if(c.exposureMode&&c.exposureMode.includes('continuous'))a.exposureMode='continuous';
+ if(Object.keys(a).length)t.applyConstraints({advanced:[a]}).catch(()=>{})}catch(e){}};
 async function scanCode(){if(!('BarcodeDetector' in window)){toast(T('bc_unsup'));return null}
  const det=await bcDetector();
  const ov=document.createElement('div');ov.className='bcov';ov.innerHTML=`<video playsinline muted></video><div class="bcbox"></div><p>${esc(T('bc_hint'))}</p><button type="button" class="btn ghost">${esc(T('cancel'))}</button>`;document.body.appendChild(ov);
  let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}})}catch(e){ov.remove();toast(T('bc_nocam'));return null}
- const v=ov.querySelector('video');v.srcObject=stream;await v.play().catch(()=>{});const read=bcReader(det,v);
+ const v=ov.querySelector('video');v.srcObject=stream;bcFocus(stream);await v.play().catch(()=>{});const read=bcReader(det,v);
  return new Promise(res=>{let done=false;const end=c=>{if(done)return;done=true;stream.getTracks().forEach(t=>t.stop());ov.remove();res(c)};
   ov.querySelector('button').onclick=()=>end(null);
-  const tick=async()=>{if(done)return;const c=await read();if(c){navigator.vibrate&&navigator.vibrate(60);return end(c)}setTimeout(tick,150)};tick()})}
+  const tick=async()=>{if(done)return;const c=await read();if(c){navigator.vibrate&&navigator.vibrate(60);return end(c)}setTimeout(tick,30)};tick()})}
 
 // keep the camera open and read one barcode after another; a code we don't know opens a small form right there
 async function scanLoop(onCode){if(!('BarcodeDetector' in window)){toast(T('bc_unsup'));return}
  const det=await bcDetector();
  const ov=document.createElement('div');ov.className='bcov';ov.innerHTML=`<video playsinline muted></video><div class="bcbox"></div><p class="bcmsg">${esc(T('bc_hint_many'))}</p><div class="bcadd" hidden></div><button type="button" class="btn" data-bcdone>${esc(T('bc_done'))}</button>`;document.body.appendChild(ov);
  let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}})}catch(e){ov.remove();toast(T('bc_nocam'));return}
- const v=ov.querySelector('video');v.srcObject=stream;await v.play().catch(()=>{});const read=bcReader(det,v);
+ const v=ov.querySelector('video');v.srcObject=stream;bcFocus(stream);await v.play().catch(()=>{});const read=bcReader(det,v);
  let done=false,busy=false,lastC='',lastT=0,fin;const p=new Promise(r=>fin=r);
  const end=()=>{if(done)return;done=true;stream.getTracks().forEach(t=>t.stop());ov.remove();fin()};
  ov.querySelector('[data-bcdone]').onclick=end;
  const ui={msg:t=>{ov.querySelector('.bcmsg').textContent=t},ask:(code,cur)=>bcNew(ov,code,cur)};
  const tick=async()=>{if(done)return;if(!busy){try{const c=await read();
-  if(c&&!(c===lastC&&Date.now()-lastT<1800)){lastC=c;busy=true;navigator.vibrate&&navigator.vibrate(60);try{await onCode(c,ui)}catch(e){}finally{busy=false;lastT=Date.now()}}}catch(e){}}setTimeout(tick,150)};tick();
+  if(c&&!(c===lastC&&Date.now()-lastT<1200)){lastC=c;busy=true;navigator.vibrate&&navigator.vibrate(60);try{await onCode(c,ui)}catch(e){}finally{busy=false;lastT=Date.now()}}}catch(e){}}setTimeout(tick,30)};tick();
  return p}
 // a new barcode: name, buy price, sell price, saved once in «البضاعة والأسعار»
 function bcNew(ov,code,cur){return new Promise(res=>{const box=ov.querySelector('.bcadd');let c=cur||D.base;
