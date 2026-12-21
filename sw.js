@@ -1,6 +1,6 @@
 // works without internet: the app opens from the phone, and its outside libraries are kept too
-const C='sajilha-v32';
-const F=['./','index.html','texts.js?v=24','wordmark-light.png','wordmark-dark.png','manifest.webmanifest','favicon.png','logo.png','logo-mark.png','icon-192.png','icon-512.png'];
+const C='sajilha-v33';
+const F=['./','index.html','texts.js?v=25','wordmark-light.png','wordmark-dark.png','manifest.webmanifest','favicon.png','logo.png','logo-mark.png','icon-192.png','icon-512.png'];
 const X=['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
  'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Aref+Ruqaa:wght@700&display=swap'];
 const KEEP=/^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
