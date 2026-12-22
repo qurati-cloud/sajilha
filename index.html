@@ -81,7 +81,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 #lbbox{position:fixed;left:-20000px;top:0}.lbp{width:794px;height:1123px;padding:22px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(8,1fr);gap:8px;background:#fff;color:#111;direction:rtl;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
 .lb{border:2px dashed #9a9a9a;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;overflow:hidden}.lb .l1{font-size:11px;color:#777}.lb .l2{width:100%;max-height:2.5em;line-height:1.2;overflow:hidden}.lb .l3{font-weight:800;font-size:27px;line-height:1.1}.lb .l3 small{font-size:13px}.lb .l4{font-size:11px;color:#555}
 .lnb{display:flex;gap:6px}.lnb .addl{flex:1;width:auto;min-width:0}.addl.scan{flex:0 0 auto;width:auto;padding:0 16px;white-space:nowrap}
-.bcov{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}.bcov video{width:100%;max-width:520px;border-radius:16px}.bcov .bcbox{position:absolute;width:70%;max-width:360px;height:120px;border:3px solid var(--saffron);border-radius:14px;top:40%}.bcov p{color:#fff;margin:0;text-align:center;font-size:16px;font-weight:600}.bcov .bcadd{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;background:var(--paper,#fff);color:var(--ink,#222);border-radius:18px;padding:14px;display:grid;gap:8px;max-width:520px;margin:0 auto}.bcov .bcadd[hidden]{display:none}.bcov .bcadd .btn{max-width:none}.bcov .bcadd .in{margin:0}.bcov .bcadd .seg{display:flex;height:46px;width:100%}.bcov .bcadd .seg button{flex:1;font-size:18px}.bcov .btn{max-width:320px}
+.bcov{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}.bcv{position:relative;width:100%;max-width:520px;height:min(56vh,480px);border-radius:18px;overflow:hidden;background:#111;flex:none}.bcv[hidden],.bcty[hidden]{display:none}.bcv video{width:100%;height:100%;object-fit:cover;display:block}.bcov .bcbox{position:absolute;inset:0;margin:auto;width:84%;height:42%;border:3px solid var(--saffron);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}.bctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.bctl button{min-height:46px;padding:0 18px;border-radius:23px;border:1.5px solid rgba(255,255,255,.45);background:none;color:#fff;font-weight:700}.bctl button[hidden]{display:none}.bctl [aria-pressed=true]{background:var(--saffron);color:#1f2a24;border-color:var(--saffron)}.bcty{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;max-width:520px}.bcty .in{direction:ltr;text-align:left}.bcty .btn{width:auto}.bcov p{color:#fff;margin:0;text-align:center;font-size:16px;font-weight:600}.bcov .bcadd{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;background:var(--paper,#fff);color:var(--ink,#222);border-radius:18px;padding:14px;display:grid;gap:8px;max-width:520px;margin:0 auto}.bcov .bcadd[hidden]{display:none}.bcov .bcadd .btn{max-width:none}.bcov .bcadd .in{margin:0}.bcov .bcadd .seg{display:flex;height:46px;width:100%}.bcov .bcadd .seg button{flex:1;font-size:18px}.bcov .btn{max-width:320px}
 .ask{display:flex;gap:8px;margin:0 0 10px}.ask[hidden]{display:none}.ask .in{flex:1}.ask .btn{width:auto;padding:0 16px}
 .askA{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:10px 14px;margin:0 0 12px;font-size:15px}.askA[hidden]{display:none}.askq{color:var(--mute);margin:0 0 4px}.aska{margin:0;line-height:1.7}
 .refbox{background:#eef7f0;border:1.5px dashed #25845a;border-radius:16px;padding:12px;text-align:center;color:#173b2a}.refbox p{margin:0 0 6px}.refbox b{display:block;font-size:30px;letter-spacing:0;margin:4px 0 10px}.refbox small{display:block;margin-top:8px}
@@ -90,7 +90,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;background:#fff;border-radius:18px}.qrbox b{font-size:40px;letter-spacing:6px;color:#111}
 body.attonly #home .tile:not([data-app="att"]),body.attonly #news,body.attonly #ask,body.attonly #askA{display:none}
 </style>
-<script src="texts.js?v=29"></script><script src="shop.js?v=1"></script>
+<script src="texts.js?v=29"></script><script src="shop.js?v=1"></script><script src="scan.js?v=1"></script>
 </head>
 <body class="app">
 
@@ -798,7 +798,7 @@ function linesUi(getCur,pv,buy){
   let b=$('#lnSug');if(!b){b=document.createElement('div');b.id='lnSug';b.className='lnsug';b.addEventListener('pointerdown',e=>e.preventDefault())}r.after(b);
   b.innerHTML=SG.map((o,i)=>`<button type="button" data-sg="${i}">${esc(o.n)}${o.p>0?` · <span dir="ltr">${o.c==='USD'?fU(o.p):fL(o.p)}</span>`:''}</button>`).join('')};
  return{
-  html:()=>`<div class="lns" id="lns">${row()}</div><div class="lnb"><button type="button" class="addl" data-addl>${esc(T('ln_add'))}</button>${'BarcodeDetector' in window?`<button type="button" class="addl scan" data-scan>▦ ${esc(T('bc_btn'))}</button>`:''}</div><label class="f" for="ea" style="margin-top:4px">${esc(T('ln_total'))} <small id="lnS" style="font-weight:500;color:var(--mute)"></small></label>`,
+  html:()=>`<div class="lns" id="lns">${row()}</div><div class="lnb"><button type="button" class="addl" data-addl>${esc(T('ln_add'))}</button>${canScan()?`<button type="button" class="addl scan" data-scan>▦ ${esc(T('bc_btn'))}</button>`:''}</div><label class="f" for="ea" style="margin-top:4px">${esc(T('ln_total'))} <small id="lnS" style="font-weight:500;color:var(--mute)"></small></label>`,
   wire:()=>{const box=$('#lns');box.addEventListener('input',upd);box.addEventListener('input',e=>{if(e.target.classList.contains('lnn'))showSug(e.target)});box.addEventListener('focusin',e=>{if(e.target.classList.contains('lnn'))showSug(e.target);else hideSug()});$('#ea').addEventListener('input',()=>{$('#ea').dataset.manual='1'});
    box.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();hideSug();const r=e.target.closest('.ln');if(e.target.classList.contains('lnn'))r.querySelector('.lnp').focus();else{const nx=r.nextElementSibling;nx?nx.querySelector('.lnn').focus():add()}})},
   click:t=>{if(t.dataset.sg!==undefined&&sgRow){const o=SG[+t.dataset.sg],r=sgRow;r.querySelector('.lnn').value=o.n;if(o.p>0)r.querySelector('.lnp').value=o.c===getCur()?o.p:rnd2(conv(o.p,o.c,getCur(),R()),getCur());hideSug();r.querySelector('.lnp').focus();upd();return true}
@@ -1312,7 +1312,7 @@ const gPriceText=g=>g.p>0?(g.c==='USD'?`${fU(+g.p)} · ${fL(gLBP(g))}`:fL(+g.p))
 function goodsSheet(pre){BKREDRAW=null;let filt=pre==='low'?'low':'all',q='';
  openSheet(`${head(T('gd_title'))}<p class="mut">${esc(T('gd_intro'))}</p>
  <input class="in" id="gdQ" placeholder="${esc(T('gd_search'))}" aria-label="${esc(T('gd_search'))}">
- <div class="chipr" role="group"><button type="button" data-gf="all">${esc(T('gd_all'))}</button><button type="button" data-gf="low">${esc(T('gd_low'))}</button>${'BarcodeDetector' in window?`<button type="button" data-gscan>▦ ${esc(T('bc_find'))}</button>`:''}</div>
+ <div class="chipr" role="group"><button type="button" data-gf="all">${esc(T('gd_all'))}</button><button type="button" data-gf="low">${esc(T('gd_low'))}</button>${canScan()?`<button type="button" data-gscan>▦ ${esc(T('bc_find'))}</button>`:''}</div>
  <div id="gdL" class="list" style="margin-top:0"></div>
  <button class="btn" data-gnew>${esc(T('gd_new'))}</button><div class="gap"></div>
  <div class="two"><button class="btn" data-gpage style="background:#25845a">${esc(T('sg_page_btn'))}</button><button class="btn ghost" data-gsecs>${esc(T('sg_sort_btn'))}</button></div><div class="gap"></div>
@@ -1362,7 +1362,7 @@ function goodForm(g,bc0){BKREDRAW=null;const st=stockMap();const now=g&&tracked(
  <label class="f" for="gP">${esc(T('gd_price'))}</label><div class="amt"><input class="in" id="gP" inputmode="decimal" value="${g&&g.p>0?esc(g.p):''}"><div class="seg" role="group"><button type="button" data-gc="USD" class="${c==='USD'?'on':''}">$</button><button type="button" data-gc="LBP" class="${c==='LBP'?'on':''}">ل.ل</button></div></div><p class="prev" id="gPv"></p>
  <label class="f" for="gK">${esc(T('sg_sec'))}</label><input class="in" id="gK" maxlength="40" autocomplete="off" value="${esc(g?.k)}" placeholder="${esc(T('sg_sec_ph'))}"><div class="secc" id="gKs">${secChoices().map(x=>`<button type="button" data-sec="${esc(x)}">${esc(x)}</button>`).join('')}</div>
  <label class="f" for="gBy">${esc(T('gd_buy'))}</label><input class="in" id="gBy" inputmode="decimal" value="${g&&g.b>0?esc(g.b):''}" placeholder="${esc(T('gd_buy_ph'))}"><p class="prev" id="gBv"></p>
- <label class="f" for="gB">${esc(T('gd_bc'))}</label><div class="two" style="grid-template-columns:1fr auto"><input class="in" id="gB" inputmode="numeric" value="${esc(g?.bc||bc0||'')}" style="direction:ltr;text-align:right">${'BarcodeDetector' in window?`<button type="button" class="btn ghost" data-gsc style="width:auto;padding:0 14px">▦</button>`:''}</div>
+ <label class="f" for="gB">${esc(T('gd_bc'))}</label><div class="two" style="grid-template-columns:1fr auto"><input class="in" id="gB" inputmode="numeric" value="${esc(g?.bc||bc0||'')}" style="direction:ltr;text-align:right">${canScan()?`<button type="button" class="btn ghost" data-gsc style="width:auto;padding:0 14px">▦</button>`:''}</div>
  <label class="f" for="gQ">${esc(T('gd_qty'))}</label><input class="in" id="gQ" inputmode="decimal" value="${now!=null?fmtQ(now):''}" placeholder="${esc(T('gd_qty_ph'))}" style="direction:ltr;text-align:right">
  <label class="f" for="gM">${esc(T('gd_min'))}</label><input class="in" id="gM" inputmode="decimal" value="${g&&g.min!=null?esc(g.min):''}" placeholder="${esc(T('gd_min_ph'))}" style="direction:ltr;text-align:right">
  ${D.sups.length?`<label class="f" for="gS">${esc(T('gd_sup'))}</label><select class="in" id="gS"><option value="">${esc(T('py_sup_none'))}</option>${D.sups.map(s=>`<option value="${esc(s.id)}" ${g&&g.sup===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`:''}
@@ -1474,39 +1474,60 @@ function plSheet(){BKREDRAW=null;const its=catItems(),nOut=its.filter(i=>i.out).
 const bcClean=c=>String(c==null?'':c).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\s+/g,'').trim();
 // shop barcodes only (the other kinds read noise as numbers)
 const BC_FMT=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','qr_code'];
-async function bcDetector(){let fm=[];try{fm=await BarcodeDetector.getSupportedFormats()}catch(e){}const use=fm.filter(f=>BC_FMT.includes(f));return new BarcodeDetector(use.length?{formats:use}:undefined)}
+// the phone's own reader where there is one (Chrome on Android); our own reader (scan.js) everywhere else, iPhone included
+const canScan=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+async function bcDetector(){if('BarcodeDetector' in window)try{const use=(await BarcodeDetector.getSupportedFormats()).filter(f=>BC_FMT.includes(f));if(use.length)return new BarcodeDetector({formats:use})}catch(e){}return null}
 // EAN-8 / UPC-A / EAN-13 carry a check digit: a misread fails it
 const bcOk=(c,f)=>{if(!/^(ean_13|ean_8|upc_a)$/.test(f||'')||!/^\d+$/.test(c))return c.length>=3;const d=c.split('').map(Number),k=d.pop();let s=0;d.reverse().forEach((v,i)=>{s+=v*(i%2===0?3:1)});return(10-s%10)%10===k};
 // codes that check themselves (EAN/UPC check digit, Code 128, QR) count at the first frame; the others only when seen twice in a row
 const BC_SAFE=['ean_13','ean_8','upc_a','upc_e','code_128','qr_code'];
-function bcReader(det,v){let prev='';return async()=>{if(v.readyState<2)return null;let r=[];try{r=await det.detect(v)}catch(e){return null}
- const x=(r||[]).find(o=>o&&o.rawValue&&bcOk(bcClean(o.rawValue),o.format));if(!x){prev='';return null}const c=bcClean(x.rawValue);
- if(BC_SAFE.includes(x.format)||c===prev){prev='';return c}prev=c;return null}}
+function bcReader(det,v){let prev='';const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+ // ours: only what is inside the frame on the screen, so the packet beside it is not read
+ const own=()=>{const W=v.videoWidth,H=v.videoHeight,cw=v.clientWidth,ch=v.clientHeight;if(!W||!cw)return null;const k=Math.max(cw/W,ch/H),w=Math.min(W,cw*.92/k),h=Math.min(H,ch*.6/k),z=Math.min(1,1100/w);
+  cv.width=Math.round(w*z);cv.height=Math.round(h*z);cx.drawImage(v,(W-w)/2,(H-h)/2,w,h,0,0,cv.width,cv.height);const c=SJScan.image(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);
+  // a UPC-A code is an EAN-13 with a leading 0; the short EAN-8 has to be seen twice in a row
+  if(!c){prev='';return null}if(c.length===8&&c!==prev){prev=c;return null}prev='';return c};
+ return async()=>{if(v.readyState<2)return null;if(!det)return own();let l=[];try{l=await det.detect(v)}catch(e){return null}
+  const mid=o=>{const b=o.boundingBox;return b?Math.hypot(b.x+b.width/2-v.videoWidth/2,b.y+b.height/2-v.videoHeight/2):0};
+  const x=(l||[]).filter(o=>o&&o.rawValue&&bcOk(bcClean(o.rawValue),o.format)).sort((p,q)=>mid(p)-mid(q))[0];if(!x){prev='';return null}const c=bcClean(x.rawValue);
+  if(BC_SAFE.includes(x.format)||c===prev){prev='';return c}prev=c;return null}}
 // sharp picture sooner: ask the camera to keep focusing by itself (where the phone allows it)
 const bcFocus=stream=>{try{const t=stream.getVideoTracks()[0],c=t.getCapabilities?t.getCapabilities():{};const a={};
  if(c.focusMode&&c.focusMode.includes('continuous'))a.focusMode='continuous';if(c.exposureMode&&c.exposureMode.includes('continuous'))a.exposureMode='continuous';
  if(Object.keys(a).length)t.applyConstraints({advanced:[a]}).catch(()=>{})}catch(e){}};
-async function scanCode(){if(!('BarcodeDetector' in window)){toast(T('bc_unsup'));return null}
- const det=await bcDetector();
- const ov=document.createElement('div');ov.className='bcov';ov.innerHTML=`<video playsinline muted></video><div class="bcbox"></div><p>${esc(T('bc_hint'))}</p><button type="button" class="btn ghost">${esc(T('cancel'))}</button>`;document.body.appendChild(ov);
- let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}})}catch(e){ov.remove();toast(T('bc_nocam'));return null}
- const v=ov.querySelector('video');v.srcObject=stream;bcFocus(stream);await v.play().catch(()=>{});const read=bcReader(det,v);
- return new Promise(res=>{let done=false;const end=c=>{if(done)return;done=true;stream.getTracks().forEach(t=>t.stop());ov.remove();res(c)};
-  ov.querySelector('button').onclick=()=>end(null);
-  const tick=async()=>{if(done)return;const c=await read();if(c){navigator.vibrate&&navigator.vibrate(60);return end(c)}setTimeout(tick,30)};tick()})}
+// a short beep, like the shop scanners; the sound has to be prepared inside the tap itself (iPhone)
+let bcAC=null;const bcSound=()=>{try{bcAC=bcAC||new(window.AudioContext||window.webkitAudioContext)();bcAC.resume()}catch(e){}};
+const bcBeep=()=>{navigator.vibrate&&navigator.vibrate(60);try{const o=bcAC.createOscillator(),g=bcAC.createGain(),t=bcAC.currentTime;o.type='square';o.frequency.value=1900;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(bcAC.destination);o.start(t);o.stop(t+.13)}catch(e){}};
+// the camera screen shared by the single scan and the many-items scan: sharp picture, light, zoom, and typing the number by hand
+async function bcCam(hint,btn){bcSound();
+ const ov=document.createElement('div');ov.className='bcov';ov.innerHTML=`<div class="bcv"><video playsinline muted autoplay></video><div class="bcbox"></div></div><div class="bctl"><button type="button" data-bct hidden aria-pressed="false">${esc(T('bc_light'))}</button><button type="button" data-bcz hidden aria-pressed="false">${esc(T('bc_zoom'))}</button><button type="button" data-bck>${esc(T('bc_type'))}</button></div><form class="bcty" hidden><input class="in" inputmode="numeric" autocomplete="off" placeholder="${esc(T('bc_type_ph'))}" aria-label="${esc(T('bc_type_ph'))}"><button class="btn">${esc(T('bc_ok'))}</button></form><p class="bcmsg">${esc(hint)}</p><div class="bcadd" hidden></div>${btn}`;document.body.appendChild(ov);
+ const cam={ov,typed:null,stop(){if(stream)stream.getTracks().forEach(t=>t.stop());ov.remove()}};let stream=null;const q=x=>ov.querySelector(x);
+ q('[data-bck]').onclick=()=>{const f=q('.bcty');f.hidden=!f.hidden;if(!f.hidden)f.firstElementChild.focus()};
+ q('.bcty').onsubmit=e=>{e.preventDefault();const c=bcClean(e.target.firstElementChild.value);if(c.length<3)return;e.target.firstElementChild.value='';e.target.hidden=true;cam.typed=c};
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}})}catch(e){q('.bcv').hidden=true;q('.bcmsg').textContent=T(e&&e.name==='NotAllowedError'?'bc_denied':'bc_nocam');q('.bcty').hidden=false;return cam}
+ if(!ov.isConnected){cam.stop();return cam}
+ const v=q('video');v.muted=true;v.srcObject=stream;bcFocus(stream);await v.play().catch(()=>{});cam.v=v;
+ const tr=stream.getVideoTracks()[0];let cp={};try{cp=tr.getCapabilities?tr.getCapabilities():{}}catch(e){}
+ const tog=(sel,on,off)=>{const b=q(sel);b.hidden=false;b.onclick=()=>{const p=b.getAttribute('aria-pressed')!=='true';tr.applyConstraints({advanced:[p?on:off]}).then(()=>b.setAttribute('aria-pressed',p)).catch(()=>{b.hidden=true})}};
+ if(cp.torch)tog('[data-bct]',{torch:true},{torch:false});
+ if(cp.zoom&&cp.zoom.max>=(cp.zoom.min||1)*1.5){const lo=Math.max(1,cp.zoom.min||1);tog('[data-bcz]',{zoom:Math.min(cp.zoom.max,lo*2)},{zoom:lo})}
+ return cam}
+async function scanCode(){if(!canScan()){toast(T('bc_unsup'));return null}
+ let done=false,fin,cam=null;const p=new Promise(r=>fin=r);const end=c=>{if(done)return;done=true;if(cam)cam.stop();else document.querySelectorAll('.bcov').forEach(e=>e.remove());fin(c)};
+ const wait=bcCam(T('bc_hint'),`<button type="button" class="btn ghost" data-bcx>${esc(T('cancel'))}</button>`);document.querySelector('.bcov [data-bcx]').onclick=()=>end(null);
+ cam=await wait;if(done){cam.stop();return p}const read=cam.v?bcReader(await bcDetector(),cam.v):async()=>null;
+ const tick=async()=>{if(done)return;const c=cam.typed||await read();if(c){bcBeep();return end(c)}setTimeout(tick,40)};tick();return p}
 
 // keep the camera open and read one barcode after another; a code we don't know opens a small form right there
-async function scanLoop(onCode){if(!('BarcodeDetector' in window)){toast(T('bc_unsup'));return}
- const det=await bcDetector();
- const ov=document.createElement('div');ov.className='bcov';ov.innerHTML=`<video playsinline muted></video><div class="bcbox"></div><p class="bcmsg">${esc(T('bc_hint_many'))}</p><div class="bcadd" hidden></div><button type="button" class="btn" data-bcdone>${esc(T('bc_done'))}</button>`;document.body.appendChild(ov);
- let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}})}catch(e){ov.remove();toast(T('bc_nocam'));return}
- const v=ov.querySelector('video');v.srcObject=stream;bcFocus(stream);await v.play().catch(()=>{});const read=bcReader(det,v);
- let done=false,busy=false,lastC='',lastT=0,fin;const p=new Promise(r=>fin=r);
- const end=()=>{if(done)return;done=true;stream.getTracks().forEach(t=>t.stop());ov.remove();fin()};
- ov.querySelector('[data-bcdone]').onclick=end;
+async function scanLoop(onCode){if(!canScan()){toast(T('bc_unsup'));return}
+ let done=false,busy=false,lastC='',lastT=0,fin,cam=null;const p=new Promise(r=>fin=r);const end=()=>{if(done)return;done=true;if(cam)cam.stop();else document.querySelectorAll('.bcov').forEach(e=>e.remove());fin()};
+ const wait=bcCam(T('bc_hint_many'),`<button type="button" class="btn" data-bcdone>${esc(T('bc_done'))}</button>`);document.querySelector('.bcov [data-bcdone]').onclick=end;
+ cam=await wait;if(done){cam.stop();return p}const ov=cam.ov,read=cam.v?bcReader(await bcDetector(),cam.v):async()=>null;
  const ui={msg:t=>{ov.querySelector('.bcmsg').textContent=t},ask:(code,cur)=>bcNew(ov,code,cur)};
- const tick=async()=>{if(done)return;if(!busy){try{const c=await read();
-  if(c&&!(c===lastC&&Date.now()-lastT<1200)){lastC=c;busy=true;navigator.vibrate&&navigator.vibrate(60);try{await onCode(c,ui)}catch(e){}finally{busy=false;lastT=Date.now()}}}catch(e){}}setTimeout(tick,30)};tick();
+ const tick=async()=>{if(done)return;if(!busy){try{const ty=cam.typed;cam.typed=null;const c=ty||await read();
+  // the same packet left in front of the camera counts once; take it away for a second and show it again to count another
+  if(c&&!ty&&c===lastC&&Date.now()-lastT<1000)lastT=Date.now();
+  else if(c){lastC=c;busy=true;bcBeep();try{await onCode(c,ui)}catch(e){}finally{busy=false;lastT=Date.now()}}}catch(e){}}setTimeout(tick,40)};tick();
  return p}
 // a new barcode: name, buy price, sell price, saved once in «البضاعة والأسعار»
 function bcNew(ov,code,cur){return new Promise(res=>{const box=ov.querySelector('.bcadd');let c=cur||D.base;
