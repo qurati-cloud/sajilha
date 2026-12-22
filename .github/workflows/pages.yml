@@ -11,7 +11,7 @@ jobs:
         run: |
           curl -fsSL -o u2netp.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
           echo "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8  u2netp.onnx" | sha256sum -c -
-      - run: mkdir site && cp index.html admin.html texts.js sw.js manifest.webmanifest manifest-team.webmanifest favicon.png logo.png logo-mark.png wordmark-light.png wordmark-dark.png icon-192.png icon-512.png icon-team-192.png icon-team-512.png favicon-team.png privacy.html CNAME u2netp.onnx site/
+      - run: mkdir site && cp index.html admin.html texts.js shop.js sw.js manifest.webmanifest manifest-team.webmanifest favicon.png logo.png logo-mark.png wordmark-light.png wordmark-dark.png icon-192.png icon-512.png icon-team-192.png icon-team-512.png favicon-team.png privacy.html CNAME u2netp.onnx site/ && cp index.html site/404.html
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
       - uses: actions/deploy-pages@v4
