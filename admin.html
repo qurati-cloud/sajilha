@@ -50,10 +50,11 @@ fieldset.sub{border:1px solid var(--rule,#ddd);border-radius:14px;padding:4px 12
  <p class="hint" style="text-align:center">للمدير والمندوبين</p>
  <form id="lf">
   <label class="f" for="lid">رقم تلفونك أو الجيميل</label><input class="in" id="lid" autocomplete="username" placeholder="03123456 أو name@gmail.com" style="direction:ltr;text-align:right">
-  <label class="f" for="lpw">كلمة السر</label><input class="in" id="lpw" type="password" autocomplete="current-password" required>
+  <label class="f" for="lpw">كلمة السر</label><div style="position:relative"><input class="in" id="lpw" type="password" autocomplete="current-password" required style="padding-inline-end:56px"><button type="button" id="lpwEye" aria-label="👁" style="position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;font-size:20px;opacity:.5">👁</button></div>
   <label class="ck"><input type="checkbox" id="lrem" checked> احفظ الدخول على هالجهاز</label>
   <p class="err" id="lerr"></p>
   <button class="btn w">فوت</button>
+  <a id="lfg" href="https://wa.me/96181571456?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D9%86%D8%B3%D9%8A%D8%AA%20%D9%83%D9%84%D9%85%D8%A9%20%D8%A7%D9%84%D8%B3%D8%B1%20%D8%AA%D8%A8%D8%B9%20%D8%B5%D9%81%D8%AD%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D8%AF%D9%88%D8%A8%D9%8A%D9%86" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:14px;color:#6b6a5e">نسيت كلمة السر؟ (للمندوبين: احكي المدير)</a>
  </form>
  <div class="gap"></div><a class="btn ghost w" href="./" style="display:grid;place-items:center;text-decoration:none">→ رجوع عالتطبيق</a>
  <p class="hint" style="text-align:center;margin-top:22px"><b>ومضة</b> · Developed by <a href="https://wamdah.ca" target="_blank" rel="noopener" style="color:inherit">wamdah.ca</a></p>
@@ -186,6 +187,7 @@ async function boot(){if(!TOK){showLogin();return}
  if(stack.length)stack[stack.length-1]();else renderTab();navBar();installUi()}
 function showLogin(){$('#app').hidden=true;$('#login').hidden=false}
 function forget(){TOK=null;try{localStorage.removeItem('sj.tok');sessionStorage.removeItem('sj.tok')}catch(e){}}
+$('#lpwEye').onclick=()=>{const i=$('#lpw');i.type=i.type==='password'?'text':'password'};
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';
  try{const r=await rpc('sj_login',{p_id:$('#lid').value,p_pass:$('#lpw').value});TOK=r.token;try{($('#lrem').checked?localStorage:sessionStorage).setItem('sj.tok',TOK)}catch(e){}$('#lpw').value='';boot()}
  catch(err){$('#lerr').textContent=err.message==='denied'?'الرقم أو كلمة السر غلط':'ما قدرت اتصل، جرّب كمان مرة'}};
