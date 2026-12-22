@@ -90,7 +90,7 @@ label.f{display:block;font-size:15px;color:var(--mute);margin:14px 0 6px}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;background:#fff;border-radius:18px}.qrbox b{font-size:40px;letter-spacing:6px;color:#111}
 body.attonly #home .tile:not([data-app="att"]),body.attonly #news,body.attonly #ask,body.attonly #askA{display:none}
 </style>
-<script src="texts.js?v=27"></script>
+<script src="texts.js?v=28"></script>
 </head>
 <body class="app">
 
@@ -618,7 +618,7 @@ function settings(){
  <label class="f">${esc(T('set_changepass'))}</label><p style="margin:0 0 8px;font-size:15px;color:var(--mute)">${esc(T('set_login'))}</p>
  <form id="cpf"><div class="two"><input class="in" id="cp1" type="password" autocomplete="new-password" placeholder="${esc(T('np_pass'))}"><input class="in" id="cp2" type="password" autocomplete="new-password" placeholder="${esc(T('np_pass2'))}"></div><p class="obe" id="cpe"></p><button class="btn ghost">${esc(T('set_changepass'))}</button></form>
  ${REF?`<label class="f">${esc(T('ref_title'))}</label><div class="refbox"><p>${esc(T('ref_hint'))}</p><b dir="ltr">${esc(REF)}</b><a class="btn" style="background:#25845a;text-decoration:none;display:grid;place-items:center" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(T('ref_msg',{المحل:D.shop||'',الكود:REF,الرابط:refLink()}))}">${esc(T('ref_share'))}</a>${SUB&&+SUB.credit_months?`<small>${esc(T('ref_won',{عدد:+SUB.credit_months}))}</small>`:''}</div>`:''}
- <label class="f">${esc(T('gd_title'))}</label><div id="gdBox"></div>
+ <label class="f">${esc(T('gd_title'))}</label><div id="gdBox"></div><p style="margin:4px 2px 0;font-size:14px"><a href="privacy.html" target="_blank" rel="noopener" style="color:var(--mute)">${esc(T('privacy'))}</a></p>
  <label class="f">${esc(T('gk_title'))}</label><div id="gkBox"></div>
  <label class="f">${esc(T('bk_title'))}</label><p style="margin:0 0 8px;font-size:15px;color:var(--mute)">${esc(T('bk_hint'))}</p>
  <div class="two"><button type="button" class="btn ghost" data-bkdl>${esc(T('bk_dl'))}</button><button type="button" class="btn ghost" data-bkup>${esc(T('bk_up'))}</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><p class="obe" id="bke"></p>

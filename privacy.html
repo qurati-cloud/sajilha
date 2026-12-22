@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الخصوصية · سجّلها عالدفتر</title>
+<link rel="icon" href="favicon.png">
+<style>
+body{margin:0;background:#f4ecdc;color:#1f2a24;font:17px/1.75 "IBM Plex Sans Arabic","Noto Sans Arabic",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+header img{width:64px;height:64px;border-radius:16px;background:#fff}
+h1{font-size:26px;margin:0;color:#24473b}
+h2{font-size:20px;margin:28px 0 6px;color:#24473b}
+p,li{margin:6px 0}
+.en{direction:ltr;text-align:left;border-top:2px solid #e2d6bd;margin-top:40px;padding-top:10px;font-family:system-ui,sans-serif}
+a{color:#24473b;font-weight:700}
+small{color:#6b6a5e}
+</style>
+</head>
+<body><main>
+<header><img src="logo-mark.png" alt=""><h1>الخصوصية · سجّلها عالدفتر</h1></header>
+<p><small>آخر تحديث: 22 كانون الأول 2026</small></p>
+
+<p>«سجّلها عالدفتر» تطبيق لأصحاب الدكاكين، من ومضة (wamdah.ca). هون منشرح شو منحفظ ووين، بكلام بسيط.</p>
+
+<h2>شو بيتسجّل</h2>
+<p>اللي بيكتبو صاحب المحل وموظفينو: أسامي الزباين وأرقامهن، الديون والدفعات، المبيعات، البضاعة والأسعار، المورّدين، ودوامات الموظفين (مع الموقع وقت تسجيل الدخول والخروج إذا المحل اختار هالشي).</p>
+
+<h2>وين بينحفظ</h2>
+<ul>
+<li><b>على جهاز المحل:</b> الدفتر كامل بيضل على التلفون أو الكومبيوتر، وبيشتغل بلا إنترنت.</li>
+<li><b>على سيرفرنا (Supabase):</b> نسخة صغيرة من الدفتر وآخر كم شهر من المبيعات والدوامات، لحتى تتزامن تلفونات المحل مع بعض. الأشهر الأقدم بتنمسح من عنّا لحالها.</li>
+<li><b>على Gmail صاحب المحل (Google Drive):</b> إذا صاحب المحل ربط دفترو بالـGmail، بينحفظ نسخة كاملة بمجلّد مخفي خاص بالتطبيق جوّا حسابو هوّي. نحنا ما منشوف هالنسخة.</li>
+</ul>
+
+<h2>بيانات Google</h2>
+<p>التطبيق بيطلب بس إذن <span dir="ltr">drive.appdata</span> (مجلّد التطبيق المخفي) والإيميل. ما منقدر نشوف أي ملف تاني بحسابك. منستعمل هالإذن بس لحفظ دفتر المحل ورجعتو على جهاز تاني، وما منبيعو ولا منعطيه لحدا، وما منستعملو للإعلانات.</p>
+<p>استعمال «سجّلها عالدفتر» للمعلومات اللي بتجي من Google APIs ونقلها لأي تطبيق تاني بيلتزم بـ<a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">سياسة بيانات المستخدم لخدمات Google API</a>، ومن ضمنها شروط «الاستخدام المحدود».</p>
+
+<h2>الـai</h2>
+<p>إذا صاحب المحل استعمل الـai (قراية صفحة الدفتر أو فاتورة، أو «اسأل دفترك»)، الصورة أو ملخّص الدفتر بينبعتو لـGoogle Gemini ليجاوب. التطبيق بيطلب موافقتو قبل أوّل مرة. إذا حطّ مفتاح Gemini تبعو، الطلب بيروح من جهازو لـGoogle مباشرة. نحنا ما منحفظ الصور.</p>
+
+<h2>زباين المحل</h2>
+<p>الزبون بيشوف كشف حسابو أو لائحة الأسعار بس إذا المحل بعتلو الرابط، والمحل بيقدر يوقّف الرابط ساعة ما بدو.</p>
+
+<h2>المسح</h2>
+<p>صاحب المحل بيقدر يمسح زبون أو حركة من التطبيق، ويفكّ ربط الـGmail من الإعدادات. ولمسح حساب المحل كلّو من سيرفرنا، احكينا عالواتساب:
+<a href="https://wa.me/96181571456" dir="ltr">+961 81 571 456</a></p>
+
+<div class="en">
+<h2>Privacy (English)</h2>
+<p>Sajilha ("سجّلها عالدفتر") is a debt book and sales app for small shops, by Wamdah (wamdah.ca).</p>
+<p><b>What is stored:</b> what the shop owner and staff enter (customers, debts and payments, sales, goods and prices, suppliers, staff attendance including location at clock-in if the shop turns it on).</p>
+<p><b>Where:</b> the full book stays on the shop's own device. Our server (Supabase) keeps a small copy and only the last few months so the shop's phones can sync; older months are deleted automatically. If the owner links Gmail, a full copy is saved in the app's hidden folder of the owner's own Google Drive, which we cannot read.</p>
+<p><b>Google user data:</b> the app requests only the <code>drive.appdata</code> scope and the email address. It is used only to save and restore the shop's own book, is not sold or shared, and is not used for ads. Sajilha's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<p><b>ai:</b> when the owner uses an ai feature, the photo or a summary of the book is sent to Google Gemini after the owner agrees; with the owner's own Gemini key the request goes from the device directly to Google. We do not store the photos.</p>
+<p><b>Deletion:</b> owners can delete entries in the app and unlink Gmail in settings. To delete a shop's account from our server, contact us on WhatsApp: <a href="https://wa.me/96181571456">+961 81 571 456</a>.</p>
+</div>
+</main></body></html>
