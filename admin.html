@@ -138,11 +138,14 @@ let DATA=null,ROLE=null,tab=null;
 const S=()=>DATA.settings;
 const pays=sid=>DATA.payments.filter(p=>p.shop_id===sid);
 // subscription of a shop: monthly or yearly, with an opening period at its own price (0 = free); mirrors sj_bill on the server
-function plan(sh){const y=sh.plan==='y',L=y?12:1;return{y,L,price:+(sh.price??(y?(S().price_year??40):S().price)),inn:+(sh.intro_n??(y?0:(+S().free_months||0))),ip:+(sh.intro_price??0)}}
+function plan(sh){const life=sh.plan==='l';if(life)return{life,y:false,L:0,price:+(sh.price??(S().price_life??150)),inn:0,ip:0};const y=sh.plan==='y',L=y?12:1;return{y,L,price:+(sh.price??(y?(S().price_year??40):S().price)),inn:+(sh.intro_n??(y?0:(+S().free_months||0))),ip:+(sh.intro_price??0)}}
 const priceAt=(P,i)=>i<P.inn?P.ip:P.price;
-function planText(sh){const P=plan(sh),u=P.y?'سنة':'شهر';const pu=n=>P.y?(n===1?'أول سنة':n===2?'أول سنتين':'أول '+n+' سنين'):(n===1?'أول شهر':n===2?'أول شهرين':'أول '+n+' أشهر');
+function planText(sh){const P=plan(sh);if(P.life)return'مدى الحياة: '+fU(P.price)+' دفعة وحدة';const u=P.y?'سنة':'شهر';const pu=n=>P.y?(n===1?'أول سنة':n===2?'أول سنتين':'أول '+n+' سنين'):(n===1?'أول شهر':n===2?'أول شهرين':'أول '+n+' أشهر');
  return(P.inn>0?pu(P.inn)+' '+(P.ip>0?fU(P.ip)+' بال'+u:'ببلاش')+'، بعدين ':'')+fU(P.price)+' بال'+u}
-function bill(sh){const P=plan(sh);const paid=r2(pays(sh.id).reduce((a,p)=>a+ +p.amount,0)+(+sh.credit_months||0)*(P.y?P.price/12:P.price));
+function bill(sh){const P=plan(sh);
+ if(P.life){const paid=r2(pays(sh.id).reduce((a,p)=>a+ +p.amount,0)+(+sh.credit_months||0)*(+S().price||0));if(!sh.joined)return{P,price:P.price,paid,joined:false,balance:0,until:0,idx:0,life:true};
+  const done=paid+1e-4>=P.price,od=done?0:Math.floor((Date.now()-new Date(sh.joined).getTime())/86400000);return{P,price:P.price,paid,joined:true,life:true,lifeDone:done,balance:done?0:r2(P.price-paid),overdue:od,locked:!done&&+S().lock_days>0&&od>+S().lock_days,idx:0,until:0}}
+ const paid=r2(pays(sh.id).reduce((a,p)=>a+ +p.amount,0)+(+sh.credit_months||0)*(P.y?P.price/12:P.price));
  if(!sh.joined)return{P,price:P.price,paid,joined:false,balance:0,until:mIdx(Date.now())-1,idx:0};
  const j=mIdx(sh.joined),now=mIdx(Date.now()),n=now<j?0:Math.floor((now-j)/P.L)+1;
  const tot=Math.min(n,P.inn)*P.ip+Math.max(0,n-P.inn)*P.price;let rem=paid,i=0;
@@ -160,6 +163,7 @@ const regionSelect=(id,val,empty)=>`<select class="in" id="${id}"><option value=
 const shopName=sh=>sh.shop_name||sh.owner_name||'محل';
 function status(sh){const b=bill(sh);if(sh.enabled===false)return`<span class="pill no">موقوف</span>`;if(!b.joined)return`<span class="pill no">ما فات بعد</span>`;
  if(b.locked)return`<span class="pill no">مقفول لعدم الدفع · عليه ${fU(b.balance)}</span>`;
+ if(b.life)return b.lifeDone?`<span class="pill">مدى الحياة ✓</span>`:`<span class="pill no">مدى الحياة · عليه ${fU(b.balance)}</span>`;
  if(b.free)return`<span class="pill">مجاني لآخر ${mName(b.freeUntil)}</span>`;
  return b.balance>0?`<span class="pill no">عليه ${fU(b.balance)}</span>`:`<span class="pill">مدفوع لآخر ${mName(b.until)}</span>`}
 
@@ -270,7 +274,7 @@ function shopForm(id){const s=id?DATA.shops.find(x=>x.id===id):{};
  `:''}
  ${id?'':`<label class="f">كود دعوة من محل تاني (إذا في)</label><input class="in" id="f_ref" style="direction:ltr;text-align:right;text-transform:uppercase" placeholder="مثلاً FQT34"><p class="hint">المحلين بياخدو شهر ببلاش.</p>`}
  <fieldset class="sub"><legend>الاشتراك</legend>
- <div class="chips" id="f_plan"><button type="button" data-pl="m">شهري</button><button type="button" data-pl="y">سنوي</button></div>
+ <div class="chips" id="f_plan"><button type="button" data-pl="m">شهري</button><button type="button" data-pl="y">سنوي</button><button type="button" data-pl="l">مدى الحياة</button></div>
  <label class="f" id="l_price"></label><input class="in" id="f_price" inputmode="decimal" value="${s.price??''}" style="direction:ltr;text-align:right">
  <label class="f" id="l_intro"></label>
  <div class="two"><div><input class="in" id="f_in" inputmode="numeric" value="${s.intro_n??''}" style="direction:ltr;text-align:right" aria-label="المدة بالبداية"><p class="hint" id="h_in"></p></div><div><input class="in" id="f_ip" inputmode="decimal" value="${s.intro_price??''}" placeholder="0 = ببلاش" style="direction:ltr;text-align:right" aria-label="السعر بالبداية"><p class="hint">سعرها بال<span id="u_ip"></span> (0 = ببلاش)</p></div></div>
@@ -282,7 +286,9 @@ function shopForm(id){const s=id?DATA.shops.find(x=>x.id===id):{};
  <p class="err" id="ferr"></p><button class="btn w">حفظ</button>${id&&(ROLE==='admin'||!s.joined)?'<div class="gap"></div><button type="button" class="btn ghost w" id="delShop" style="color:var(--debt)">مسح المحل نهائياً (بيوقف حسابو كمان)</button>':''}</form></div>`);
  let pl=s.plan||'m';const num=v=>{const x=digits(v).replace(',','.').trim();return x===''?'':String(+x)};
  const sub=()=>({plan:pl,price:num($('#f_price').value),intro_n:num($('#f_in').value),intro_price:num($('#f_ip').value)});
- const drawPlan=()=>{const y=pl==='y';$('#f_plan').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pl===pl));
+ const drawPlan=()=>{const y=pl==='y',life=pl==='l';$('#f_plan').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.pl===pl));
+  $('#l_intro').closest('fieldset').querySelectorAll('#l_intro,#l_intro+div').forEach(x=>x.hidden=life);
+  if(life){$('#l_price').textContent=`السعر، دفعة وحدة (فاضي = ${fU(S().price_life??150)})`;$('#f_in').value='';$('#f_ip').value='';const q=sub();$('#f_sum').textContent='الخلاصة: '+planText({plan:'l',price:q.price===''?null:+q.price});return}
   $('#l_price').textContent=`السعر ${y?'بالسنة':'بالشهر'} (فاضي = ${fU(y?(S().price_year??40):S().price)})`;
   $('#l_intro').textContent=`بالبداية: كم ${y?'سنة':'شهر'} بسعر خاص؟ (فاضي = ${y?0:(+S().free_months||0)})`;
   $('#h_in').textContent=y?'عدد السنين':'عدد الأشهر';$('#u_ip').textContent=y?'سنة':'شهر';$('#f_in').placeholder=String(y?0:(+S().free_months||0));
@@ -312,7 +318,7 @@ function shopView(id){const s=DATA.shops.find(x=>x.id===id);if(!s){home();return
  <div class="row2"><span>الدخول</span><span>${!s.has_pass?'ما إلو كلمة سر بعد (عطيه وحدة من تعديل المحل)':s.must_change?'لسا ما اختار كلمة سرّو':'عندو كلمة سرّو'}</span></div>
  ${s.joined?`<div class="row2"><span>بالدفتر</span><span>${s.customers??0} زبون · ${s.tx??0} حركة · آخر استعمال ${ago(s.active)}</span></div>`:''}
  <div class="row2"><span>مجموع اللي دفعو</span><b class="num">${fU(b.paid)}</b></div>
- ${b.joined?`<div class="row2"><span>${b.balance>0?'الباقي عليه':'الحساب'}</span><b class="${b.balance>0?'debt':'paid'}">${b.balance>0?fU(b.balance):(b.free?'مجاني لآخر '+mName(b.freeUntil):'مدفوع لآخر '+mName(b.until))}</b></div>`:''}
+ ${b.joined?`<div class="row2"><span>${b.balance>0?'الباقي عليه':'الحساب'}</span><b class="${b.balance>0?'debt':'paid'}">${b.balance>0?fU(b.balance):b.life?'مدى الحياة ✓':(b.free?'مجاني لآخر '+mName(b.freeUntil):'مدفوع لآخر '+mName(b.until))}</b></div>`:''}
  ${s.note?`<p class="hint">${esc(s.note)}</p>`:''}</div>
  <button class="btn w" id="payB">سجّل دفعة اشتراك</button><div class="gap"></div>
  ${inv?`<a class="wa" href="${esc(inv)}" target="_blank" rel="noopener">ابعتلو رابط التطبيق عالواتساب</a><div class="gap"></div>`:''}
@@ -326,6 +332,7 @@ function shopView(id){const s=DATA.shops.find(x=>x.id===id);if(!s){home();return
 function payForm(id){const s=DATA.shops.find(x=>x.id===id);const b=bill(s),P=b.P;let n=1;
  const from=()=>b.until+1;const amtFor=k=>{let a=0;for(let i=0;i<k;i++)a+=priceAt(P,b.idx+i);return r2(a)};
  const per=k=>{const f=from(),t=f+k*P.L-1;return f===t?mName(f):mName(f)+' – '+mName(t)};
+ if(P.life)return payLife(id,s,b);
  const ks=P.y?[1,2,3]:[1,2,3,6,12];
  V(`<div class="card"><h2>دفعة اشتراك · ${esc(shopName(s))}</h2>
  <p class="hint">${esc(planText(s))}</p>
@@ -343,6 +350,16 @@ function payForm(id){const s=DATA.shops.find(x=>x.id===id);const b=bill(s),P=b.P
   try{await rpc('sj_payment_add',{p_token:TOK,p:{shop_id:id,amount:a,months:n*P.L,period:$('#p_per').value,note:$('#p_note').value,collected_by:coll}});await reload();
    const s2=DATA.shops.find(x=>x.id===id),b2=bill(s2);
    const msg=T('m_shop_paid',{الاسم:s2.owner_name||shopName(s2),المبلغ:fU(a),المدة:$('#p_per').value,لآخر:b2.joined?mName(b2.until):$('#p_per').value,الباقي:fU(Math.max(0,b2.balance))});
+   const w=wa(s2.phone,msg);stack[stack.length-1]=()=>done('انسجّلت الدفعة ✓',w,'ابعتلو الإيصال عالواتساب',()=>shopView(id));stack[stack.length-1]()}
+  catch(err){$('#pSave').disabled=false;$('#perr').textContent='ما انحفظت، جرّب كمان مرة'}}}
+function payLife(id,s,b){V(`<div class="card"><h2>دفعة اشتراك · ${esc(shopName(s))}</h2><p class="hint">${esc(planText(s))}${b.paid>0?' · دفع لهلّق '+fU(b.paid):''}</p>
+ <label class="f">المبلغ بالدولار</label><input class="in" id="p_amt" inputmode="decimal" value="${b.balance||''}" style="direction:ltr;text-align:right;font-size:22px;font-weight:700">
+ ${ROLE==='admin'&&s.agent_id?`<label class="f">مين قبض المصاري؟</label><div class="chips" id="cc"><button type="button" data-c="admin" class="on">أنا</button><button type="button" data-c="agent">المندوب (${esc(agent(s.agent_id)?.name||'')})</button></div>`:''}
+ <label class="f">ملاحظة (اختياري)</label><input class="in" id="p_note"><p class="err" id="perr"></p><button class="btn w" id="pSave">حفظ الدفعة</button></div>`);
+ let coll=ROLE==='agent'?'agent':'admin';const cc=$('#cc');if(cc)cc.onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;coll=c.dataset.c;cc.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===c))};
+ $('#pSave').onclick=async()=>{const a=parseFloat(digits($('#p_amt').value).replace(',','.'));if(!(a>0)){$('#perr').textContent='اكتب مبلغ صحيح';return}$('#pSave').disabled=true;
+  try{await rpc('sj_payment_add',{p_token:TOK,p:{shop_id:id,amount:a,months:0,period:'مدى الحياة',note:$('#p_note').value,collected_by:coll}});await reload();
+   const s2=DATA.shops.find(x=>x.id===id),b2=bill(s2);const msg=T('m_shop_paid',{الاسم:s2.owner_name||shopName(s2),المبلغ:fU(a),المدة:'مدى الحياة',لآخر:b2.lifeDone?'مدى الحياة':'مدى الحياة',الباقي:fU(Math.max(0,b2.balance))});
    const w=wa(s2.phone,msg);stack[stack.length-1]=()=>done('انسجّلت الدفعة ✓',w,'ابعتلو الإيصال عالواتساب',()=>shopView(id));stack[stack.length-1]()}
   catch(err){$('#pSave').disabled=false;$('#perr').textContent='ما انحفظت، جرّب كمان مرة'}}}
 function done(title,link,label,next){V(`<div class="card" style="text-align:center"><h2>${esc(title)}</h2>${link?`<a class="wa" href="${esc(link)}" target="_blank" rel="noopener">${esc(label)}</a>`:'<p class="hint">ما في رقم تلفون لنبعت الرسالة.</p>'}<div class="gap"></div><button class="btn ghost w" id="nx">كمّل</button></div>`);$('#nx').onclick=()=>{stack[stack.length-1]=next;next()}}
@@ -405,6 +422,9 @@ function viewMe(){const id=DATA.me,b=agentBal(id),a=agent(id);const ps=DATA.paym
 function viewSettings(){const s=S();
  V(`<form class="card" id="setF"><h2>الاشتراك والعمولة</h2>
  <div class="two"><div><label class="f">سعر الاشتراك بالشهر $</label><input class="in" id="s_price" inputmode="decimal" value="${s.price}" style="direction:ltr;text-align:right"></div><div><label class="f">سعر الاشتراك بالسنة $</label><input class="in" id="s_py" inputmode="decimal" value="${s.price_year??40}" style="direction:ltr;text-align:right"></div><div><label class="f">أشهر مجانية بالبداية (للشهري)</label><input class="in" id="s_free" inputmode="numeric" value="${s.free_months}" style="direction:ltr;text-align:right"></div></div>
+ <div class="two"><div><label class="f">سعر مدى الحياة $ (دفعة وحدة)</label><input class="in" id="s_pl" inputmode="decimal" value="${s.price_life??150}" style="direction:ltr;text-align:right"></div><div><label class="f">صفحات ai باليوم لكل محل (بلا مفتاح خاص)</label><input class="in" id="s_ai" inputmode="numeric" value="${s.ai_daily??10}" style="direction:ltr;text-align:right"></div></div>
+ <label class="f">السيرفر بيخلّي المبيعات والدفوعات والدوامات لآخر كم شهر؟ (القديم بيضل عالأجهزة وبالـGmail)</label><input class="in" id="s_keep" inputmode="numeric" value="${s.keep_months??6}" style="direction:ltr;text-align:right">
+ <label class="f">Google Client ID (لربط المحلات بالـGmail)</label><input class="in" id="s_gcid" value="${esc(s.google_client_id||'')}" style="direction:ltr;text-align:left;font-size:14px" placeholder="xxxx.apps.googleusercontent.com">
  <label class="f">نسبة المندوب الأساسية % (للمندوبين الجداد)</label><input class="in" id="s_com" inputmode="decimal" value="${s.commission}" style="direction:ltr;text-align:right">
  <label class="f">يوقف حساب المحل لحالو إذا تأخر بالدفع أكتر من (يوم) · 0 = ما يوقف أبداً</label><input class="in" id="s_lock" inputmode="numeric" value="${s.lock_days??15}" style="direction:ltr;text-align:right">
  <p class="hint">قبلها بيطلعلو شريط "اشتراكك متأخر" جوّا التطبيق.</p>
@@ -419,7 +439,7 @@ function viewSettings(){const s=S();
  <div>${ROWS.map(r=>r[0]==='g'?`<h3>${esc(r[1])}</h3>`:`<div class="lab"><label class="f" for="t_${r[0]}">${esc(r[1])}</label><button type="button" data-reset="${r[0]}">رجّع الأصلي</button></div><textarea class="in" id="t_${r[0]}" style="height:${r[2].length>60?84:50}px">${esc(OV[r[0]]!=null&&OV[r[0]]!==''?OV[r[0]]:r[2])}</textarea>`).join('')}</div>
  <div class="savebar"><button class="btn">حفظ النصوص</button><span id="tmsg"></span></div></form>`);
  $('#setF').onsubmit=async e=>{e.preventDefault();const raw=digits($('#s_rate').value).replace(/[^0-9]/g,'');
-  const p={price:$('#s_price').value,price_year:$('#s_py').value,free_months:$('#s_free').value,commission:$('#s_com').value,lock_days:$('#s_lock').value,rate:raw,admin_ids:$('#s_ids').value.trim(),password:$('#s_pw').value};
+  const p={price:$('#s_price').value,price_year:$('#s_py').value,price_life:$('#s_pl').value,ai_daily:$('#s_ai').value,keep_months:$('#s_keep').value,google_client_id:$('#s_gcid').value.trim(),free_months:$('#s_free').value,commission:$('#s_com').value,lock_days:$('#s_lock').value,rate:raw,admin_ids:$('#s_ids').value.trim(),password:$('#s_pw').value};
   if(p.password&&p.password.length<8){$('#smsg').className='err';$('#smsg').textContent='كلمة السر ينبغي تكون 8 حروف أو أكتر';return}
   try{await rpc('sj_settings_save',{p_token:TOK,p});await reload();$('#s_pw').value='';$('#smsg').className='okm';$('#smsg').textContent='انحفظ ✓'}catch(err){$('#smsg').className='err';$('#smsg').textContent='ما انحفظ، جرّب كمان مرة'}};
  $('#wabiz').onchange=e=>{try{localStorage.setItem('sj.wabiz',e.target.checked?'1':'0')}catch(err){}};
